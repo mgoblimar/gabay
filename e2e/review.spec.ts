@@ -38,3 +38,18 @@ test('review one nursing note to the end, and find it done after a reload', asyn
   await expect(page.getByText('4 cards, 1 missed')).toBeVisible()
   await expect(page.getByText('These cards come back tomorrow.')).toBeVisible()
 })
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`a double tap never rates a card or shows the next answer (motion: ${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('/#/review/sample-cs-note-4')
+    await page.getByRole('button', { name: 'Show answer' }).dblclick()
+    await expect(page.getByRole('button', { name: /^Hard/ })).toBeVisible()
+    await page.waitForTimeout(300) // time for a wrong rating to be saved
+    await expect(page.getByText('5 left')).toBeVisible()
+    await page.getByRole('button', { name: /^Hard/ }).dblclick()
+    await expect(page.getByText('4 left')).toBeVisible()
+    await page.waitForTimeout(300)
+    await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible()
+  })
+}

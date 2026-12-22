@@ -95,6 +95,7 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
           data-result={picked && (isWrong ? 'wrong' : 'right')}
         >
           {picked ? <strong>{isWrong ? 'Not quite' : 'Right'}</strong> : <p><CardText text={card.answer} /></p>}
+          {isWrong && <p className="visually-hidden">The right answer is: {card.answer}</p>}
           {card.rationale && <p>{card.rationale}</p>}
         </div>
       )}

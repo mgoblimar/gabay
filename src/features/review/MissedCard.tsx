@@ -20,13 +20,16 @@ interface MissedCardProps {
     Answering is optional, so both ways forward are always there. */
 export function MissedCard({ ref, reviewId, whereTo, onNext }: MissedCardProps) {
   const [chosen, setChosen] = useState<MissReason>()
+  const [hasProblem, setHasProblem] = useState(false)
   const isCareless = chosen === 'careless'
 
   function choose(reason: MissReason): void {
     setChosen(reason)
+    setHasProblem(false)
     explainMiss(reviewId, reason).catch((cause: unknown) => {
       console.error('Could not save the reason', cause)
       setChosen(undefined)
+      setHasProblem(true)
     })
   }
 
@@ -42,6 +45,11 @@ export function MissedCard({ ref, reviewId, whereTo, onNext }: MissedCardProps) 
             </button>
           ))}
         </div>
+        {hasProblem && (
+          <p className="form-problem" role="alert">
+            Your reason could not be saved. You can still go on.
+          </p>
+        )}
       </div>
       <div className="review-actions">
         <Link className={isCareless ? 'button button-quiet' : 'button'} to={whereTo}>

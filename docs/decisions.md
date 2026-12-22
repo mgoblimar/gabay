@@ -179,3 +179,10 @@ Misread and Didn't know point to the paragraph; Careless points to the next card
 reason is optional. The layout borrows four ideas seen on Mobbin: the next step stays
 at the bottom (Speechify), the explanation sits with the right choice (Nibble), missed
 cards return at the end (Uxcel), and the last page lists topics, not points (Codecademy).
+
+## Known limit: nursing cards are not checked yet
+Read by hand, 81 of 82 cards the AI wrote point to a paragraph that answers them. But
+some nursing cards have a wrong choice that is also defensible, and one gave a poor
+answer for an unclear dose order. A stricter prompt and a second AI pass did not
+reliably catch these, so we left both out. The sample cards were written by hand.
+Until this is solved, AI-written nursing cards need to be checked against the class material.

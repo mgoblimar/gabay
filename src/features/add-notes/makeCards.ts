@@ -2,7 +2,7 @@ import { db, saveCards } from '../../data/db'
 import { requestCards } from '../../lib/api'
 import { mixChoices } from '../../lib/mixChoices'
 import { localDay, newCard } from '../../lib/schedule'
-import { MAX_PARAGRAPHS, type CardsDraft } from '../../lib/schemas'
+import { MAX_PARAGRAPHS, type CardKind, type CardsDraft } from '../../lib/schemas'
 import type { CardContent, Note } from '../../lib/types'
 import { getCardMaking, setCardMaking } from './cardMaking'
 
@@ -37,16 +37,19 @@ export async function makeCards(note: Note): Promise<void> {
   }
 }
 
-/** Checks the AI's work: each card needs its own question, a real paragraph and
-    choices that differ. A card that fails is dropped. */
+const NEEDS_CODE: CardKind[] = ['output', 'bug']
+
+/** Checks the AI's work: each card needs its own question, a real paragraph, the
+    code it asks about and choices that differ. A card that fails is dropped. */
 function toContents({ cards }: CardsDraft, note: Note): CardContent[] {
   const asked = new Set<string>()
   return cards.flatMap(({ paragraph, wrongChoices, ...card }, index) => {
     const cited = note.paragraphs[paragraph - 1]
-    const question = simplified(card.question)
+    const question = simplified(`${card.question}\n${card.code ?? ''}`)
+    const lacksCode = NEEDS_CODE.includes(card.kind) && !card.code
     const choices = wrongChoices && [card.answer, ...wrongChoices]
     const hasSameChoices = choices && new Set(choices.map(simplified)).size < choices.length
-    if (!cited || hasSameChoices || asked.has(question)) return []
+    if (!cited || lacksCode || hasSameChoices || asked.has(question)) return []
     asked.add(question)
     return {
       ...card,

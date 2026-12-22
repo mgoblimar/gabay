@@ -74,3 +74,8 @@ test('says when the next card comes back', () => {
   expect(nextReviewDay([started('a', { dueDate: '2027-01-03' }), started('b', { dueDate: '2026-12-30' })], TODAY)).toBe('2026-12-30')
   expect(nextReviewDay([started('a', { dueDate: '2027-01-03' }), card('held back')], TODAY)).toBe('2026-12-29')
 })
+
+test("the student's own new cards come before the ones in the samples", () => {
+  const cards = [card('sample', { subjectId: 'sample-cs', noteId: 'n2' }), card('own', { noteId: 'n1' })]
+  expect(ids(reviewQueue(cards, notes, TODAY, 1))).toEqual(['own'])
+})

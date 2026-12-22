@@ -245,3 +245,24 @@ test('the key hint only names buttons that are there', async () => {
   await click('Answer a')
   expect(await screen.findByText('Keys: 2 Hard, 3 Good')).toBeInTheDocument()
 })
+
+test('a reason that cannot be saved says so', async () => {
+  await db.cards.put(card('a'))
+  open()
+  await click('Show answer')
+  await click(/^Again/)
+  await screen.findByText('Why did you miss it?')
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  vi.spyOn(db.reviews, 'update').mockRejectedValue(new Error('full'))
+  await click(/^Misread/)
+  expect(await screen.findByRole('alert')).toHaveTextContent('could not be saved')
+  vi.restoreAllMocks()
+})
+
+test('after a wrong choice, the text that takes focus also gives the right answer', async () => {
+  await db.cards.put(nursing)
+  open()
+  await click('Wrong one')
+  await screen.findByText('Not quite')
+  expect(document.activeElement).toHaveTextContent('The right answer is: Answer a')
+})

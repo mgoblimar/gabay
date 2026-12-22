@@ -194,6 +194,21 @@
   color: var(--ink-soft);
 }
 
+/* New buttons appear where the last ones were, so the second half of a double tap
+   would press them. They ignore taps for a moment. Not motion, so it also runs
+   when the student prefers reduced motion. */
+.review-actions,
+.review-choices button {
+  animation: ignore-taps 350ms !important;
+}
+
+@keyframes ignore-taps {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
 /* The way forward is always in the same place, near the thumb on a phone. */
 .review-actions {
   position: sticky;

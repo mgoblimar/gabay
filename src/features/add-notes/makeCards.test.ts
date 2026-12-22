@@ -76,3 +76,16 @@ test('no usable card counts as a failure', async () => {
   await makeCards(note)
   expect(getCardMaking('n1').error).toBe('Gabay could not make cards for this note. Please try again.')
 })
+
+test('the same question about different code is not a repeat', async () => {
+  const output = (code?: string) => draft('What does this print?', { kind: 'output', ...(code && { code }) })
+  cardsMock.mockResolvedValue({ cards: [output('print(1)'), output('print(2)'), output('print(1)')] })
+  await makeCards(note)
+  expect((await db.cards.toArray()).map((card) => card.code)).toEqual(['print(1)', 'print(2)'])
+})
+
+test('a question about code that came without its code is dropped', async () => {
+  cardsMock.mockResolvedValue({ cards: [draft('What does this print?', { kind: 'output' }), draft('Find the bug.', { kind: 'bug' }), draft('One?')] })
+  await makeCards(note)
+  expect((await db.cards.toArray()).map((card) => card.question)).toEqual(['One?'])
+})
