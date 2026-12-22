@@ -9,7 +9,9 @@ paragraph that answers it.
 Built for Cosmo Hacks (College division), theme "Tech for Student & Community
 Life".
 
-> **Status:** Phase 1 (the vault) works on a local computer. Flashcards, the
+**Try it:** https://gabay-theta.vercel.app
+
+> **Status:** Phase 1 (the vault) is live. Flashcards, the
 > weak topics map, reading tools and exports come next. See
 > [docs/design.md](docs/design.md).
 
@@ -20,6 +22,9 @@ Life".
 - Computer Science and Nursing modes, with a sample vault for each
 - Notes stay in your browser. No account needed
 - Works with a keyboard and on a phone
+
+The AI sleeps when nobody is using it, so the first build after a quiet spell can
+take a few minutes to start. The sample vaults open right away.
 
 ## Run it
 
