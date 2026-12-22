@@ -40,11 +40,12 @@ export function makePdf(name: string, pages: string[], { isLocked = false }: Pdf
   return new File([body + end], name, { type: 'application/pdf' })
 }
 
-/** Each slide is a list of paragraphs. A paragraph is a list of text runs. */
+/** Each slide is a list of paragraphs. A paragraph is a list of text runs,
+    or raw XML for parts that are not plain text. */
 export async function makePptx(name: string, slides: Record<number, string[][]>): Promise<File> {
   const zip = new JSZip()
   for (const [number, paragraphs] of Object.entries(slides)) {
-    const body = paragraphs.map((runs) => `<a:p>${runs.map((run) => `<a:r><a:t>${run}</a:t></a:r>`).join('')}</a:p>`).join('')
+    const body = paragraphs.map((runs) => `<a:p>${runs.map((run) => (run.startsWith('<a:') ? run : `<a:r><a:t>${run}</a:t></a:r>`)).join('')}</a:p>`).join('')
     zip.file(
       `ppt/slides/slide${number}.xml`,
       `<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:txBody>${body}</p:txBody></p:sld>`,

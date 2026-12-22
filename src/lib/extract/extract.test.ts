@@ -33,9 +33,23 @@ test('keeps line breaks between PPTX paragraphs and joins split words', async ()
   expect(pages[0]!.text).toBe('Stacks\nA & B')
 })
 
+const slideNumber = '<a:fld id="{1}" type="slidenum"><a:t>7</a:t></a:fld>'
+const slideDate = '<a:fld id="{2}" type="datetime1"><a:t>1/2/2026</a:t></a:fld>'
+
+test('a line break inside a PPTX paragraph keeps the words apart', async () => {
+  const pages = await extractFile(await makePptx('deck.pptx', { 1: [['Airway', '<a:br/>', 'Breathing']] }))
+  expect(pages[0]!.text).toBe('Airway\nBreathing')
+})
+
+test('automatic slide numbers and dates are not notes', async () => {
+  const pages = await extractFile(await makePptx('deck.pptx', { 1: [['Stacks'], [slideNumber], [slideDate]] }))
+  expect(pages[0]!.text).toBe('Stacks')
+})
+
 test.each([
   ['a scanned PDF', () => makePdf('scan.pdf', ['', '']), NO_TEXT],
   ['slides with only pictures', () => makePptx('pictures.pptx', { 1: [] }), NO_TEXT],
+  ['picture slides with only slide numbers', () => makePptx('numbered.pptx', { 1: [[slideNumber]] }), NO_TEXT],
   ['an old .ppt', () => new File(['x'], 'old.ppt'), 'Old .ppt files are not supported. Save it as .pptx or PDF first.'],
   ['another file type', () => new File(['x'], 'notes.docx'), 'Use a PDF, a .pptx file or pasted text.'],
   ['a broken .pptx', () => new File(['not a zip'], 'broken.pptx'), UNREADABLE],

@@ -19,11 +19,22 @@ export async function extractPptx(data: ArrayBuffer): Promise<SourcePage[]> {
   }
 }
 
+/** PowerPoint fills these in by itself, on every slide. They are not notes. */
+const AUTOMATIC = 'fld[type="slidenum"], fld[type^="datetime"]'
+
 /** One line per paragraph. PowerPoint may split a word into several text runs. */
 function slideText(xml: string): string {
   const slide = new DOMParser().parseFromString(xml, 'application/xml')
   return [...slide.getElementsByTagNameNS(DRAWING, 'p')]
-    .map((paragraph) => [...paragraph.getElementsByTagNameNS(DRAWING, 't')].map((run) => run.textContent).join(''))
+    .map(paragraphText)
     .filter((line) => line.trim() !== '')
     .join('\n')
+}
+
+/** Text runs (`t`) and the line breaks (`br`) between them, in order. */
+function paragraphText(paragraph: Element): string {
+  return [...paragraph.getElementsByTagNameNS(DRAWING, '*')]
+    .filter((part) => !part.closest(AUTOMATIC))
+    .map((part) => (part.localName === 'br' ? '\n' : part.localName === 't' ? part.textContent : ''))
+    .join('')
 }
