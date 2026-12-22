@@ -47,6 +47,16 @@ interface NewBuild {
   pending: PendingTopic[]
 }
 
+/** Asks the browser not to clear Gabay's notes when it needs space. It may say
+    no, and the notes are saved either way. */
+export async function keepStorage(): Promise<void> {
+  try {
+    await navigator.storage?.persist?.()
+  } catch (cause) {
+    console.error('The browser would not promise to keep the notes', cause)
+  }
+}
+
 /** Every title in a subject, written or still waiting. */
 export async function titlesIn(subjectId: string): Promise<string[]> {
   const [notes, pending] = await Promise.all([

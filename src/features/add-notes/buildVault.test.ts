@@ -226,3 +226,18 @@ test('topics with the same title in one build become one note with all their pag
   expect(stacks.chunks.map((c) => c.n)).toEqual([1, 3])
   expect(stacks.topic.chunks).toEqual([1, 3])
 })
+
+test('a very long summary is cut so the server accepts it', async () => {
+  outlineMock.mockResolvedValue({ topics: [{ ...topic('DNS'), summary: 'x'.repeat(5_000) }] })
+  await build()
+  expect(noteMock.mock.calls[0]![0].topic.summary).toHaveLength(2_000)
+})
+
+test('asks the browser to keep the notes, and builds even if it says no', async () => {
+  const persist = vi.fn().mockRejectedValue(new Error('no'))
+  vi.stubGlobal('navigator', { storage: { persist } })
+  await build()
+  vi.unstubAllGlobals()
+  expect(persist).toHaveBeenCalledOnce()
+  expect(await titles()).toEqual(['DNS', 'TCP-IP'])
+})

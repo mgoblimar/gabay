@@ -1,8 +1,8 @@
-import { db, failTopic, finishTopic, retryFailedTopics, saveNewBuild, titlesIn } from '../../data/db'
+import { db, failTopic, finishTopic, keepStorage, retryFailedTopics, saveNewBuild, titlesIn } from '../../data/db'
 import { requestNote, requestOutline } from '../../lib/api'
 import { countChars, inParts, MAX_BUILD_CHARS, toChunks, type Chunk } from '../../lib/chunks'
 import { cleanLinks } from '../../lib/links'
-import type { NoteDraft, OutlineTopic } from '../../lib/schemas'
+import { MAX_SUMMARY_CHARS, type NoteDraft, type OutlineTopic } from '../../lib/schemas'
 import { cleanTitle } from '../../lib/titles'
 import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
 import { setBuildState } from './buildState'
@@ -17,7 +17,7 @@ const MAX_TITLES = 500
 const MIN_SKIPPED_CHARS = 3_000
 const SAVE_FAILED = 'Your browser could not save this vault. Free up space or leave private mode, then try again.'
 
-interface BuildInput {
+export interface BuildInput {
   subject: Subject
   sources: Source[]
   /** Called once the topics are saved, before their notes are written. */
@@ -36,6 +36,7 @@ export async function startBuild({ subject, sources, onSaved }: BuildInput): Pro
     throw new Error('Gabay could not find topics in these files. Try different pages or paste the text.')
   }
   await stored(() => saveNewBuild({ subject, sources, pending }))
+  void keepStorage() // not awaited: some browsers ask the student first
   const run = runPending(subject.id)
   onSaved?.()
   await run
@@ -72,7 +73,11 @@ function toPending(topics: OutlineTopic[], chunks: Chunk[], subjectId: string): 
   return withPages.filter((item) => item.chunks.length > 0).map((item) => ({
     id: crypto.randomUUID(),
     subjectId,
-    topic: { ...item.topic, chunks: item.chunks.map((chunk) => chunk.n) },
+    topic: {
+      ...item.topic,
+      summary: item.topic.summary.slice(0, MAX_SUMMARY_CHARS),
+      chunks: item.chunks.map((chunk) => chunk.n),
+    },
     chunks: item.chunks,
     status: 'waiting',
   }))

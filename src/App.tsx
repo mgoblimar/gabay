@@ -3,6 +3,7 @@ import { createHashRouter, Outlet, RouterProvider, ScrollRestoration } from 'rea
 import { addSamplesOnce } from './data/db'
 import { AddNotesPage } from './features/add-notes/AddNotesPage'
 import { BuildPage } from './features/add-notes/BuildPage'
+import { SearchNotices } from './features/add-notes/SearchNotices'
 import { HomePage } from './features/home/HomePage'
 import { NotePage } from './features/note/NotePage'
 import { Shell } from './features/shell/Shell'
@@ -30,6 +31,7 @@ function Layout() {
           {problem}
         </p>
       )}
+      <SearchNotices />
       <Outlet />
       <ScrollRestoration />
     </Shell>
