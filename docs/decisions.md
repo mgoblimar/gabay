@@ -43,3 +43,13 @@ short, progress is visible, and one failure costs one note instead of the vault.
 Pages are wrapped in numbered blocks and the AI is told to treat them as material.
 That lowers the risk but can't remove it, so the AI has no tools and its answer is
 only ever shown as text.
+
+## Notes live in the student's browser
+IndexedDB is a database built into every browser. It means no accounts, nothing to
+sign up for, and no student notes on our server. The cost is that notes don't follow
+you to another device, which is one reason the Obsidian export matters.
+
+## Unfinished topics are saved too
+As soon as the topics are known, each one is stored as "waiting". When its note is
+written, the two swap in a single database step. Closing the tab halfway loses
+nothing that was finished, and the rest can be continued.
