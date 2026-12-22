@@ -37,6 +37,9 @@ export const NoteDraft = z.object({
 })
 export type NoteDraft = z.infer<typeof NoteDraft>
 
+export const CardKind = z.enum(['definition', 'output', 'bug', 'big-o', 'situation'])
+export type CardKind = z.infer<typeof CardKind>
+
 /* Limits on what a request may hold, so one visitor can't send the AI endless text. */
 export const MAX_TITLE_CHARS = 80
 export const MAX_SUMMARY_CHARS = 2_000
