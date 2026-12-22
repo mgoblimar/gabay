@@ -61,3 +61,8 @@ screens so you can check a word without losing your place. Page references moved
 the margin to under their paragraph to make room. We compared layouts on Mobbin
 (Matter for reading, Uxcel and Circle for where to start) and borrowed ideas about
 structure only. The colors, type and highlighter look are our own.
+
+## Files are read in the browser
+Gabay takes the text out of a PDF or .pptx on the student's own device and sends only
+that text to the AI. Uploads never sit on our server, and big files don't hit its size
+limits. The cost: scans have no text to read, so Gabay says so instead of guessing.
