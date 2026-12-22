@@ -9,7 +9,7 @@
 
   --mark-link: #bfe3ff;
   --mark-source: #ffe866;
-  --mark-weak: #ffb3c1;
+  --mark-weak: #ffb3c1; /* needs attention: weak topics and form problems */
   --mark-strong: #a9e8bc;
 
   --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;

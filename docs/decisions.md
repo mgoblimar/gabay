@@ -66,3 +66,13 @@ structure only. The colors, type and highlighter look are our own.
 Gabay takes the text out of a PDF or .pptx on the student's own device and sends only
 that text to the AI. Uploads never sit on our server, and big files don't hit its size
 limits. The cost: scans have no text to read, so Gabay says so instead of guessing.
+
+## A build has its own page
+Building happens in the browser tab, three notes at a time, and its progress has its
+own address. A student can read finished notes, refresh or come back tomorrow, then
+press "Finish 2 topics". The alternative, building on a server, would need accounts
+and would store course text there.
+
+## The form says what is missing
+"Build my vault" stays off until the form is complete, and the line under it lists
+what is left. The course has no default, because a wrong guess would shape every note.
