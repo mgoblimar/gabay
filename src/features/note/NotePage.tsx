@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router'
-import { useNote, useNotes, useSources, useSubjects } from '../../data/db'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { useCardsOf, useNote, useNotes, useSources, useSubjects } from '../../data/db'
 import { linkedTitles } from '../../lib/links'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Note, Source } from '../../lib/types'
+import { AnswerParagraph } from './AnswerParagraph'
+import { NoteCards } from './NoteCards'
 import { NoteText } from './NoteText'
 import './note.css'
 
@@ -21,10 +23,18 @@ export function NotePage() {
       </div>
     )
   }
-  return <OpenNote note={note} />
+  return <OpenNote key={note.id} note={note} />
+}
+
+/** The missed card this note was opened for, from "Show me where". */
+function useMissedCard(noteId: string) {
+  const [params] = useSearchParams()
+  const card = useCardsOf(noteId)?.find(({ id }) => id === params.get('card'))
+  return card && { ...card, backTo: params.get('in') === 'note' ? `/review/${noteId}` : '/review' }
 }
 
 function OpenNote({ note }: { note: Note }) {
+  const missed = useMissedCard(note.id)
   const notes = useNotes(note.subjectId) ?? []
   const sources = useSources(note.subjectId) ?? []
   const subject = useSubjects()?.find((s) => s.id === note.subjectId)
@@ -50,7 +60,13 @@ function OpenNote({ note }: { note: Note }) {
           const isNewPage = previous?.page !== paragraph.page || previous.sourceId !== paragraph.sourceId
           return (
             <div className="note-row" key={paragraph.id}>
-              <NoteText paragraph={paragraph} notes={notes} />
+              {paragraph.id === missed?.paragraphId ? (
+                <AnswerParagraph key={missed.id} question={missed.question} backTo={missed.backTo}>
+                  <NoteText paragraph={paragraph} notes={notes} />
+                </AnswerParagraph>
+              ) : (
+                <NoteText paragraph={paragraph} notes={notes} />
+              )}
               {isNewPage && <PageReference source={sources.find((s) => s.id === paragraph.sourceId)} page={paragraph.page} />}
             </div>
           )
@@ -62,6 +78,8 @@ function OpenNote({ note }: { note: Note }) {
         <LinkedFrom note={note} notes={notes} />
         <OriginalFiles note={note} sources={sources} />
       </div>
+
+      <NoteCards note={note} />
 
       <NextTopic note={note} notes={notes} />
     </article>
@@ -75,7 +93,7 @@ function NextTopic({ note, notes }: { note: Note; notes: Note[] }) {
   const next = inOrder[position + 1]
   return (
     <p className="note-next">
-      <Link className="button" to={next ? `/note/${next.id}` : '/'}>
+      <Link className="button button-quiet" to={next ? `/note/${next.id}` : '/'}>
         {next ? `Next topic: ${next.title}` : 'Last topic. Back to your vault'}
       </Link>
     </p>

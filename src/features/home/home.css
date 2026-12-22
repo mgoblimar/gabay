@@ -11,6 +11,12 @@
   gap: 1rem;
 }
 
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .home-intro .button {
   display: flex;
   width: fit-content;

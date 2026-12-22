@@ -5,6 +5,7 @@ import { countOf } from '../../lib/countOf'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Subject } from '../../lib/types'
 import { useBuildState } from '../add-notes/buildState'
+import { useReviewQueue } from '../review/useReview'
 import './home.css'
 
 const MODE_NAMES = { cs: 'Computer Science', nursing: 'Nursing' } as const
@@ -12,20 +13,29 @@ const STUDY_FIRST = 3
 
 export function HomePage() {
   const subjects = useSubjects()
+  const review = useReviewQueue()
 
   useEffect(() => {
     document.title = 'Your vault · Gabay'
   }, [])
 
-  if (!subjects) return null // still loading
+  if (!subjects || !review) return null // still loading
+  const dueCount = review.queue.length
   return (
     <div className="home">
       <header className="home-head">
         <h1>Your vault</h1>
         {subjects.length > 0 && (
-          <Link className="button" to="/add">
-            Add notes
-          </Link>
+          <div className="home-actions">
+            {dueCount > 0 && (
+              <Link className="button" to="/review">
+                Review {countOf(dueCount, 'card')}
+              </Link>
+            )}
+            <Link className={dueCount > 0 ? 'button button-quiet' : 'button'} to="/add">
+              Add notes
+            </Link>
+          </div>
         )}
       </header>
       {subjects.length === 0 ? (

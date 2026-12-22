@@ -1,5 +1,5 @@
 import type { Chunk } from './chunks.js'
-import type { CourseMode, KeyTerm, OutlineTopic, Priority } from './schemas.js'
+import type { CardKind, CourseMode, KeyTerm, OutlineTopic, Priority } from './schemas.js'
 
 /** What the browser stores. */
 
@@ -52,4 +52,47 @@ export interface PendingTopic {
   chunks: Chunk[]
   status: 'waiting' | 'failed'
   error?: string
+}
+
+/** What a card asks and answers. */
+export interface CardContent {
+  id: string
+  subjectId: string
+  noteId: string
+  /** The paragraph that answers it, for "Show me where". */
+  paragraphId: string
+  kind: CardKind
+  question: string
+  /** Shown as code under the question. */
+  code?: string
+  /** Nursing cards: four, one of which is the answer. */
+  choices?: string[]
+  answer: string
+  rationale?: string
+}
+
+/** A calendar day where the student is, like "2027-01-19". */
+export type Day = string
+
+export interface Card extends CardContent {
+  /** Days until the next review. Good doubles it. */
+  gapDays: number
+  dueDate: Day
+  /** The day of the first review. A card without it is new. */
+  startedOn?: Day
+  /** When it was last rated, in milliseconds. */
+  reviewedAt?: number
+}
+
+export type Rating = 'again' | 'hard' | 'good'
+export type MissReason = 'misread' | 'unknown' | 'careless'
+
+export interface Review {
+  id: string
+  cardId: string
+  noteId: string
+  subjectId: string
+  rating: Rating
+  reason?: MissReason
+  reviewedAt: number
 }

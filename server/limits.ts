@@ -4,7 +4,7 @@
     It lives in this server's memory: it resets on restart and isn't shared
     between copies of the server. AI_MODE=off is the real emergency brake. */
 
-export const MAX_REQUESTS = 300
+export const MAX_REQUESTS = 600
 const WINDOW_MS = 10 * 60 * 1000
 
 const recentRequests = new Map<string, number[]>()

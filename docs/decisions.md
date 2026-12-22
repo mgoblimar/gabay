@@ -146,3 +146,43 @@ Three checks, before any student sees it:
 
 They are not enough: a sentence can pass all three and still sound odd to a speaker.
 So a Bisaya speaker has the last word, and the app will say the text is AI-made.
+
+## Cards get their own AI request
+The note is written and saved first, and a second request turns its paragraphs into
+cards. The AI can then only point to paragraphs that exist, which "Show me where"
+depends on. If cards fail, the note is safe and its page offers "Make cards". The
+cost is one more short request per topic.
+
+## A review has no session to lose
+There is no saved "session". The next card is always worked out from the cards'
+due dates: older cards first, then new ones in study order, then the ones missed
+today. So a refresh, or a visit to a note through "Show me where", loses nothing.
+The finish page is worked out from today's reviews in the same way.
+
+## At most 20 new cards a day
+A 90-page upload makes over 200 cards. Seeing "Review 276 cards" on the first day
+makes people quit. Reviewing from inside a note ignores the limit, because there the
+student asked for exactly those cards.
+
+## Gaps are calendar days
+A card due "tomorrow" is due when the date changes where the student is, not 24 hours
+later. Studying at 11 PM and again at 8 AM works, and clock changes don't matter.
+
+## Nursing cards grade themselves
+Tapping a wrong choice counts as Again without asking. A right choice still asks
+Hard or Good, because it may have been a guess. The AI gives the answer and three
+wrong choices separately and our code mixes them, because an AI tends to put the
+right one first.
+
+## A miss leads somewhere
+Misread and Didn't know point to the paragraph; Careless points to the next card. The
+reason is optional. The layout borrows four ideas seen on Mobbin: the next step stays
+at the bottom (Speechify), the explanation sits with the right choice (Nibble), missed
+cards return at the end (Uxcel), and the last page lists topics, not points (Codecademy).
+
+## Known limit: nursing cards are not checked yet
+Read by hand, 81 of 82 cards the AI wrote point to a paragraph that answers them. But
+some nursing cards have a wrong choice that is also defensible, and one gave a poor
+answer for an unclear dose order. A stricter prompt and a second AI pass did not
+reliably catch these, so we left both out. The sample cards were written by hand.
+Until this is solved, AI-written nursing cards need to be checked against the class material.

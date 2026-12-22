@@ -6,6 +6,7 @@ import { BuildPage } from './features/add-notes/BuildPage'
 import { SearchNotices } from './features/add-notes/SearchNotices'
 import { HomePage } from './features/home/HomePage'
 import { NotePage } from './features/note/NotePage'
+import { ReviewPage } from './features/review/ReviewPage'
 import { Shell } from './features/shell/Shell'
 import { Sidebar } from './features/shell/Sidebar'
 import { useFocusOnNavigate } from './features/shell/useFocusOnNavigate'
@@ -46,6 +47,8 @@ const router = createHashRouter([
       { path: '/add', element: <AddNotesPage /> },
       { path: '/build/:subjectId', element: <BuildPage /> },
       { path: '/note/:noteId', element: <NotePage /> },
+      { path: '/review', element: <ReviewPage /> },
+      { path: '/review/:noteId', element: <ReviewPage /> },
       { path: '*', element: <HomePage /> },
     ],
   },

@@ -4,10 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, vi } from 'vitest'
 import { db, finishTopic, saveNewBuild } from '../../data/db'
 import type { Note, PendingTopic } from '../../lib/types'
+import { newCard } from '../../lib/schedule'
 import { renderAt } from '../../test/renderAt'
 import { BuildPage } from './BuildPage'
 import { setBuildState } from './buildState'
 import { runPending } from './buildVault'
+import { setCardMaking } from './cardMaking'
 
 vi.mock('./buildVault', () => ({ runPending: vi.fn(async () => {}) }))
 
@@ -65,4 +67,17 @@ test('a storage problem is shown', async () => {
   setBuildState('s1', { isRunning: false, error: 'Your browser could not save this vault.' })
   open()
   expect(await screen.findByRole('alert')).toHaveTextContent('could not save')
+})
+
+test('a finished note says how many cards it has, or that they are being made', async () => {
+  await db.subjects.put(subject)
+  await db.notes.put(note)
+  setBuildState('s1', { isRunning: true })
+  setCardMaking('n1', { isMaking: true })
+  open()
+  expect(await screen.findByText('Making cards')).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Making the last cards.')
+  const content = { subjectId: 's1', noteId: 'n1', paragraphId: 'p', kind: 'definition' as const, question: 'q', answer: 'a' }
+  await act(() => db.cards.bulkPut([newCard({ ...content, id: 'a' }, '2026-12-28'), newCard({ ...content, id: 'b' }, '2026-12-28')]))
+  expect(await screen.findByText('2 cards')).toBeInTheDocument()
 })

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach } from 'vitest'
-import { addSamplesOnce, db, saveNewBuild } from '../../data/db'
+import { addSamplesOnce, db, reviewCard, saveNewBuild } from '../../data/db'
 import { renderAt } from '../../test/renderAt'
 import { HomePage } from './HomePage'
 
@@ -63,4 +63,25 @@ test('home offers "Finish 2 topics" when topics are left over', async () => {
   await saveNewBuild({ subject, sources: [], pending: [left('a'), left('b')] })
   open()
   expect(await screen.findByRole('link', { name: 'Finish 2 topics' })).toHaveAttribute('href', '/build/s1')
+})
+
+test('reviewing is the main button when cards are due, with Add notes second', async () => {
+  await addSamplesOnce()
+  const [first, ...rest] = await db.cards.toArray()
+  await db.cards.bulkDelete(rest.slice(2).map((card) => card.id))
+  open()
+  const review = await screen.findByRole('link', { name: 'Review 3 cards' })
+  expect(review).toHaveAttribute('href', '/review')
+  expect(review).not.toHaveClass('button-quiet')
+  expect(screen.getByRole('link', { name: 'Add notes' })).toHaveClass('button-quiet')
+  await reviewCard(first!, 'good', new Date())
+  expect(await screen.findByRole('link', { name: 'Review 2 cards' })).toBeInTheDocument()
+})
+
+test('with nothing due, Add notes is the main button', async () => {
+  await addSamplesOnce()
+  await db.cards.clear()
+  open()
+  expect(await screen.findByRole('link', { name: 'Add notes' })).not.toHaveClass('button-quiet')
+  expect(screen.queryByRole('link', { name: /^Review/ })).toBeNull()
 })

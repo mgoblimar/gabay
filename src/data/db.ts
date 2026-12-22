@@ -1,7 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { localDay, newCard, rate, startOf } from '../lib/schedule.js'
 import { makeTitlesUnique } from '../lib/titles.js'
-import type { Note, PendingTopic, Source, Subject } from '../lib/types.js'
+import type { Card, Day, MissReason, Note, PendingTopic, Rating, Review, Source, Subject } from '../lib/types.js'
 import { sampleVaults } from './samples/index.js'
 
 /** Everything a student makes is stored in their own browser.
@@ -20,6 +21,8 @@ export const db = new Dexie('gabay') as Dexie & {
   notes: EntityTable<Note, 'id'>
   pending: EntityTable<PendingTopic, 'id'>
   settings: EntityTable<Setting, 'key'>
+  cards: EntityTable<Card, 'id'>
+  reviews: EntityTable<Review, 'id'>
 }
 
 db.version(1).stores({
@@ -30,13 +33,27 @@ db.version(1).stores({
   settings: 'key',
 })
 
+/** Samples opened before Gabay had cards get theirs here. A deleted sample stays deleted. */
+db.version(2)
+  .stores({ cards: 'id, subjectId, noteId', reviews: 'id, subjectId, reviewedAt' })
+  .upgrade(async (tx) => {
+    const kept = await tx.table('subjects').toCollection().primaryKeys()
+    await tx.table('cards').bulkPut(sampleCards().filter((card) => kept.includes(card.subjectId)))
+  })
+
+function sampleCards(): Card[] {
+  const today = localDay(new Date())
+  return sampleVaults.flatMap((vault) => vault.cards).map((card) => newCard(card, today))
+}
+
 /** Adds the samples on the first visit only, so a deleted sample stays deleted. */
 export function addSamplesOnce(): Promise<void> {
-  return db.transaction('rw', db.subjects, db.sources, db.notes, db.settings, async () => {
+  return db.transaction('rw', db.subjects, db.sources, db.notes, db.cards, db.settings, async () => {
     if (await db.settings.get(SAMPLES_ADDED)) return
     await db.subjects.bulkPut(sampleVaults.map((vault) => vault.subject))
     await db.sources.bulkPut(sampleVaults.flatMap((vault) => vault.sources))
     await db.notes.bulkPut(sampleVaults.flatMap((vault) => vault.notes))
+    await db.cards.bulkPut(sampleCards())
     await db.settings.put({ key: SAMPLES_ADDED, value: true })
   })
 }
@@ -98,10 +115,37 @@ export async function retryFailedTopics(subjectId: string): Promise<void> {
 }
 
 export function deleteSubject(subjectId: string): Promise<void> {
-  return db.transaction('rw', db.subjects, db.sources, db.notes, db.pending, async () => {
+  const contents = [db.sources, db.notes, db.pending, db.cards, db.reviews]
+  return db.transaction('rw', [db.subjects, ...contents], async () => {
     await db.subjects.delete(subjectId)
-    await Promise.all([db.sources, db.notes, db.pending].map((table) => table.where({ subjectId }).delete()))
+    await Promise.all(contents.map((table) => table.where({ subjectId }).delete()))
   })
+}
+
+/** Does nothing if the note is gone or already has cards, so progress is never reset. */
+export function saveCards(noteId: string, cards: Card[]): Promise<void> {
+  return db.transaction('rw', db.notes, db.cards, async () => {
+    if (!(await db.notes.get(noteId)) || (await db.cards.where({ noteId }).count()) > 0) return
+    await db.cards.bulkPut(cards)
+  })
+}
+
+/** Saves one rating and returns the review's id. A second tap on the same card
+    finds it already rated, and is ignored. */
+export function reviewCard(card: Card, rating: Rating, now: Date): Promise<string | undefined> {
+  return db.transaction('rw', db.cards, db.reviews, async () => {
+    const saved = await db.cards.get(card.id)
+    if (!saved || saved.reviewedAt !== card.reviewedAt) return undefined
+    const id = crypto.randomUUID()
+    const { id: cardId, noteId, subjectId } = saved
+    await db.cards.put(rate(saved, rating, now))
+    await db.reviews.put({ id, cardId, noteId, subjectId, rating, reviewedAt: now.getTime() })
+    return id
+  })
+}
+
+export async function explainMiss(reviewId: string, reason: MissReason): Promise<void> {
+  await db.reviews.update(reviewId, { reason })
 }
 
 /* Live reads: a screen using these updates by itself when the data changes.
@@ -114,6 +158,15 @@ export const useNotes = (subjectId: string) => useLiveQuery(() => db.notes.where
 export const useSources = (subjectId: string) => useLiveQuery(() => db.sources.where({ subjectId }).toArray(), [subjectId])
 
 export const usePending = (subjectId: string) => useLiveQuery(() => db.pending.where({ subjectId }).toArray(), [subjectId])
+
+export const useAllNotes = () => useLiveQuery(() => db.notes.toArray())
+
+export const useCards = () => useLiveQuery(() => db.cards.toArray())
+
+export const useCardsOf = (noteId: string) => useLiveQuery(() => db.cards.where({ noteId }).toArray(), [noteId])
+
+/** Every review from the start of `day` on. */
+export const useReviewsSince = (day: Day) => useLiveQuery(() => db.reviews.where('reviewedAt').aboveOrEqual(startOf(day)).toArray(), [day])
 
 /** `null` means there is no such note. */
 export const useNote = (noteId: string) => useLiveQuery(async () => (await db.notes.get(noteId)) ?? null, [noteId])

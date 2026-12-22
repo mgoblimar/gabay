@@ -77,9 +77,9 @@ Subject   { id, name, mode, examFormat }          // examFormat: optional free t
 Note      { id, subjectId, title, summary, priority /* 1-3 */, paragraphs, keyTerms }
 Paragraph { id, text, isCode, sourceId, page }
 Source    { id, subjectId, name, link?, pages }   // link: where the student got the file
-Card      { id, noteId, paragraphId, kind, question, choices?, answer, rationale?,
-            gapDays, dueDate }
-Review    { id, cardId, noteId, rating, reason?, reviewedAt }
+Card      { id, subjectId, noteId, paragraphId, kind, question, code?, choices?,
+            answer, rationale?, gapDays, dueDate, startedOn?, reviewedAt? }
+Review    { id, cardId, noteId, subjectId, rating, reason?, reviewedAt }
 ```
 
 - **Links are not stored separately.** They are read from the `[[Title]]` text
@@ -96,18 +96,21 @@ Review    { id, cardId, noteId, rating, reason?, reviewedAt }
 2. **Outline** (one AI call): return the topics, each with a title, summary,
    priority and the source pages it uses.
 3. **Write** (one AI call per topic, a few at a time): return the paragraphs,
-   key terms and 5 to 8 cards. The call receives only that topic's pages plus
-   the list of all topic titles.
-4. **Check** (code, not AI):
+   and key terms. The call receives only that topic's pages plus the list of all
+   topic titles.
+4. **Make cards** (one AI call per finished note): return 4 to 8 cards, each
+   citing the paragraph that answers it. If this fails the note stays, and its page
+   offers "Make cards".
+5. **Check** (code, not AI):
    - A `[[link]]` to a title that doesn't exist becomes plain text.
    - A card citing a paragraph that doesn't exist is dropped.
    - A nursing card needs exactly four choices, one of them correct.
    - Titles are cleaned so they are valid file names.
-5. **Save** each note as it arrives. Unfinished topics are saved too, so closing
+6. **Save** each note as it arrives. Unfinished topics are saved too, so closing
    the tab doesn't lose them. One failed topic shows a Retry button and
    does not lose the others.
 
-One call per topic keeps each request short, shows progress, and limits the
+Separate calls keep each request short, shows progress, and limits the
 damage when a call fails.
 
 ### Card styles
@@ -123,7 +126,8 @@ damage when a call fails.
 
 ### Spaced repetition
 
-A new card is due today with a gap of 0.
+A new card is due today with a gap of 0. At most 20 new cards come up a day, unless
+the student reviews one note.
 
 | Rating | New gap | Due |
 |---|---|---|
@@ -176,7 +180,8 @@ Color is never the only signal: each bubble also shows its percentage.
    progress.
 3. **Note:** as above, with "Open original" when the source has a link. Tap a paragraph to select it for Explain simpler.
 4. **Review:** question, Show answer, Again / Hard / Good, then the reason and
-   Show me where.
+   Show me where. Nursing cards are answered by tapping a choice; a wrong one counts
+   as Again.
 5. **Map:** bubbles colored by score, lines for links, a "Review these" button
    for the weakest topics. The same information is available as a list for
    keyboard and screen reader users.

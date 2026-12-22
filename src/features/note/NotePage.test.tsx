@@ -57,3 +57,9 @@ test('the last topic leads back to the vault', async () => {
   open('sample-cs-note-5')
   expect(await screen.findByRole('link', { name: 'Last topic. Back to your vault' })).toHaveAttribute('href', '/')
 })
+
+test('an unknown card in the address opens the note as normal', async () => {
+  open('sample-cs-note-1?card=nope')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Big-O Notation' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Back to review' })).toBeNull()
+})

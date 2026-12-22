@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
-import { useNotes, usePending, useSubjects } from '../../data/db'
+import { useCardsOf, useNotes, usePending, useSubjects } from '../../data/db'
 import { useAiStarting } from '../../lib/aiStatus'
 import { countOf } from '../../lib/countOf'
 import { sortNotes } from '../../lib/sortNotes'
-import type { PendingTopic } from '../../lib/types'
+import type { Note, PendingTopic } from '../../lib/types'
 import { useBuildState } from './buildState'
 import { runPending } from './buildVault'
+import { useCardMaking } from './cardMaking'
 import './add-notes.css'
 
 /** Shows a build as it happens. It reads from storage, so the student can
@@ -46,6 +47,7 @@ export function BuildPage() {
       <h1>{headingFor(pending.length, isRunning)}</h1>
       <p className="add-intro" role="status" aria-live="polite">
         {ready.length} of {countOf(ready.length + pending.length, 'note')} ready.
+        {isRunning && pending.length === 0 && ' Making the last cards.'}
         {isRunning && isAiStarting && ' Starting the AI. This can take a few minutes.'}
       </p>
       {isRunning && <p>You can read finished notes while the rest are written. Keep this tab open.</p>}
@@ -69,12 +71,7 @@ export function BuildPage() {
           <PendingRow key={item.id} item={item} isRunning={isRunning} onRetry={finish} />
         ))}
         {ready.map((note) => (
-          <li key={note.id}>
-            <Link className="note-link" to={`/note/${note.id}`}>
-              {note.title}
-            </Link>
-            <span>Ready</span>
-          </li>
+          <ReadyRow key={note.id} note={note} />
         ))}
       </ul>
     </div>
@@ -84,6 +81,19 @@ export function BuildPage() {
 function headingFor(left: number, isRunning: boolean): string {
   if (left === 0) return 'Your notes are ready'
   return isRunning ? 'Writing your notes' : 'Some topics are not finished'
+}
+
+function ReadyRow({ note }: { note: Note }) {
+  const cardCount = useCardsOf(note.id)?.length ?? 0
+  const { isMaking } = useCardMaking(note.id)
+  return (
+    <li>
+      <Link className="note-link" to={`/note/${note.id}`}>
+        {note.title}
+      </Link>
+      <span>{cardCount > 0 ? countOf(cardCount, 'card') : isMaking ? 'Making cards' : 'Ready'}</span>
+    </li>
+  )
 }
 
 function PendingRow({ item, isRunning, onRetry }: { item: PendingTopic; isRunning: boolean; onRetry: () => void }) {

@@ -1,10 +1,12 @@
 import type { KeyTerm, Priority } from '../../lib/schemas.js'
-import type { Note, Source, Subject } from '../../lib/types.js'
+import { mixChoices } from '../../lib/mixChoices.js'
+import type { CardContent, Note, Source, Subject } from '../../lib/types.js'
 
 export interface VaultBundle {
   subject: Subject
   sources: Source[]
   notes: Note[]
+  cards: CardContent[]
 }
 
 /** A sample note as we write it by hand. Code paragraphs are { code }. */
@@ -16,8 +18,18 @@ export interface SampleNote {
   keyTerms: KeyTerm[]
 }
 
+export interface SampleCard extends Pick<CardContent, 'kind' | 'question' | 'code' | 'answer' | 'rationale'> {
+  /** Which paragraph of the note answers it, counted from 1. Code paragraphs count too. */
+  paragraph: number
+  /** Nursing cards: three. */
+  wrongChoices?: string[]
+}
+
+/** The cards of each note, by the note's title. */
+export type SampleCards = Record<string, SampleCard[]>
+
 /** Adds the ids and page numbers. Note 1 is page 1 of the sample reading, and so on. */
-export function makeVault(subject: Subject, sourceName: string, samples: SampleNote[]): VaultBundle {
+export function makeVault(subject: Subject, sourceName: string, samples: SampleNote[], cards: SampleCards): VaultBundle {
   const sourceId = `${subject.id}-source`
   const textOf = (paragraph: string | { code: string }) => (typeof paragraph === 'string' ? paragraph : paragraph.code)
 
@@ -48,6 +60,17 @@ export function makeVault(subject: Subject, sourceName: string, samples: SampleN
           page: i + 1,
         })),
       }
+    }),
+    cards: samples.flatMap((sample, i) => {
+      const noteId = `${subject.id}-note-${i + 1}`
+      return (cards[sample.title] ?? []).map(({ paragraph, wrongChoices, ...card }, j) => ({
+        ...card,
+        id: `${noteId}-card-${j + 1}`,
+        subjectId: subject.id,
+        noteId,
+        paragraphId: `${noteId}-p${paragraph}`,
+        ...(wrongChoices && { choices: mixChoices(card.answer, wrongChoices) }),
+      }))
     }),
   }
 }
