@@ -11,14 +11,16 @@ Life".
 
 **Try it:** https://gabay-theta.vercel.app
 
-> **Status:** Phase 1 (the vault) is live. Flashcards, the
-> weak topics map, reading tools and exports come next. See
+> **Status:** The vault and flashcards work. The weak topics map, reading
+> tools and exports come next. See
 > [docs/design.md](docs/design.md).
 
 ## What works now
 
 - Turn a PDF, a .pptx or pasted text into linked notes, one per topic
 - Every note shows the file and page it came from
+- Every note gets flashcards. Good brings a card back after 1, 2, then 4 days
+- Miss a card and Gabay asks why, then shows the paragraph that answers it
 - Computer Science and Nursing modes, with a sample vault for each
 - Notes stay in your browser. No account needed
 - Works with a keyboard and on a phone
@@ -50,9 +52,9 @@ npm run e2e         # full run in Chrome, laptop and phone sizes
 | Folder | What is in it |
 |---|---|
 | `src/features` | One folder per screen |
-| `src/lib` | Plain logic: links, titles, reading files |
+| `src/lib` | Plain logic: the card schedule, links, titles, reading files |
 | `src/data` | Browser storage and the sample vaults |
-| `api`, `server` | The two AI routes, their prompts and limits |
+| `api`, `server` | The three AI routes, their prompts and limits |
 | `ai-server` | Gemma on Modal |
 
 [docs/decisions.md](docs/decisions.md) explains why things are built this way.
@@ -60,9 +62,9 @@ npm run e2e         # full run in Chrome, laptop and phone sizes
 ## AI use
 
 - **While building:** Claude Code (Anthropic) helped write the design, the code,
-  the tests and the text of both sample vaults.
-- **Inside the app:** Gemma 4, an open model we run on Modal, writes the notes.
-  Flashcards and simpler explanations are planned.
+  the tests and the text and cards of both sample vaults.
+- **Inside the app:** Gemma 4, an open model we run on Modal, writes the notes
+  and flashcards. Simpler explanations are planned.
 
 We looked at apps on Mobbin for layout ideas. The visual design is our own.
 
