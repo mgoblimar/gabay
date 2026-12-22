@@ -1,3 +1,4 @@
+import { dataStructuresCards } from './data-structures-cards.js'
 import { makeVault } from './makeVault.js'
 
 /** Written for Gabay. Not taken from any course material. */
@@ -97,4 +98,5 @@ export const dataStructures = makeVault(
       ],
     },
   ],
+  dataStructuresCards,
 )

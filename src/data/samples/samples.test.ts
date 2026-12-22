@@ -29,3 +29,27 @@ test('ids are unique across both samples', () => {
   const ids = sampleVaults.flatMap(({ notes }) => notes.flatMap((note) => [note.id, ...note.paragraphs.map((p) => p.id)]))
   expect(new Set(ids).size).toBe(ids.length)
 })
+
+test.each(sampleVaults)('every note in $subject.name has 4 to 6 cards that point to a paragraph', ({ subject, notes, cards }) => {
+  for (const note of notes) {
+    const own = cards.filter((card) => card.noteId === note.id)
+    expect(own.length).toBeGreaterThanOrEqual(4)
+    expect(own.length).toBeLessThanOrEqual(6)
+    for (const card of own) {
+      const cited = note.paragraphs.find((p) => p.id === card.paragraphId)
+      expect(cited, card.question).toBeDefined()
+      expect(cited!.isCode, card.question).toBe(false)
+      expect(card.subjectId).toBe(subject.id)
+    }
+  }
+  expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length)
+  expect(cards.every((card) => notes.some((note) => note.id === card.noteId))).toBe(true)
+})
+
+test('nursing cards have four different choices with the answer among them', () => {
+  for (const card of sampleVaults[1]!.cards) {
+    expect(new Set(card.choices).size).toBe(4)
+    expect(card.choices).toContain(card.answer)
+    expect(card.rationale).toBeTruthy()
+  }
+})

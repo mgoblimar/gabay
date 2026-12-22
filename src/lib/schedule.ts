@@ -14,8 +14,13 @@ export function localDay(date: Date): Day {
 
 /** Counts calendar days, not blocks of 24 hours, so a clock change can't shift a due date. */
 export function addDays(day: Day, count: number): Day {
+  return localDay(new Date(startOf(day, count)))
+}
+
+/** The first millisecond of a day where the student is. */
+export function startOf(day: Day, plusDays = 0): number {
   const [year, month, date] = day.split('-').map(Number) as [number, number, number]
-  return localDay(new Date(year, month - 1, date + count))
+  return new Date(year, month - 1, date + plusDays).getTime()
 }
 
 export function newCard(content: CardContent, today: Day): Card {

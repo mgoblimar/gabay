@@ -1,3 +1,4 @@
+import { nursingBasicsCards } from './nursing-basics-cards.js'
 import { makeVault } from './makeVault.js'
 
 /** Written for Gabay as general study content. Not taken from any course
@@ -96,4 +97,5 @@ export const nursingBasics = makeVault(
       ],
     },
   ],
+  nursingBasicsCards,
 )

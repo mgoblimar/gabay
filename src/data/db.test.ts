@@ -1,8 +1,10 @@
 // @vitest-environment node
 import 'fake-indexeddb/auto'
+import Dexie from 'dexie'
 import { beforeEach } from 'vitest'
-import type { Note, PendingTopic, Source, Subject } from '../lib/types.js'
-import { addSamplesOnce, db, deleteSubject, failTopic, finishTopic, saveNewBuild } from './db.js'
+import { newCard } from '../lib/schedule.js'
+import type { Card, Note, PendingTopic, Source, Subject } from '../lib/types.js'
+import { addSamplesOnce, db, deleteSubject, explainMiss, failTopic, finishTopic, reviewCard, saveCards, saveNewBuild } from './db.js'
 import { sampleVaults } from './samples/index.js'
 
 const subject: Subject = { id: 's1', name: 'Networks', mode: 'cs', examFormat: '' }
@@ -55,4 +57,77 @@ test('deleting a subject removes everything in it and nothing else', async () =>
   expect(await db.sources.count()).toBe(2)
   expect(await db.pending.count()).toBe(0)
   expect(await db.notes.count()).toBe(notesBefore)
+})
+
+const card: Card = newCard(
+  { id: 'c1', subjectId: 's1', noteId: 'n1', paragraphId: 'p1', kind: 'definition', question: 'q', answer: 'a' },
+  '2026-12-28',
+)
+const noon = new Date(2026, 11, 28, 12)
+
+test('the samples come with cards that are ready to review', async () => {
+  await addSamplesOnce()
+  expect(await db.cards.count()).toBe(sampleVaults.flatMap((vault) => vault.cards).length)
+  expect((await db.cards.toArray()).every((c) => c.gapDays === 0 && !c.startedOn)).toBe(true)
+})
+
+test('a vault from before cards keeps its notes, and samples still in it get their cards', async () => {
+  db.close()
+  await Dexie.delete('gabay')
+  const old = new Dexie('gabay')
+  old.version(1).stores({ subjects: 'id', sources: 'id, subjectId', notes: 'id, subjectId', pending: 'id, subjectId', settings: 'key' })
+  await old.table('subjects').bulkPut([subject, sampleVaults[0]!.subject]) // the nursing sample was deleted
+  await old.table('notes').put(note)
+  await old.table('settings').put({ key: 'samplesAdded', value: true })
+  old.close()
+
+  await db.open()
+  await addSamplesOnce()
+  expect(await db.notes.toArray()).toEqual([note])
+  expect(new Set((await db.cards.toArray()).map((c) => c.subjectId))).toEqual(new Set(['sample-cs']))
+})
+
+test('a review saves the new due date and the rating together', async () => {
+  await db.cards.put(card)
+  const id = await reviewCard(card, 'good', noon)
+  expect(await db.cards.get('c1')).toMatchObject({ gapDays: 1, dueDate: '2026-12-29' })
+  expect(await db.reviews.toArray()).toEqual([
+    { id, cardId: 'c1', noteId: 'n1', subjectId: 's1', rating: 'good', reviewedAt: noon.getTime() },
+  ])
+})
+
+test('a double tap counts once', async () => {
+  await db.cards.put(card)
+  const ids = await Promise.all([reviewCard(card, 'good', noon), reviewCard(card, 'good', new Date(noon.getTime() + 80))])
+  expect(ids[1]).toBeUndefined()
+  expect(await db.reviews.count()).toBe(1)
+  expect(await db.cards.get('c1')).toMatchObject({ gapDays: 1 })
+})
+
+test('the reason for a miss is saved on its review', async () => {
+  await db.cards.put(card)
+  const id = (await reviewCard(card, 'again', noon))!
+  await explainMiss(id, 'misread')
+  expect(await db.reviews.get(id)).toMatchObject({ rating: 'again', reason: 'misread' })
+})
+
+test('cards are saved once per note, and not for a note that is gone', async () => {
+  await saveCards('n1', [card])
+  expect(await db.cards.count()).toBe(0)
+  await db.notes.put(note)
+  await saveCards('n1', [card])
+  await reviewCard(card, 'good', noon)
+  await saveCards('n1', [card])
+  expect((await db.cards.toArray()).map((c) => c.gapDays)).toEqual([1])
+})
+
+test('deleting a subject removes its cards and reviews', async () => {
+  await addSamplesOnce()
+  const before = await db.cards.count()
+  await saveNewBuild({ subject, sources: [], pending: [] })
+  await db.cards.put(card)
+  await reviewCard(card, 'good', noon)
+  await deleteSubject('s1')
+  expect(await db.cards.count()).toBe(before)
+  expect(await db.reviews.count()).toBe(0)
 })
