@@ -21,3 +21,7 @@ private/
 .DS_Store
 Thumbs.db
 *.log
+
+# Python tools for Modal
+.venv/
+__pycache__/
