@@ -31,7 +31,7 @@ College division, solo. Due Jan 19, 2027, 6:00 AM Manila.
 - Photos, scanned PDFs, old `.ppt` files (the app asks for a PDF or `.pptx`)
 - Law and Engineering modes
 - Worked problem sets and generated diagrams
-- Reading Gmail (see section 13). Picking files from Google Drive is a planned extra
+- Reading Gmail, Classroom or Canvas accounts directly (see section 13)
 
 ### What would make it a failure
 
@@ -240,7 +240,7 @@ might ask about.
 |---|---|---|
 | 1. Vault | Dec 24-28 | The site is online; both sample vaults open; an upload becomes linked notes that survive a refresh |
 | 2. Cards | Dec 29-Jan 3 | Good moves a card 1, 2, 4 days; a missed card opens its exact paragraph |
-| 3. Map and export | Jan 4-8 | The map is readable with 20 topics; the files open in real Obsidian and Anki |
+| 3. Map, export, Drive | Jan 4-8 | The map is readable with 20 topics; the files open in real Obsidian and Anki; a file picked from Drive becomes notes |
 | 4. Reading | Jan 9-12 | Read to me works in Chrome on laptop and phone; Bisaya is checked by a speaker |
 | 5. Finish | Jan 13-18 | README, code walkthrough, video, submission |
 
@@ -248,8 +248,7 @@ Two checks happen at the start of Phase 1 because they could change the plan:
 a real Muse Spark call that returns a valid note, and three Bisaya samples.
 
 **If a phase ends early,** the additions are, in order: a practice exam with an
-answer key, "Pick from Google Drive" (section 13), then pasting a web link as a
-source through Firecrawl.
+answer key, then pasting a public web link as a source through Firecrawl.
 
 **If a phase runs late,** the fallbacks are colored topic chips instead of the
 map, sentence highlighting instead of words, and two languages instead of three.
@@ -262,15 +261,21 @@ map, sentence highlighting instead of words, and two languages instead of three.
   the file and uploads it; the link stays with the notes as "Open original".
   Gabay never asks for a school password or login cookies.
 
-- **Drive, planned extra:** a "Pick from Google Drive" button using the Google
+- **Drive, in the plan (Phase 3):** a "Pick from Google Drive" button using the Google
   Picker with the `drive.file` permission. Gabay sees only the files the student
   picks. Google classes this permission as non-sensitive, so it avoids the
   heavier review. Picked files go through the same extraction as uploads.
   Signing in to Google is needed only for this button.
 - **Gmail, not in this version:** reading mail needs a restricted permission.
   A public app using it must pass Google's review, including a security
-  assessment, which can take several weeks. Students can download the attachment
+  assessment. Without it, only a limited number of test users can sign in. Students can download the attachment
   and upload it, or save it to Drive and pick it.
+- **Classroom, not in this version:** its API can list class materials, but a
+  public app needs Google's approval for that access. Classroom files that sit
+  in Drive may be reachable with the Drive button; this is tested in Phase 3.
+- **Canvas, not in this version:** each school has to enable the app for its own
+  Canvas. Asking students to paste a personal access token instead breaks
+  Canvas's API policy.
 - **MCP isn't needed here:** MCP lets an AI assistant choose and call tools. In
   Gabay the student chooses the file, so a normal Google API call is simpler. An
   MCP server would still need the same Google permissions.
