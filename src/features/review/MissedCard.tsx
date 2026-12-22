@@ -1,0 +1,57 @@
+import { useState, type Ref } from 'react'
+import { Link } from 'react-router'
+import { explainMiss } from '../../data/db'
+import type { MissReason } from '../../lib/types'
+
+const REASONS: { reason: MissReason; name: string; hint: string }[] = [
+  { reason: 'misread', name: 'Misread', hint: 'I read it wrong' },
+  { reason: 'unknown', name: "Didn't know", hint: 'I need to study this' },
+  { reason: 'careless', name: 'Careless', hint: 'I knew it but slipped' },
+]
+
+interface MissedCardProps {
+  ref: Ref<HTMLDivElement>
+  reviewId: string
+  whereTo: string
+  onNext: () => void
+}
+
+/** The reason decides what to do next: read the paragraph, or just carry on.
+    Answering is optional, so both ways forward are always there. */
+export function MissedCard({ ref, reviewId, whereTo, onNext }: MissedCardProps) {
+  const [chosen, setChosen] = useState<MissReason>()
+  const isCareless = chosen === 'careless'
+
+  function choose(reason: MissReason): void {
+    setChosen(reason)
+    explainMiss(reviewId, reason).catch((cause: unknown) => {
+      console.error('Could not save the reason', cause)
+      setChosen(undefined)
+    })
+  }
+
+  return (
+    <>
+      <div ref={ref} tabIndex={-1} className="review-reasons" role="group" aria-labelledby="why-missed">
+        <h2 id="why-missed">Why did you miss it?</h2>
+        <div>
+          {REASONS.map(({ reason, name, hint }) => (
+            <button key={reason} type="button" aria-pressed={chosen === reason} onClick={() => choose(reason)}>
+              {name}
+              <small>{hint}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="review-actions">
+        <Link className={isCareless ? 'button button-quiet' : 'button'} to={whereTo}>
+          Show me where
+        </Link>
+        <button type="button" className={isCareless ? 'button' : 'button button-quiet'} onClick={onNext}>
+          Next card
+        </button>
+      </div>
+      <p className="review-later">This card comes back at the end.</p>
+    </>
+  )
+}
