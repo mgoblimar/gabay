@@ -73,7 +73,8 @@ type CourseMode = 'cs' | 'nursing'
 
 Subject   { id, name, mode, examFormat }          // examFormat: optional free text
 Note      { id, subjectId, title, summary, priority /* 1-3 */, paragraphs, keyTerms }
-Paragraph { id, text, isCode, source }            // source: "Lecture 2, page 14"
+Paragraph { id, text, isCode, sourceId, page }
+Source    { id, subjectId, name, link? }          // link: where the student got the file
 Card      { id, noteId, paragraphId, kind, question, choices?, answer, rationale?,
             gapDays, dueDate }
 Review    { id, cardId, noteId, rating, reason?, reviewedAt }
@@ -81,6 +82,9 @@ Review    { id, cardId, noteId, rating, reason?, reviewedAt }
 
 - **Links are not stored separately.** They are read from the `[[Title]]` text
   inside paragraphs, so the note page, the map and the export cannot disagree.
+- **A source link is only a bookmark.** It opens the original in the student's
+  own browser. Gabay never fetches it or sends it to the AI, and accepts only
+  `http` and `https` addresses.
 - **Scores are not stored.** They are worked out from reviews when needed.
 
 ## 5. From upload to vault
@@ -164,8 +168,10 @@ Color is never the only signal: each bubble also shows its percentage.
 ```
 
 1. **Home:** cards due today, the three weakest topics, topics by priority.
-2. **Add notes:** upload or paste, subject, course mode, exam format, progress.
-3. **Note:** as above. Tap a paragraph to select it for Explain simpler.
+2. **Add notes:** upload or paste, optional link to the original (Google
+   Classroom, Gmail, Canvas or any LMS), subject, course mode, exam format,
+   progress.
+3. **Note:** as above, with "Open original" when the source has a link. Tap a paragraph to select it for Explain simpler.
 4. **Review:** question, Show answer, Again / Hard / Good, then the reason and
    Show me where.
 5. **Map:** bubbles colored by score, lines for links, a "Review these" button
@@ -248,7 +254,13 @@ source through Firecrawl.
 **If a phase runs late,** the fallbacks are colored topic chips instead of the
 map, sentence highlighting instead of words, and two languages instead of three.
 
-## 13. Google Drive and Gmail
+## 13. Google Drive, Gmail, Classroom and Canvas
+
+- **Links to private pages, in this version:** the student can attach the link
+  to a Classroom post, email or Canvas page. The link alone can't give Gabay the
+  content, because those pages need the student's login. The student downloads
+  the file and uploads it; the link stays with the notes as "Open original".
+  Gabay never asks for a school password or login cookies.
 
 - **Drive, planned extra:** a "Pick from Google Drive" button using the Google
   Picker with the `drive.file` permission. Gabay sees only the files the student
