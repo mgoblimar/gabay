@@ -76,3 +76,5 @@ and would store course text there.
 ## The form says what is missing
 "Build my vault" stays off until the form is complete, and the line under it lists
 what is left. The course has no default, because a wrong guess would shape every note.
+The one-page layout with a file list, a size total and a tip about selectable text
+follows Chatbase; the status for each topic follows Fireflies (both seen on Mobbin).

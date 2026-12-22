@@ -9,15 +9,57 @@ paragraph that answers it.
 Built for Cosmo Hacks (College division), theme "Tech for Student & Community
 Life".
 
-> **Status:** design stage. The app is not built yet. See
-> [docs/design.md](docs/design.md) for the plan.
+> **Status:** Phase 1 (the vault) works on a local computer. Flashcards, the
+> weak topics map, reading tools and exports come next. See
+> [docs/design.md](docs/design.md).
+
+## What works now
+
+- Turn a PDF, a .pptx or pasted text into linked notes, one per topic
+- Every note shows the file and page it came from
+- Computer Science and Nursing modes, with a sample vault for each
+- Notes stay in your browser. No account needed
+- Works with a keyboard and on a phone
+
+## Run it
+
+You need Node 22.12 or newer and, for the end-to-end tests, Google Chrome.
+
+```sh
+npm install
+cp .env.example .env
+npm run dev
+```
+
+It starts in mock mode, which uses fixed answers and needs no AI. To use the real
+AI, deploy `ai-server/gemma.py` to your own Modal account and fill in `.env`.
+
+```sh
+npm test            # unit tests
+npm run typecheck
+npm run e2e         # full run in Chrome, laptop and phone sizes
+```
+
+## How it is organized
+
+| Folder | What is in it |
+|---|---|
+| `src/features` | One folder per screen |
+| `src/lib` | Plain logic: links, titles, reading files |
+| `src/data` | Browser storage and the sample vaults |
+| `api`, `server` | The two AI routes, their prompts and limits |
+| `ai-server` | Gemma on Modal |
+
+[docs/decisions.md](docs/decisions.md) explains why things are built this way.
 
 ## AI use
 
-- **While building:** Claude Code (Anthropic) helped write the design document
-  and will help write the code. This section is updated as the project grows.
-- **Inside the app (planned):** Gemma 4, an open model we run on Modal, will
-  write notes, flashcards and simpler explanations.
+- **While building:** Claude Code (Anthropic) helped write the design, the code,
+  the tests and the text of both sample vaults.
+- **Inside the app:** Gemma 4, an open model we run on Modal, writes the notes.
+  Flashcards and simpler explanations are planned.
+
+We looked at apps on Mobbin for layout ideas. The visual design is our own.
 
 An earlier prototype was made with MeDo. None of its code or design is used in
 this repository.
