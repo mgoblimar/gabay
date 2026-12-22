@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, beforeEach, vi } from 'vitest'
 import { POST as postNote } from '../api/note.js'
 import { POST as postOutline } from '../api/outline.js'

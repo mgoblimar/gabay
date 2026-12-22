@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { linkedTitles, parseLinks, removeDeadLinks } from './links.js'
 import type { Note, Paragraph } from './types.js'
 

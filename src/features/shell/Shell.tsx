@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { focusMain, MAIN_ID } from './useFocusOnNavigate'
 import './shell.css'
 
 interface ShellProps {
@@ -29,6 +30,9 @@ export function Shell({ sidebar, children }: ShellProps) {
 
   return (
     <div className="shell">
+      <button type="button" className="button skip-button" onClick={focusMain}>
+        Skip to content
+      </button>
       <header className="shell-bar">
         <a className="wordmark" href="#/">
           Gabay
@@ -47,7 +51,7 @@ export function Shell({ sidebar, children }: ShellProps) {
       <nav id="vault" aria-label="Vault" className="shell-vault" data-open={isOpen} onClick={closeOnLink}>
         {sidebar}
       </nav>
-      <main className="shell-main">{children}</main>
+      <main id={MAIN_ID} tabIndex={-1} className="shell-main">{children}</main>
     </div>
   )
 }

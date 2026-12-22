@@ -1,0 +1,261 @@
+.add-notes {
+  max-width: 48rem;
+  padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 6rem;
+}
+
+.add-intro {
+  margin: 1rem 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.form-step {
+  min-width: 0;
+  margin: 2.5rem 0 0;
+  padding: 1.25rem 0 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.form-step > legend {
+  float: left; /* lets the rule sit above the legend */
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.form-step > legend + * {
+  clear: both;
+}
+
+.add-notes label:not(.drop-area, .permission, .mode-choice label) {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  font-weight: 650;
+}
+
+.add-notes small {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.add-notes :is(input:not([type='radio'], [type='checkbox'], [type='file']), select, textarea) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  font-weight: 400;
+}
+
+.add-notes [aria-invalid='true'] {
+  border-color: var(--ink);
+  background: var(--mark-weak);
+}
+
+.add-notes :is([type='radio'], [type='checkbox']) {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.drop-area {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: 2.25rem 1.5rem;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 0.5rem;
+  background: var(--sheet);
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop-area strong {
+  font-size: 1.1875rem;
+}
+
+.drop-area span {
+  color: var(--ink-soft);
+}
+
+.drop-area input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop-area:hover,
+.drop-area[data-dragging='true'] {
+  border-color: var(--ink);
+  border-style: solid;
+}
+
+.drop-area:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.drop-status,
+.build-help {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+}
+
+.drop-status:empty {
+  display: none;
+}
+
+.form-problem {
+  width: fit-content;
+  margin: 1rem 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--mark-weak);
+  font-weight: 400;
+  list-style: none;
+}
+
+.paste-box {
+  margin-top: 1.25rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.source-list,
+.build-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-list li {
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.source-head strong {
+  overflow-wrap: anywhere;
+}
+
+.source-head span,
+.text-limit {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.source-head button {
+  margin-left: auto;
+}
+
+.text-limit progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin-bottom: 0.35rem;
+  accent-color: var(--ink);
+}
+
+.text-limit .form-problem {
+  color: var(--ink);
+}
+
+.mode-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.mode-choice legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.mode-choice label,
+.permission {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.mode-choice label {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+}
+
+.mode-choice label:has(:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.mode-choice:disabled label {
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.permission {
+  align-items: start;
+  margin: 1rem 0 1.75rem;
+  padding: 1.25rem 0 0;
+  border-top: 2px solid var(--ink);
+}
+
+.permission input {
+  margin-top: 0.2rem;
+}
+
+.build-subject {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.build-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 3.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.build-list span {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.build-failed p {
+  flex-basis: 100%;
+  width: fit-content;
+  margin: 0 0 0.75rem;
+}

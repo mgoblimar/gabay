@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { notePrompt } from './note.js'
 import { outlinePrompt } from './outline.js'
 

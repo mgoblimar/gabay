@@ -1,9 +1,11 @@
+// @vitest-environment node
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { db, deleteSubject, saveNewBuild } from '../../data/db'
 import { requestNote, requestOutline } from '../../lib/api'
 import type { NoteDraft, OutlineTopic } from '../../lib/schemas'
 import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
+import { getBuildState } from './buildState'
 import { runPending, startBuild, toNote } from './buildVault'
 
 vi.mock('../../lib/api')
@@ -157,4 +159,16 @@ test('over 200,000 characters is refused before any request', async () => {
   const big = { ...source, pages: [{ page: 1, text: 'x'.repeat(200_001) }] }
   await expect(startBuild({ subject, sources: [big] })).rejects.toThrow('That is too much text for one build.')
   expect(outlineMock).not.toHaveBeenCalled()
+})
+
+test('says when topics are saved, before the notes are written', async () => {
+  const onSaved = vi.fn(async () => expect(await db.pending.count()).toBe(2))
+  await startBuild({ subject, sources: [source], onSaved })
+  expect(onSaved).toHaveBeenCalledTimes(1)
+})
+
+test('a save that fails while writing notes is remembered for the progress page', async () => {
+  vi.spyOn(db.notes, 'put').mockRejectedValue(new Error('QuotaExceededError'))
+  await expect(build()).rejects.toThrow('could not save')
+  expect(getBuildState('s1')).toEqual({ isRunning: false, error: expect.stringContaining('could not save') })
 })

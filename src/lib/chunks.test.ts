@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { countChars, toChunks } from './chunks.js'
 import type { Source } from './types.js'
 

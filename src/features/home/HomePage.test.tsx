@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach } from 'vitest'
-import { addSamplesOnce, db } from '../../data/db'
+import { addSamplesOnce, db, saveNewBuild } from '../../data/db'
 import { renderAt } from '../../test/renderAt'
 import { HomePage } from './HomePage'
 
@@ -54,4 +54,13 @@ test('adding notes is one click from home', async () => {
   await addSamplesOnce()
   open()
   expect(await screen.findByRole('link', { name: 'Add notes' })).toHaveAttribute('href', '/add')
+})
+
+test('home offers "Finish 2 topics" when topics are left over', async () => {
+  const subject = { id: 's1', name: 'Networks', mode: 'cs' as const, examFormat: '' }
+  const topic = { title: 'DNS', summary: 's', priority: 2 as const, chunks: [1] }
+  const left = (id: string) => ({ id, subjectId: 's1', topic, chunks: [], status: 'waiting' as const })
+  await saveNewBuild({ subject, sources: [], pending: [left('a'), left('b')] })
+  open()
+  expect(await screen.findByRole('link', { name: 'Finish 2 topics' })).toHaveAttribute('href', '/build/s1')
 })

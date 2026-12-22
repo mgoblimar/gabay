@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { deleteSubject, useNotes, useSubjects } from '../../data/db'
+import { deleteSubject, useNotes, usePending, useSubjects } from '../../data/db'
+import { countOf } from '../../lib/countOf'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Subject } from '../../lib/types'
+import { useBuildState } from '../add-notes/buildState'
 import './home.css'
 
 const MODE_NAMES = { cs: 'Computer Science', nursing: 'Nursing' } as const
@@ -69,8 +71,20 @@ function SubjectSection({ subject }: { subject: Subject }) {
           </li>
         ))}
       </ul>
+      <UnfinishedTopics subjectId={subject.id} />
       <DeleteSubject subject={subject} noteCount={notes.length} />
     </section>
+  )
+}
+
+function UnfinishedTopics({ subjectId }: { subjectId: string }) {
+  const count = usePending(subjectId)?.length ?? 0
+  const { isRunning } = useBuildState(subjectId)
+  if (count === 0) return null
+  return (
+    <Link className="button button-quiet subject-unfinished" to={`/build/${subjectId}`}>
+      {isRunning ? `Writing ${countOf(count, 'topic')}. See progress` : `Finish ${countOf(count, 'topic')}`}
+    </Link>
   )
 }
 
@@ -95,7 +109,7 @@ function DeleteSubject({ subject, noteCount }: { subject: Subject; noteCount: nu
   return (
     <div className="subject-delete" role="group" aria-label={`Delete ${subject.name}`}>
       <p>
-        Delete {subject.name} and its {noteCount} {noteCount === 1 ? 'note' : 'notes'}? This can't be undone.
+        Delete {subject.name} and its {countOf(noteCount, 'note')}? This can't be undone.
       </p>
       <button type="button" className="quiet-button" autoFocus onClick={() => setIsAsking(false)}>
         Keep it

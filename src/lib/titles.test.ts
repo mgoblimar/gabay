@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { cleanTitle, makeTitlesUnique, safeLink } from './titles.js'
 
 test.each([

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import 'fake-indexeddb/auto'
 import { beforeEach } from 'vitest'
 import type { Note, PendingTopic, Source, Subject } from '../lib/types.js'

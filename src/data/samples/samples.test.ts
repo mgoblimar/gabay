@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { linkedTitles } from '../../lib/links.js'
 import { cleanTitle } from '../../lib/titles.js'
 import { sampleVaults } from './index.js'

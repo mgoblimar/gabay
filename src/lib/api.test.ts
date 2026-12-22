@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, beforeEach, vi } from 'vitest'
 import { isAiStarting } from './aiStatus.js'
 import { requestOutline, WAIT_MS } from './api.js'

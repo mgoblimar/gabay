@@ -5,6 +5,7 @@ import { removeDeadLinks } from '../../lib/links'
 import type { NoteDraft, OutlineTopic } from '../../lib/schemas'
 import { cleanTitle, makeTitlesUnique } from '../../lib/titles'
 import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
+import { setBuildState } from './buildState'
 
 /** Turns sources into notes in two steps: one request lists the topics, then
     one request per topic writes its note. Topics are saved in between, so
@@ -14,7 +15,14 @@ const NOTES_AT_ONCE = 3
 const MAX_TITLES = 500
 const SAVE_FAILED = 'Your browser could not save this vault. Free up space or leave private mode, then try again.'
 
-export async function startBuild({ subject, sources }: { subject: Subject; sources: Source[] }): Promise<void> {
+interface BuildInput {
+  subject: Subject
+  sources: Source[]
+  /** Called once the topics are saved, before their notes are written. */
+  onSaved?: () => void
+}
+
+export async function startBuild({ subject, sources, onSaved }: BuildInput): Promise<void> {
   const chunks = toChunks(sources)
   if (countChars(chunks) > MAX_BUILD_CHARS) {
     throw new Error('That is too much text for one build. Remove a file and add it in a second build.')
@@ -33,7 +41,9 @@ export async function startBuild({ subject, sources }: { subject: Subject; sourc
     throw new Error('Gabay could not find topics in these files. Try different pages or paste the text.')
   }
   await stored(() => saveNewBuild({ subject, sources, pending }))
-  await runPending(subject.id)
+  const run = runPending(subject.id)
+  onSaved?.()
+  await run
 }
 
 /** Titles are settled here, before any note is written, so notes can link to
@@ -63,9 +73,23 @@ export async function runPending(subjectId: string): Promise<void> {
 
   const started = new Set<string>()
   const workers = Array.from({ length: NOTES_AT_ONCE }, () => writeNotes(subjectId, started))
-  const run = Promise.all(workers).then(() => undefined).finally(() => running.delete(subjectId))
+  const run = track(subjectId, Promise.all(workers))
   running.set(subjectId, run)
   return run
+}
+
+/** Tells the screens when a run starts, ends or breaks. */
+async function track(subjectId: string, work: Promise<unknown>): Promise<void> {
+  setBuildState(subjectId, { isRunning: true })
+  try {
+    await work
+    setBuildState(subjectId, { isRunning: false })
+  } catch (cause) {
+    setBuildState(subjectId, { isRunning: false, error: cause instanceof Error ? cause.message : SAVE_FAILED })
+    throw cause
+  } finally {
+    running.delete(subjectId)
+  }
 }
 
 /** One worker: takes the next topic until none are waiting. */

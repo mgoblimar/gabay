@@ -49,18 +49,6 @@
   line-height: 1.4;
 }
 
-/* A highlighter stroke behind the words, thicker on hover. */
-.note-link {
-  background: linear-gradient(var(--mark-link), var(--mark-link)) 0 88% / 100% 45% no-repeat;
-  text-decoration: none;
-  transition: background-size var(--quick);
-}
-
-.note-link:hover,
-.note-link:focus-visible {
-  background-size: 100% 100%;
-}
-
 .note-code {
   margin: 0.25rem 0 1.5rem;
   padding: 1rem 1.25rem;

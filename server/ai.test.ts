@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, beforeEach, vi } from 'vitest'
 import { Outline } from '../src/lib/schemas.js'
 import { askModel } from './ai.js'

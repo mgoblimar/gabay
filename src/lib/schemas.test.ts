@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { NoteDraft, Outline } from './schemas.js'
 
 const topic = { title: 'Stacks', summary: 'Last in, first out.', priority: 3, chunks: [1] }
