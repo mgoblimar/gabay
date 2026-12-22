@@ -16,8 +16,8 @@ Life".
 
 - **While building:** Claude Code (Anthropic) helped write the design document
   and will help write the code. This section is updated as the project grows.
-- **Inside the app (planned):** Muse Spark through the Meta Model API will write
-  notes, flashcards and simpler explanations.
+- **Inside the app (planned):** Gemma 4, an open model we run on Modal, will
+  write notes, flashcards and simpler explanations.
 
 An earlier prototype was made with MeDo. None of its code or design is used in
 this repository.

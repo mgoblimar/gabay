@@ -2,6 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Changed during the build (2026-12-22):** the AI is Gemma 4 on Modal instead of
+> Muse Spark on Meta. Where this plan names Meta or `MODEL_API_KEY`, read
+> `docs/decisions.md` and `.env.example` instead.
+
 **Goal:** A public site where a student opens a sample vault or turns their own PDF, PPTX or pasted text into linked topic notes that survive a refresh.
 
 **Architecture:** The browser extracts text, stores everything in IndexedDB and shows the vault. Two small server functions call Muse Spark: one lists the topics, one writes a single note. Plain functions in `src/lib` check everything the AI returns before it is saved.
@@ -436,7 +440,7 @@ test('home offers "Finish 2 topics" when topics are left over', ...)
 
 - [ ] **Step 2:** Run `npm test -- AddNotes`. Expected: FAIL.
 - [ ] **Step 3:** Implement one page: add several files or pasted texts, each with an optional "Link to original"; new or existing subject; course mode; optional exam format; the consent tick; "Build my vault". Finished topics become links while the rest are still being written.
-  Consent, exact text: "The text of these files is sent to Meta's AI to write your notes. I'm allowed to use these materials this way."
+  Consent, exact text: "The text of these files is sent to Gabay's AI server to write your notes. I'm allowed to use these materials this way."
 - [ ] **Step 4:** Run `npm test && npm run typecheck`. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: add upload and build screen`
 

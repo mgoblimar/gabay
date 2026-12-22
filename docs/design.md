@@ -59,12 +59,14 @@ A was chosen because judges can open a link and start immediately.
 | PPTX text and vault zip | JSZip | A `.pptx` is a zip of XML, so one library does both jobs |
 | Map layout | d3-force, drawn as SVG | Positions the bubbles; React draws them |
 | Checking AI output | Zod | Bad AI output is rejected before it is saved |
-| AI | Muse Spark 1.3 through Meta Model API | Supports output constrained to a JSON schema |
+| AI | Gemma 4 (26B), an open model we run on Modal | Course text isn't handed to an AI company's own service; output can be constrained to a JSON schema |
 | Hosting | Vercel | Hosts the site and the server functions together |
 | Tests | Vitest, plus one Playwright run of the main flow | |
 
-The AI sits behind one file, `server/ai.ts`, so the provider can be swapped.
-Modal is the backup. A mock mode returns fixed answers for development and tests.
+The AI sits behind one file, `server/ai.ts`, so the provider can be swapped with
+environment variables. Muse Spark through Meta's API is the backup. The Gemma
+server sleeps when idle to save credits, so the first build after a quiet period
+waits a few minutes; the app says so and keeps checking. A mock mode returns fixed answers for development and tests.
 
 ## 4. Data
 
@@ -248,7 +250,7 @@ might ask about.
 | 5. Finish | Jan 13-18 | README, code walkthrough, video, submission |
 
 Two checks happen at the start of Phase 1 because they could change the plan:
-a real Muse Spark call that returns a valid note, and three Bisaya samples.
+a real Gemma call that returns a valid note, and three Bisaya samples.
 
 **If a phase ends early,** the additions are, in order: a practice exam with an
 answer key, then pasting a public web link as a source through Firecrawl.

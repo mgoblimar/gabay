@@ -21,3 +21,25 @@ time and never stored separately, so the note, the map and the export always agr
 Pages from all files are numbered 1, 2, 3 and so on. The AI returns one number
 and our code looks up the file and page. Asking it for a file name and a page
 gives it two chances to be wrong.
+
+## Gemma 4 on Modal writes the notes
+Gemma is an open model, so we run it ourselves on a rented GPU instead of sending
+course text to an AI company's own service. The compressed 26B version is meant to
+fit a 48 GB GPU, which costs less than the 80 GB one the full version needs. The
+trade-off: the server sleeps when idle, so the first build after a quiet period
+waits for it to wake. `server/ai.ts` uses a common request format, so moving to
+another provider only changes environment variables.
+
+## AI answers are checked twice
+The AI server is told to follow a JSON schema, and our code checks the answer again
+before using it. A wrong shape gets one more try, then a clear error. The schema can
+prove a page number is a number, but not that the page exists, so our code checks that.
+
+## Two kinds of AI request per vault
+One request lists the topics, then one request per topic writes its note. Each is
+short, progress is visible, and one failure costs one note instead of the vault.
+
+## Uploaded text can't give the AI orders
+Pages are wrapped in numbered blocks and the AI is told to treat them as material.
+That lowers the risk but can't remove it, so the AI has no tools and its answer is
+only ever shown as text.
