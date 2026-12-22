@@ -228,3 +228,20 @@ test('a rating that cannot be saved says so and keeps the card', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('could not be saved')
   expect(screen.getByRole('button', { name: /^Good/ })).toBeInTheDocument()
 })
+
+test('finishing one note names it and offers the cards that are left elsewhere', async () => {
+  await db.cards.bulkPut([card('a'), card('b', { noteId: 'n2', paragraphId: 'n2-p1' })])
+  open('/review/n1')
+  await click('Show answer')
+  await click(/^Good/)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Done with Alpha' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Review 1 more card' }))
+  await question('Question b?')
+})
+
+test('the key hint only names buttons that are there', async () => {
+  await db.cards.put(nursing)
+  open()
+  await click('Answer a')
+  expect(await screen.findByText('Keys: 2 Hard, 3 Good')).toBeInTheDocument()
+})

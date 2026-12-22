@@ -282,7 +282,18 @@
     border-left: 0;
   }
 
-  .review-reasons > div {
-    grid-template-columns: minmax(0, 1fr);
+  /* Short names only, so all three fit above the buttons. */
+  .review-reasons small {
+    display: none;
+  }
+
+  .review-reasons button {
+    padding-inline: 0.375rem;
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  .review-actions {
+    border-top: 1px solid var(--rule);
   }
 }

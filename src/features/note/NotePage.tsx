@@ -93,7 +93,7 @@ function NextTopic({ note, notes }: { note: Note; notes: Note[] }) {
   const next = inOrder[position + 1]
   return (
     <p className="note-next">
-      <Link className="button" to={next ? `/note/${next.id}` : '/'}>
+      <Link className="button button-quiet" to={next ? `/note/${next.id}` : '/'}>
         {next ? `Next topic: ${next.title}` : 'Last topic. Back to your vault'}
       </Link>
     </p>

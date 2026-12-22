@@ -130,7 +130,7 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
 
       {!missedReview && !isWrong && (
         <p className="review-keys">
-          {isAnswered ? 'Keys: 1 Again, 2 Hard, 3 Good' : card.choices ? 'Keys: 1 to 4 choose' : 'Key: Space shows the answer'}
+          {isAnswered ? `Keys: ${ratings.map((item) => `${RATINGS.indexOf(item) + 1} ${item.name}`).join(', ')}` : card.choices ? 'Keys: 1 to 4 choose' : 'Key: Space shows the answer'}
         </p>
       )}
     </div>
