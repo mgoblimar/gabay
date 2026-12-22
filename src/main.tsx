@@ -1,3 +1,4 @@
+import './zodSetup' // must stay first: schemas read it when they are created
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
