@@ -1,4 +1,4 @@
-import type { NoteDraft, NoteRequest, Outline, OutlineRequest } from '../src/lib/schemas.js'
+import type { CardsDraft, CardsRequest, NoteDraft, NoteRequest, Outline, OutlineRequest } from '../src/lib/schemas.js'
 
 /** Fixed answers for development and tests. No AI call, no cost. */
 
@@ -22,5 +22,21 @@ export function mockNote({ topic, titles, chunks }: NoteRequest): NoteDraft {
       { text: other ? `It links to [[${other}]].` : 'It has no related topics.', isCode: false, chunk },
     ],
     keyTerms: [{ term: 'Mock mode', meaning: 'Fixed answers used while building the app.' }],
+  }
+}
+
+export function mockCards({ mode, title, chunks }: CardsRequest): CardsDraft {
+  const paragraph = chunks[0]!.n
+  if (mode === 'nursing') {
+    const wrongChoices = ['Wrong choice A', 'Wrong choice B', 'Wrong choice C']
+    return {
+      cards: [{ paragraph, kind: 'situation', question: `What comes first in "${title}"?`, answer: 'The right choice', wrongChoices, rationale: 'This is a made-up reason.' }],
+    }
+  }
+  return {
+    cards: [
+      { paragraph, kind: 'definition', question: `What does the note "${title}" stand in for?`, answer: 'A real note.' },
+      { paragraph, kind: 'output', question: 'What does this print?', code: 'print(1 + 1)', answer: '2' },
+    ],
   }
 }

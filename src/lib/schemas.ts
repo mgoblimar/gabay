@@ -40,6 +40,26 @@ export type NoteDraft = z.infer<typeof NoteDraft>
 export const CardKind = z.enum(['definition', 'output', 'bug', 'big-o', 'situation'])
 export type CardKind = z.infer<typeof CardKind>
 
+export const MAX_CARDS = 8
+export const CardsDraft = z.object({
+  cards: z
+    .array(
+      z.object({
+        /** The number of the paragraph that answers it. */
+        paragraph: z.number().int(),
+        kind: CardKind,
+        question: filledText,
+        code: noteText.optional(),
+        answer: filledText,
+        wrongChoices: z.array(filledText).length(3).optional(),
+        rationale: filledText.optional(),
+      }),
+    )
+    .min(1)
+    .max(MAX_CARDS),
+})
+export type CardsDraft = z.infer<typeof CardsDraft>
+
 /* Limits on what a request may hold, so one visitor can't send the AI endless text. */
 export const MAX_TITLE_CHARS = 80
 export const MAX_SUMMARY_CHARS = 2_000
@@ -67,3 +87,14 @@ export const NoteRequest = z.object({
   chunks: z.array(RequestChunk).min(1).max(MAX_PAGES),
 })
 export type NoteRequest = z.infer<typeof NoteRequest>
+
+export const MAX_PARAGRAPHS = 100
+
+/** The chunks here are the paragraphs of a finished note. */
+export const CardsRequest = z.object({
+  mode: CourseMode,
+  examFormat: z.string().max(500),
+  title: filledText.max(MAX_TITLE_CHARS),
+  chunks: z.array(RequestChunk.extend({ isCode: z.boolean() })).min(1).max(MAX_PARAGRAPHS),
+})
+export type CardsRequest = z.infer<typeof CardsRequest>

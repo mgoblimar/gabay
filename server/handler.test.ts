@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { afterEach, beforeEach, vi } from 'vitest'
+import { POST as postCards } from '../api/cards.js'
 import { POST as postNote } from '../api/note.js'
 import { POST as postOutline } from '../api/outline.js'
-import { NoteDraft, Outline } from '../src/lib/schemas.js'
+import { CardsDraft, NoteDraft, Outline } from '../src/lib/schemas.js'
 import { allowRequest, MAX_REQUESTS } from './limits.js'
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -92,7 +93,7 @@ test('waiting for the AI to start does not use up the limit', async () => {
 })
 
 test('a class of 20 behind one address can each build a vault', () => {
-  const requestsPerVault = 13 // one outline and a dozen notes
+  const requestsPerVault = 25 // one outline, a dozen notes and their cards
   for (let i = 0; i < 20 * requestsPerVault; i++) expect(allowRequest('5.5.5.5', 0)).toBe(true)
 })
 
@@ -106,4 +107,19 @@ test.each([
 ])('%s answers 400', async (_, body) => {
   expect((await postNote(post(noteBody))).status).toBe(200)
   expect((await postNote(post(body))).status).toBe(400)
+})
+
+const cardsBody = { mode: 'cs', examFormat: '', title: 'Stacks', chunks: [{ n: 1, text: 'LIFO', isCode: false }] }
+
+test('cards work in mock mode for both courses', async () => {
+  for (const mode of ['cs', 'nursing']) {
+    const cards = await (await postCards(post({ ...cardsBody, mode }))).json()
+    expect(CardsDraft.safeParse(cards.data).success).toBe(true)
+  }
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('a cards request with too much in it answers 400', async () => {
+  expect((await postCards(post({ ...cardsBody, title: 'x'.repeat(81) }))).status).toBe(400)
+  expect((await postCards(post({ ...cardsBody, chunks: Array(101).fill(cardsBody.chunks[0]) }))).status).toBe(400)
 })
