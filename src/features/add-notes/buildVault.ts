@@ -6,9 +6,11 @@ import { MAX_SUMMARY_CHARS, type NoteDraft, type OutlineTopic } from '../../lib/
 import { cleanTitle } from '../../lib/titles'
 import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
 import { setBuildState } from './buildState'
+import { makeCards } from './makeCards'
 
-/** Turns sources into notes in two steps: one request per 20 or so pages lists
-    the topics, then one request per topic writes its note. Topics are saved in between, so
+/** Turns sources into notes in three steps: one request per 20 or so pages lists
+    the topics, then each topic gets one request for its note and one for its
+    cards. Topics are saved in between, so
     closing the tab loses nothing that was finished. */
 
 const NOTES_AT_ONCE = 3
@@ -159,7 +161,9 @@ async function writeNote(pending: PendingTopic): Promise<void> {
     await stored(() => failTopic(pending.id, reason))
     return
   }
-  await stored(() => finishTopic(pending.id, toNote(draft, pending, titles)))
+  const note = toNote(draft, pending, titles)
+  await stored(() => finishTopic(pending.id, note))
+  await makeCards(note)
 }
 
 /** Checks the AI's work: links must lead somewhere and pages must exist. */

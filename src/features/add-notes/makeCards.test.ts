@@ -1,0 +1,78 @@
+// @vitest-environment node
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, vi } from 'vitest'
+import { db } from '../../data/db'
+import { requestCards } from '../../lib/api'
+import type { CardsDraft } from '../../lib/schemas'
+import type { Note, Paragraph, Subject } from '../../lib/types'
+import { getCardMaking } from './cardMaking'
+import { makeCards } from './makeCards'
+
+vi.mock('../../lib/api')
+const cardsMock = vi.mocked(requestCards)
+
+const subject: Subject = { id: 's1', name: 'Networks', mode: 'cs', examFormat: 'essay' }
+const paragraph = (id: string): Paragraph => ({ id, text: id, isCode: false, sourceId: 'src', page: 1 })
+const note: Note = { id: 'n1', subjectId: 's1', title: 'DNS', summary: 's', priority: 2, paragraphs: [paragraph('pa'), paragraph('pb')], keyTerms: [] }
+const draft = (question: string, more: Partial<CardsDraft['cards'][number]> = {}) => ({ paragraph: 1, kind: 'definition' as const, question, answer: 'a', ...more })
+
+beforeEach(async () => {
+  await Promise.all(db.tables.map((table) => table.clear()))
+  await db.subjects.put(subject)
+  await db.notes.put(note)
+  cardsMock.mockReset().mockResolvedValue({ cards: [draft('One?'), draft('Two?', { paragraph: 2, code: 'x = 1' })] })
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+test('saves cards that point to the paragraphs that answer them', async () => {
+  await makeCards(note)
+  expect(cardsMock).toHaveBeenCalledWith({
+    mode: 'cs', examFormat: 'essay', title: 'DNS', chunks: [{ n: 1, text: 'pa', isCode: false }, { n: 2, text: 'pb', isCode: false }],
+  })
+  expect(await db.cards.toArray()).toMatchObject([
+    { question: 'One?', noteId: 'n1', subjectId: 's1', paragraphId: 'pa', gapDays: 0 },
+    { question: 'Two?', paragraphId: 'pb', code: 'x = 1' },
+  ])
+})
+
+test('repeated questions and choices are dropped, and so are unknown paragraphs', async () => {
+  const wrongChoices = ['x', 'y', 'z']
+  cardsMock.mockResolvedValue({
+    cards: [
+      draft('One?', { wrongChoices }),
+      draft('one? '),
+      draft('Same choice twice?', { wrongChoices: ['x', 'X', 'z'] }),
+      draft('Answer is also wrong?', { wrongChoices: ['A', 'y', 'z'] }),
+      draft('Nowhere?', { paragraph: 9 }),
+    ],
+  })
+  await makeCards(note)
+  const cards = await db.cards.toArray()
+  expect(cards.map((card) => card.question)).toEqual(['One?'])
+  expect(cards[0]!.choices!.toSorted()).toEqual(['a', 'x', 'y', 'z'])
+})
+
+test('asking twice at once makes one request', async () => {
+  await Promise.all([makeCards(note), makeCards(note)])
+  expect(cardsMock).toHaveBeenCalledOnce()
+})
+
+test('a failure is remembered for the note page, and a second try clears it', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  cardsMock.mockRejectedValueOnce(new Error('The AI took too long.'))
+  await makeCards(note)
+  expect(getCardMaking('n1')).toEqual({ isMaking: false, error: 'The AI took too long.' })
+  const again = makeCards(note)
+  expect(getCardMaking('n1')).toEqual({ isMaking: true })
+  await again
+  expect(getCardMaking('n1')).toEqual({ isMaking: false })
+})
+
+test('no usable card counts as a failure', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  cardsMock.mockResolvedValue({ cards: [draft('Nowhere?', { paragraph: 9 })] })
+  await makeCards(note)
+  expect(getCardMaking('n1').error).toBe('Gabay could not make cards for this note. Please try again.')
+})

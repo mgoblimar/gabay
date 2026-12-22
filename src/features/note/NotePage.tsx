@@ -4,6 +4,7 @@ import { useNote, useNotes, useSources, useSubjects } from '../../data/db'
 import { linkedTitles } from '../../lib/links'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Note, Source } from '../../lib/types'
+import { NoteCards } from './NoteCards'
 import { NoteText } from './NoteText'
 import './note.css'
 
@@ -62,6 +63,8 @@ function OpenNote({ note }: { note: Note }) {
         <LinkedFrom note={note} notes={notes} />
         <OriginalFiles note={note} sources={sources} />
       </div>
+
+      <NoteCards note={note} />
 
       <NextTopic note={note} notes={notes} />
     </article>

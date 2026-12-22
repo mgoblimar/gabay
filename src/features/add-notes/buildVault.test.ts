@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { db, deleteSubject, saveNewBuild } from '../../data/db'
-import { requestNote, requestOutline } from '../../lib/api'
+import { requestCards, requestNote, requestOutline } from '../../lib/api'
 import { Outline, type NoteDraft, type OutlineTopic } from '../../lib/schemas'
 import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
 import { getBuildState } from './buildState'
@@ -11,6 +11,7 @@ import { runPending, startBuild, toNote } from './buildVault'
 vi.mock('../../lib/api')
 const outlineMock = vi.mocked(requestOutline)
 const noteMock = vi.mocked(requestNote)
+const cardsMock = vi.mocked(requestCards)
 
 const subject: Subject = { id: 's1', name: 'Networks', mode: 'cs', examFormat: '' }
 const source: Source = {
@@ -34,6 +35,7 @@ const build = () => startBuild({ subject, sources: [source] })
 beforeEach(async () => {
   await Promise.all(db.tables.map((table) => table.clear()))
   outlineMock.mockReset().mockResolvedValue({ topics: [topic('TCP/IP'), topic('DNS', [2])] })
+  cardsMock.mockReset().mockResolvedValue({ cards: [{ paragraph: 1, kind: 'definition', question: 'q', answer: 'a' }] })
   noteMock.mockReset().mockImplementation(async () => draft())
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -240,4 +242,18 @@ test('asks the browser to keep the notes, and builds even if it says no', async 
   vi.unstubAllGlobals()
   expect(persist).toHaveBeenCalledOnce()
   expect(await titles()).toEqual(['DNS', 'TCP-IP'])
+})
+
+test('every new note gets cards', async () => {
+  await build()
+  const notes = await db.notes.toArray()
+  expect((await db.cards.toArray()).map((card) => card.noteId).toSorted()).toEqual(notes.map((note) => note.id).toSorted())
+})
+
+test('failed cards never cost the note', async () => {
+  cardsMock.mockRejectedValue(new Error('The AI took too long.'))
+  await build()
+  expect(await titles()).toEqual(['DNS', 'TCP-IP'])
+  expect(await db.pending.count()).toBe(0)
+  expect(await db.cards.count()).toBe(0)
 })
