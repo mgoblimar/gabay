@@ -36,7 +36,9 @@ function OpenNote({ note }: { note: Note }) {
   return (
     <article className="note">
       <header className="note-head">
-        <p className="note-subject">{subject?.name}</p>
+        <p className="note-subject">
+          <Link to="/">Your vault</Link> / {subject?.name}
+        </p>
         <h1>{note.title}</h1>
         <p className="note-summary">{note.summary}</p>
         {subject?.mode === 'nursing' && <p className="note-notice">Study aid only. Not clinical advice.</p>}
@@ -55,10 +57,28 @@ function OpenNote({ note }: { note: Note }) {
         })}
       </div>
 
-      {note.keyTerms.length > 0 && <KeyTerms terms={note.keyTerms} />}
-      <LinkedFrom note={note} notes={notes} />
-      <OriginalFiles note={note} sources={sources} />
+      <div className="note-side">
+        {note.keyTerms.length > 0 && <KeyTerms terms={note.keyTerms} />}
+        <LinkedFrom note={note} notes={notes} />
+        <OriginalFiles note={note} sources={sources} />
+      </div>
+
+      <NextTopic note={note} notes={notes} />
     </article>
+  )
+}
+
+function NextTopic({ note, notes }: { note: Note; notes: Note[] }) {
+  const inOrder = sortNotes(notes)
+  const position = inOrder.findIndex((other) => other.id === note.id)
+  if (position === -1) return null // still loading
+  const next = inOrder[position + 1]
+  return (
+    <p className="note-next">
+      <Link className="button" to={next ? `/note/${next.id}` : '/'}>
+        {next ? `Next topic: ${next.title}` : 'Last topic. Back to your vault'}
+      </Link>
+    </p>
   )
 }
 

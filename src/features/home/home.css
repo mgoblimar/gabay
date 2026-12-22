@@ -3,6 +3,24 @@
   padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 6rem;
 }
 
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.home-intro .button {
+  display: flex;
+  width: fit-content;
+  margin-top: 1.25rem;
+}
+
+.subject-head .button {
+  margin-top: 1rem;
+}
+
 .home-intro {
   max-width: 34rem;
   margin: 1rem 0 0;

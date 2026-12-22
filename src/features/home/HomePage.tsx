@@ -18,13 +18,23 @@ export function HomePage() {
   if (!subjects) return null // still loading
   return (
     <div className="home">
-      <h1>Your vault</h1>
+      <header className="home-head">
+        <h1>Your vault</h1>
+        {subjects.length > 0 && (
+          <Link className="button" to="/add">
+            Add notes
+          </Link>
+        )}
+      </header>
       {subjects.length === 0 ? (
         <p className="home-intro">
-          Nothing here yet. <Link to="/add">Add your first notes</Link>
+          Give Gabay your lecture files and it writes linked notes from them.{' '}
+          <Link className="button" to="/add">
+            Add your first notes
+          </Link>
         </p>
       ) : (
-        <p className="home-intro">Every topic is a note, and notes link to each other. Start with the ones marked "Study first".</p>
+        <p className="home-intro">Each subject lists its topics in the order to study them.</p>
       )}
       {subjects.map((subject) => (
         <SubjectSection key={subject.id} subject={subject} />
@@ -42,6 +52,11 @@ function SubjectSection({ subject }: { subject: Subject }) {
       <header className="subject-head">
         <h2 id={headingId}>{subject.name}</h2>
         <p>{MODE_NAMES[subject.mode]}</p>
+        {notes[0] && (
+          <Link className="button button-quiet" to={`/note/${notes[0].id}`}>
+            Start with {notes[0].title}
+          </Link>
+        )}
       </header>
       <ul className="subject-topics">
         {notes.map((note) => (
@@ -73,7 +88,7 @@ function DeleteSubject({ subject, noteCount }: { subject: Subject; noteCount: nu
   if (!isAsking) {
     return (
       <button type="button" className="quiet-button" onClick={() => setIsAsking(true)}>
-        Delete
+        Delete subject
       </button>
     )
   }

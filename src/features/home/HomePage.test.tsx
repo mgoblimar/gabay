@@ -17,7 +17,7 @@ test('lists topics by priority, highest first', async () => {
   open()
   const subject = await screen.findByRole('region', { name: 'Data Structures (sample)' })
   await within(subject).findByRole('link', { name: 'Stacks' })
-  expect(within(subject).getAllByRole('link').map((link) => link.textContent)).toEqual([
+  expect(within(within(subject).getByRole('list')).getAllByRole('link').map((link) => link.textContent)).toEqual([
     'Big-O Notation', 'Stacks', 'Arrays', 'Linked Lists', 'Queues',
   ])
   expect(within(subject).getAllByText('Study first')).toHaveLength(2)
@@ -27,12 +27,12 @@ test('deleting asks first and names the subject', async () => {
   await addSamplesOnce()
   open()
   const subject = await screen.findByRole('region', { name: 'Data Structures (sample)' })
-  await userEvent.click(within(subject).getByRole('button', { name: 'Delete' }))
+  await userEvent.click(within(subject).getByRole('button', { name: 'Delete subject' }))
   expect(within(subject).getByText(/Delete Data Structures \(sample\) and its 5 notes\?/)).toBeInTheDocument()
   await userEvent.click(within(subject).getByRole('button', { name: 'Keep it' }))
   expect(await db.subjects.count()).toBe(2)
 
-  await userEvent.click(within(subject).getByRole('button', { name: 'Delete' }))
+  await userEvent.click(within(subject).getByRole('button', { name: 'Delete subject' }))
   await userEvent.click(within(subject).getByRole('button', { name: 'Yes, delete' }))
   await waitFor(() => expect(screen.queryByRole('region', { name: 'Data Structures (sample)' })).toBeNull())
   expect(await db.subjects.count()).toBe(1)
@@ -41,4 +41,17 @@ test('deleting asks first and names the subject', async () => {
 test('an empty vault points to Add notes', async () => {
   open()
   expect(await screen.findByRole('link', { name: 'Add your first notes' })).toHaveAttribute('href', '/add')
+})
+
+test('each subject offers its most important topic as the place to start', async () => {
+  await addSamplesOnce()
+  open()
+  const start = await screen.findByRole('link', { name: 'Start with Big-O Notation' })
+  expect(start).toHaveAttribute('href', '/note/sample-cs-note-1')
+})
+
+test('adding notes is one click from home', async () => {
+  await addSamplesOnce()
+  open()
+  expect(await screen.findByRole('link', { name: 'Add notes' })).toHaveAttribute('href', '/add')
 })

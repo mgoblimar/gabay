@@ -43,6 +43,36 @@ textarea {
   color: inherit;
 }
 
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.375rem;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--quick);
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+
+.button:active {
+  transform: none;
+}
+
+.button-quiet {
+  background: var(--sheet);
+  color: var(--ink);
+}
+
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;

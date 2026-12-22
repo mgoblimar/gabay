@@ -53,3 +53,11 @@ you to another device, which is one reason the Obsidian export matters.
 As soon as the topics are known, each one is stored as "waiting". When its note is
 written, the two swap in a single database step. Closing the tab halfway loses
 nothing that was finished, and the rest can be continued.
+
+## Every screen has one obvious next step
+Home offers "Start with" the most important topic, and every note ends with "Next
+topic", in the same order as the list. Key terms stay beside the text on wide
+screens so you can check a word without losing your place. Page references moved from
+the margin to under their paragraph to make room. We compared layouts on Mobbin
+(Matter for reading, Uxcel and Circle for where to start) and borrowed ideas about
+structure only. The colors, type and highlighter look are our own.

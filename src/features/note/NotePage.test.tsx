@@ -47,3 +47,13 @@ test('only nursing notes show the study aid notice', async () => {
   await screen.findByRole('heading', { level: 1 })
   expect(screen.queryByText('Study aid only. Not clinical advice.')).toBeNull()
 })
+
+test('the end of a note leads to the next topic in study order', async () => {
+  open('sample-cs-note-1')
+  expect(await screen.findByRole('link', { name: 'Next topic: Stacks' })).toHaveAttribute('href', '/note/sample-cs-note-4')
+})
+
+test('the last topic leads back to the vault', async () => {
+  open('sample-cs-note-5')
+  expect(await screen.findByRole('link', { name: 'Last topic. Back to your vault' })).toHaveAttribute('href', '/')
+})
