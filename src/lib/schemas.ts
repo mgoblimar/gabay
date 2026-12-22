@@ -37,21 +37,30 @@ export const NoteDraft = z.object({
 })
 export type NoteDraft = z.infer<typeof NoteDraft>
 
+/* Limits on what a request may hold, so one visitor can't send the AI endless text. */
+export const MAX_TITLE_CHARS = 80
+export const MAX_SUMMARY_CHARS = 2_000
+const MAX_PAGES = 2_000
+
 const RequestChunk = z.object({ n: z.number().int().positive(), text: z.string() })
 
 export const OutlineRequest = z.object({
   mode: CourseMode,
   examFormat: z.string().max(500),
-  existingTitles: z.array(z.string().max(80)).max(500),
-  chunks: z.array(RequestChunk).min(1),
+  existingTitles: z.array(z.string().max(MAX_TITLE_CHARS)).max(500),
+  chunks: z.array(RequestChunk).min(1).max(MAX_PAGES),
 })
 export type OutlineRequest = z.infer<typeof OutlineRequest>
 
 export const NoteRequest = z.object({
   mode: CourseMode,
   examFormat: z.string().max(500),
-  topic: OutlineTopic,
-  titles: z.array(z.string().max(80)).max(500),
-  chunks: z.array(RequestChunk).min(1),
+  topic: OutlineTopic.extend({
+    title: filledText.max(MAX_TITLE_CHARS),
+    summary: filledText.max(MAX_SUMMARY_CHARS),
+    chunks: OutlineTopic.shape.chunks.max(MAX_PAGES),
+  }),
+  titles: z.array(z.string().max(MAX_TITLE_CHARS)).max(500),
+  chunks: z.array(RequestChunk).min(1).max(MAX_PAGES),
 })
 export type NoteRequest = z.infer<typeof NoteRequest>

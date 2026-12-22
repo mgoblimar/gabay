@@ -95,3 +95,15 @@ test('a class of 20 behind one address can each build a vault', () => {
   const requestsPerVault = 13 // one outline and a dozen notes
   for (let i = 0; i < 20 * requestsPerVault; i++) expect(allowRequest('5.5.5.5', 0)).toBe(true)
 })
+
+const noteBody = { mode: 'cs', examFormat: '', topic, titles: [], chunks: outlineBody.chunks }
+
+test.each([
+  ['a long topic title', { ...noteBody, topic: { ...topic, title: 'x'.repeat(81) } }],
+  ['a long summary', { ...noteBody, topic: { ...topic, summary: 'x'.repeat(2_001) } }],
+  ['too many page numbers', { ...noteBody, topic: { ...topic, chunks: Array(2_001).fill(1) } }],
+  ['too many pages', { ...noteBody, chunks: Array(2_001).fill({ n: 1, text: '' }) }],
+])('%s answers 400', async (_, body) => {
+  expect((await postNote(post(noteBody))).status).toBe(200)
+  expect((await postNote(post(body))).status).toBe(400)
+})

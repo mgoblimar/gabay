@@ -1,4 +1,4 @@
-const MAX_TITLE = 80
+import { MAX_TITLE_CHARS } from './schemas.js'
 
 /** Names Windows refuses for files, whatever the extension. */
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i
@@ -12,7 +12,7 @@ export function cleanTitle(title: string): string {
     .replace(/[*?"<>|#^[\]\p{Cc}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
-  const short = cleaned.slice(0, MAX_TITLE).replace(/[. ]+$/, '')
+  const short = cleaned.slice(0, MAX_TITLE_CHARS).replace(/[. ]+$/, '')
   if (short === '') return 'Untitled topic'
   return RESERVED.test(short) ? `${short} topic` : short
 }
@@ -24,7 +24,7 @@ export function makeTitlesUnique(titles: string[], taken: string[]): string[] {
     let candidate = title
     for (let n = 2; used.has(candidate.toLowerCase()); n++) {
       const suffix = ` (${n})`
-      candidate = title.slice(0, MAX_TITLE - suffix.length) + suffix
+      candidate = title.slice(0, MAX_TITLE_CHARS - suffix.length) + suffix
     }
     used.add(candidate.toLowerCase())
     return candidate
