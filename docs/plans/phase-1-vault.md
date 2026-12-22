@@ -130,7 +130,7 @@ interface PendingTopic { id: string; subjectId: string; topic: OutlineTopic; chu
 // chunks.ts: one numbered page from any source, so the AI cites a single number
 interface Chunk { n: number; sourceId: string; page: number; text: string }
 function toChunks(sources: Source[]): Chunk[]
-const MAX_BUILD_CHARS = 200_000
+const MAX_BUILD_CHARS = 150_000
 function countChars(chunks: Chunk[]): number
 
 // schemas.ts
@@ -229,7 +229,7 @@ test('never puts the key or provider message in an error', async () => {
 
 test('AI_MODE=off answers 503 and mentions the sample vaults', ...)
 test('a bad body answers 400', ...)
-test('more than 200,000 characters answers 413', ...)
+test('more than 150,000 characters answers 413', ...)
 test('the 61st request in 10 minutes answers 429', ...)
 test('mock mode returns valid data without calling fetch', ...)
 ```
@@ -407,7 +407,7 @@ test('a paragraph citing an unknown page uses the topic\'s first page', ...)
 test('dead links are unwrapped, code is left alone', ...)
 test('a topic citing no real pages is dropped; none left is an error', ...)
 test('a failed save reaches the caller as "Your browser could not save this vault. Free up space or leave private mode, then try again."', ...)
-test('over 200,000 characters is refused before any request', ...)
+test('over 150,000 characters is refused before any request', ...)
 ```
 
 - [ ] **Step 2:** Run `npm test -- buildVault`. Expected: FAIL.
@@ -432,7 +432,7 @@ test('build stays disabled until there is a subject, a source and the consent ti
 test('a bad file shows its message and keeps the good files', ...)
 test('choosing an existing subject locks its course mode', ...)
 test('a link that is not http or https shows an error', ...)
-test('shows how much of the 200,000 character limit is used', ...)
+test('shows how much of the 150,000 character limit is used', ...)
 test('progress names finished topics and announces them politely', ...)   // aria-live="polite"
 test('a failed topic has a Retry button', ...)
 test('home offers "Finish 2 topics" when topics are left over', ...)

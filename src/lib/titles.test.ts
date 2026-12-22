@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { vi } from 'vitest'
 import { cleanTitle, makeTitlesUnique, safeLink } from './titles.js'
 
 test.each([
@@ -34,4 +35,13 @@ test('accepts only web links', () => {
   expect(safeLink(' https://classroom.google.com/c/1 ')).toBe('https://classroom.google.com/c/1')
   expect(safeLink('javascript:alert(1)')).toBeUndefined()
   expect(safeLink('not a link')).toBeUndefined()
+})
+
+test('checks links on older phones that lack URL.canParse', () => {
+  const canParse = vi.spyOn(URL, 'canParse').mockImplementation(() => {
+    throw new TypeError('URL.canParse is not a function')
+  })
+  expect(safeLink('')).toBeUndefined()
+  expect(safeLink('https://drive.google.com/x')).toBe('https://drive.google.com/x')
+  canParse.mockRestore()
 })

@@ -87,10 +87,10 @@ test('a link that is not http or https shows an error', async () => {
   expect(buildButton()).toBeDisabled()
 })
 
-test('shows how much of the 200,000 character limit is used', async () => {
+test('shows how much of the 150,000 character limit is used', async () => {
   open()
   await addFiles(await makePptx('a.pptx', { 1: [['x'.repeat(1500)]] }))
-  expect(await screen.findByText('1,500 of 200,000 characters')).toBeInTheDocument()
+  expect(await screen.findByText('1,500 of 150,000 characters')).toBeInTheDocument()
   await addFiles(await makePptx('b.pptx', { 1: [['x'.repeat(200_000)]] }))
   expect(await screen.findByText(/That is over the limit/)).toBeInTheDocument()
 })

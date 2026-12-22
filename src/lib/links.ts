@@ -1,18 +1,26 @@
 import type { Note } from './types.js'
 
-export type LinkPart = { kind: 'text'; text: string } | { kind: 'link'; title: string; label: string }
+export type LinkPart =
+  | { kind: 'text'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'link'; title: string; label: string }
 
-/** Matches [[Title]] and [[Title|label]], the way Obsidian writes links. */
-const LINK = /\[\[([^[\]|]+)(?:\|([^[\]]+))?\]\]/g
+/** Matches `code`, or [[Title]] and [[Title|label]] the way Obsidian writes links. */
+const CODE_OR_LINK = /`([^`\n]+)`|\[\[([^[\]|]+)(?:\|([^[\]]+))?\]\]/g
+
+/** [[ -f x ]] is a Bash test and [[0]] is a list. Neither is a title. */
+const CODE_BRACKETS = /^\[\[\s|\s\]\]$|^\[\[[-\d\s,]+\]\]$/
 
 export function parseLinks(text: string): LinkPart[] {
   const parts: LinkPart[] = []
   let end = 0
-  for (const match of text.matchAll(LINK)) {
+  for (const match of text.matchAll(CODE_OR_LINK)) {
+    const [whole, code, title, label] = match
+    if (!code && CODE_BRACKETS.test(whole)) continue // stays in the text around it
     if (match.index > end) parts.push({ kind: 'text', text: text.slice(end, match.index) })
-    const title = match[1]!.trim()
-    parts.push({ kind: 'link', title, label: match[2]?.trim() ?? title })
-    end = match.index + match[0].length
+    if (code) parts.push({ kind: 'code', text: code })
+    else parts.push({ kind: 'link', title: title!.trim(), label: (label ?? title!).trim() })
+    end = match.index + whole.length
   }
   if (end < text.length) parts.push({ kind: 'text', text: text.slice(end) })
   return parts
@@ -25,6 +33,7 @@ export function removeDeadLinks(text: string, titles: string[]): string {
   return parseLinks(text)
     .map((part) => {
       if (part.kind === 'text') return part.text
+      if (part.kind === 'code') return `\`${part.text}\``
       const title = realTitles.get(part.title.toLowerCase())
       if (!title) return part.label
       return title === part.label ? `[[${title}]]` : `[[${title}|${part.label}]]`

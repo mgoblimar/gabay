@@ -155,8 +155,8 @@ test('a failed save reaches the caller', async () => {
   expect(await db.subjects.count()).toBe(0)
 })
 
-test('over 200,000 characters is refused before any request', async () => {
-  const big = { ...source, pages: [{ page: 1, text: 'x'.repeat(200_001) }] }
+test('over 150,000 characters is refused before any request', async () => {
+  const big = { ...source, pages: [{ page: 1, text: 'x'.repeat(150_001) }] }
   await expect(startBuild({ subject, sources: [big] })).rejects.toThrow('That is too much text for one build.')
   expect(outlineMock).not.toHaveBeenCalled()
 })
@@ -171,4 +171,10 @@ test('a save that fails while writing notes is remembered for the progress page'
   vi.spyOn(db.notes, 'put').mockRejectedValue(new Error('QuotaExceededError'))
   await expect(build()).rejects.toThrow('could not save')
   expect(getBuildState('s1')).toEqual({ isRunning: false, error: expect.stringContaining('could not save') })
+})
+
+test('two builds into one subject at the same time get different titles', async () => {
+  outlineMock.mockResolvedValue({ topics: [topic('Stacks')] })
+  await Promise.all([build(), startBuild({ subject, sources: [{ ...source, id: 'src2' }] })])
+  expect(await titles()).toEqual(['Stacks', 'Stacks (2)'])
 })

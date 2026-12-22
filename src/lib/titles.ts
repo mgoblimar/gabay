@@ -34,6 +34,9 @@ export function makeTitlesUnique(titles: string[], taken: string[]): string[] {
 /** Accepts web addresses only, so a saved link can never run a script. */
 export function safeLink(link: string): string | undefined {
   const trimmed = link.trim()
-  if (!URL.canParse(trimmed)) return undefined
-  return /^https?:$/.test(new URL(trimmed).protocol) ? trimmed : undefined
+  try {
+    return /^https?:$/.test(new URL(trimmed).protocol) ? trimmed : undefined
+  } catch {
+    return undefined // not a link. URL.canParse would be shorter, but older phones lack it
+  }
 }

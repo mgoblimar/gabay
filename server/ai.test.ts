@@ -83,3 +83,15 @@ test('never puts the key or the provider message in an error', async () => {
   expect((error as Error).message).not.toMatch(/test-key|bad key/)
   expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('test-key')
 })
+
+test('says when the text does not fit the AI, instead of asking to try again', async () => {
+  fetchMock.mockResolvedValueOnce(
+    Response.json({ message: "This model's maximum context length is 80000 tokens." }, { status: 400 }),
+  )
+  await expect(ask()).rejects.toMatchObject({ status: 413, message: expect.stringContaining('too much text') })
+})
+
+test('any other refusal stays a service problem', async () => {
+  fetchMock.mockResolvedValueOnce(Response.json({ message: 'bad schema' }, { status: 400 }))
+  await expect(ask()).rejects.toMatchObject({ status: 502 })
+})

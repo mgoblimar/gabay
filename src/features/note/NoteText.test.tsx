@@ -41,3 +41,10 @@ test('the paragraph can be found by its id', () => {
   const { container } = renderText('Hello')
   expect(container.querySelector('#p1')).toHaveTextContent('Hello')
 })
+
+test('code inside a sentence is shown as code, brackets included', () => {
+  const paragraph = { id: 'p', text: 'Read `grid[[0]]` first.', isCode: false, sourceId: 's', page: 1 }
+  const { container } = render(<NoteText paragraph={paragraph} notes={[]} />)
+  expect(container.querySelector('p code')).toHaveTextContent('grid[[0]]')
+  expect(container).toHaveTextContent('Read grid[[0]] first.')
+})

@@ -78,3 +78,16 @@ and would store course text there.
 what is left. The course has no default, because a wrong guess would shape every note.
 The one-page layout with a file list, a size total and a tip about selectable text
 follows Chatbase; the status for each topic follows Fireflies (both seen on Mobbin).
+
+## What a fresh review changed
+A second reviewer read all of Phase 1 before release. Each fix started with a failing
+test:
+- Code inside a sentence, like `grid[[0]]`, was mistaken for a link. It is now kept
+  and shown as code.
+- Two builds into one subject could make two notes with one title. Titles are now made
+  unique in the same step that saves them.
+- Older iPhones could not build a vault, because they lack one newer browser function.
+- One build now takes 150,000 characters, down from 200,000, so number-heavy text fits
+  the AI. If it still doesn't fit, the message says to use fewer pages.
+- The visitor limit now has room for a class sharing one school network, and waiting
+  for the AI to start no longer counts.

@@ -40,3 +40,22 @@ test('lists each linked title once', () => {
 test('code paragraphs never produce links', () => {
   expect(linkedTitles(noteWith({ text: 'if [[ -f x ]]', isCode: true }))).toEqual([])
 })
+
+test('brackets that are code inside a sentence survive link cleaning', () => {
+  const text = 'Use [[ -f notes.txt ]] to test. Then grid = [[0]], m[[1, 2]] and `a[[i]]`.'
+  expect(removeDeadLinks(text, ['Queues'])).toBe(text)
+  expect(linkedTitles(noteWith({ text }))).toEqual([])
+})
+
+test('a title made of numbers and dots still links', () => {
+  expect(removeDeadLinks('See [[802.11]].', ['802.11'])).toBe('See [[802.11]].')
+  expect(linkedTitles(noteWith({ text: 'See [[802.11]].' }))).toEqual(['802.11'])
+})
+
+test('text between backticks is code', () => {
+  expect(parseLinks('Run `x[[i]]` now')).toEqual([
+    { kind: 'text', text: 'Run ' },
+    { kind: 'code', text: 'x[[i]]' },
+    { kind: 'text', text: ' now' },
+  ])
+})

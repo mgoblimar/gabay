@@ -2,7 +2,7 @@ import type { z } from 'zod'
 import type { ApiResult } from '../src/lib/apiResult.js'
 import { countChars, MAX_BUILD_CHARS } from '../src/lib/chunks.js'
 import { AiError } from './ai.js'
-import { allowRequest } from './limits.js'
+import { allowRequest, returnRequest } from './limits.js'
 
 type AiMode = 'live' | 'mock' | 'off'
 
@@ -18,9 +18,10 @@ export async function handle<In extends { chunks: { text: string }[] }, Out>(
   input: z.ZodType<In>,
   run: (body: In) => Promise<Out>,
 ): Promise<Response> {
+  const visitor = visitorOf(request)
   try {
     if (aiMode() === 'off') throw new AiError(503, 'New vaults are switched off right now. You can still use the sample vaults.')
-    if (!allowRequest(visitorOf(request), Date.now())) {
+    if (!allowRequest(visitor, Date.now())) {
       throw new AiError(429, 'That was a lot of requests. Please wait ten minutes and try again.')
     }
     const body = input.safeParse(await request.json().catch(() => null))
@@ -31,6 +32,7 @@ export async function handle<In extends { chunks: { text: string }[] }, Out>(
     return reply({ success: true, data: await run(body.data) }, 200)
   } catch (error) {
     if (error instanceof AiError) {
+      if (error.code === 'starting') returnRequest(visitor)
       return reply({ success: false, error: error.message, ...(error.code && { code: error.code }) }, error.status)
     }
     console.error('Unexpected error', error)

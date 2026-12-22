@@ -1,9 +1,9 @@
-import { db, failTopic, finishTopic, retryFailedTopics, saveNewBuild } from '../../data/db'
+import { db, failTopic, finishTopic, retryFailedTopics, saveNewBuild, titlesIn } from '../../data/db'
 import { requestNote, requestOutline } from '../../lib/api'
 import { countChars, MAX_BUILD_CHARS, toChunks, type Chunk } from '../../lib/chunks'
 import { removeDeadLinks } from '../../lib/links'
 import type { NoteDraft, OutlineTopic } from '../../lib/schemas'
-import { cleanTitle, makeTitlesUnique } from '../../lib/titles'
+import { cleanTitle } from '../../lib/titles'
 import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
 import { setBuildState } from './buildState'
 
@@ -36,7 +36,7 @@ export async function startBuild({ subject, sources, onSaved }: BuildInput): Pro
     chunks: chunks.map(forRequest),
   })
 
-  const pending = toPending(topics, chunks, subject.id, existingTitles)
+  const pending = toPending(topics, chunks, subject.id)
   if (pending.length === 0) {
     throw new Error('Gabay could not find topics in these files. Try different pages or paste the text.')
   }
@@ -46,17 +46,14 @@ export async function startBuild({ subject, sources, onSaved }: BuildInput): Pro
   await run
 }
 
-/** Titles are settled here, before any note is written, so notes can link to
-    each other by title whatever order they finish in. */
-function toPending(topics: OutlineTopic[], chunks: Chunk[], subjectId: string, taken: string[]): PendingTopic[] {
-  const usable = topics
-    .map((topic) => ({ topic, chunks: chunks.filter((chunk) => topic.chunks.includes(chunk.n)) }))
-    .filter((item) => item.chunks.length > 0)
-  const titles = makeTitlesUnique(usable.map((item) => cleanTitle(item.topic.title)), taken)
-  return usable.map((item, i) => ({
+/** Titles are cleaned here and made unique when saved, before any note is
+    written, so notes can link to each other whatever order they finish in. */
+function toPending(topics: OutlineTopic[], chunks: Chunk[], subjectId: string): PendingTopic[] {
+  const withPages = topics.map((topic) => ({ topic, chunks: chunks.filter((chunk) => topic.chunks.includes(chunk.n)) }))
+  return withPages.filter((item) => item.chunks.length > 0).map((item) => ({
     id: crypto.randomUUID(),
     subjectId,
-    topic: { ...item.topic, title: titles[i]!, chunks: item.chunks.map((chunk) => chunk.n) },
+    topic: { ...item.topic, title: cleanTitle(item.topic.title), chunks: item.chunks.map((chunk) => chunk.n) },
     chunks: item.chunks,
     status: 'waiting',
   }))
@@ -151,14 +148,6 @@ export function toNote(draft: NoteDraft, pending: PendingTopic, titles: string[]
       }
     }),
   }
-}
-
-async function titlesIn(subjectId: string): Promise<string[]> {
-  const [notes, pending] = await Promise.all([
-    db.notes.where({ subjectId }).toArray(),
-    db.pending.where({ subjectId }).toArray(),
-  ])
-  return [...notes.map((note) => note.title), ...pending.map((item) => item.topic.title)]
 }
 
 const forRequest = ({ n, text }: Chunk) => ({ n, text })

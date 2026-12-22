@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { makeTitlesUnique } from '../lib/titles.js'
 import type { Note, PendingTopic, Source, Subject } from '../lib/types.js'
 import { sampleVaults } from './samples/index.js'
 
@@ -46,11 +47,23 @@ interface NewBuild {
   pending: PendingTopic[]
 }
 
+/** Every title in a subject, written or still waiting. */
+export async function titlesIn(subjectId: string): Promise<string[]> {
+  const [notes, pending] = await Promise.all([
+    db.notes.where({ subjectId }).toArray(),
+    db.pending.where({ subjectId }).toArray(),
+  ])
+  return [...notes.map((note) => note.title), ...pending.map((item) => item.topic.title)]
+}
+
+/** Titles are made unique here, in the same step that saves them, because
+    another build of this subject may have finished its outline meanwhile. */
 export function saveNewBuild({ subject, sources, pending }: NewBuild): Promise<void> {
-  return db.transaction('rw', db.subjects, db.sources, db.pending, async () => {
+  return db.transaction('rw', db.subjects, db.sources, db.notes, db.pending, async () => {
+    const titles = makeTitlesUnique(pending.map((item) => item.topic.title), await titlesIn(subject.id))
     await db.subjects.put(subject)
     await db.sources.bulkPut(sources)
-    await db.pending.bulkPut(pending)
+    await db.pending.bulkPut(pending.map((item, i) => ({ ...item, topic: { ...item.topic, title: titles[i]! } })))
   })
 }
 

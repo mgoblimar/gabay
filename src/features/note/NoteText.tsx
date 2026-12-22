@@ -22,6 +22,7 @@ export function NoteText({ paragraph, notes }: NoteTextProps) {
     <p id={paragraph.id}>
       {parseLinks(paragraph.text).map((part, index) => {
         if (part.kind === 'text') return part.text
+        if (part.kind === 'code') return <code key={index}>{part.text}</code>
         const target = notes.find((note) => note.title === part.title)
         if (!target) return part.label
         return (

@@ -16,7 +16,7 @@ ${COURSE_RULES[mode]}
 - Use only what the pages say. If the pages are thin, write fewer paragraphs.
 - chunk: the number (n) of the one page each paragraph comes from.
 - isCode: true only for a paragraph that is entirely code. Keep its line breaks, with no Markdown fences.
-- Link related topics inside sentences as [[Title]], copying a title exactly from the list. Link each at most once. Use no other Markdown.
+- Link related topics inside sentences as [[Title]], copying a title exactly from the list. Link each at most once. Use no other Markdown, except that code inside a sentence goes between single backticks, like \`x[0]\`.
 - keyTerms: 3 to 8 terms a student must be able to define, each with a one-sentence meaning.`
 
   const others = titles.filter((title) => title !== topic.title)

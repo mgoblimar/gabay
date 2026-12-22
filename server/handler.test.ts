@@ -64,8 +64,8 @@ test.each(['not json', { mode: 'law' }, { ...outlineBody, chunks: [] }])('a bad 
   expect((await postOutline(post(body))).status).toBe(400)
 })
 
-test('more than 200,000 characters answers 413', async () => {
-  const chunks = [{ n: 1, text: 'x'.repeat(200_001) }]
+test('more than 150,000 characters answers 413', async () => {
+  const chunks = [{ n: 1, text: 'x'.repeat(150_001) }]
   expect((await postOutline(post({ ...outlineBody, chunks }))).status).toBe(413)
 })
 
@@ -79,4 +79,19 @@ test('the limit resets after ten minutes', () => {
   for (let i = 0; i < MAX_REQUESTS; i++) allowRequest('7.7.7.7', 0)
   expect(allowRequest('7.7.7.7', 599_999)).toBe(false)
   expect(allowRequest('7.7.7.7', 600_001)).toBe(true)
+})
+
+test('waiting for the AI to start does not use up the limit', async () => {
+  vi.stubEnv('AI_MODE', 'live')
+  vi.stubEnv('AI_BASE_URL', 'https://ai.test/v1')
+  vi.stubEnv('AI_MODEL', 'gemma')
+  fetchMock.mockImplementation(async () => new Response('', { status: 503 }))
+  for (let i = 0; i <= MAX_REQUESTS; i++) {
+    expect((await postOutline(post(outlineBody, '6.6.6.6'))).status).toBe(503)
+  }
+})
+
+test('a class of 20 behind one address can each build a vault', () => {
+  const requestsPerVault = 13 // one outline and a dozen notes
+  for (let i = 0; i < 20 * requestsPerVault; i++) expect(allowRequest('5.5.5.5', 0)).toBe(true)
 })

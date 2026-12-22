@@ -9,7 +9,8 @@ export interface Chunk {
   text: string
 }
 
-export const MAX_BUILD_CHARS = 200_000
+/** Leaves room in Gemma's 80,000 token memory for text with many numbers or symbols. */
+export const MAX_BUILD_CHARS = 150_000
 
 export function toChunks(sources: Source[]): Chunk[] {
   return sources

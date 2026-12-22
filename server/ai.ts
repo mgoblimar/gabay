@@ -56,6 +56,9 @@ export async function askModel<T>({ name, schema, system, user }: AskOptions<T>)
 async function requestAnswer(body: string): Promise<string> {
   const response = await send(body)
   if (response.status === 503) throw new AiError(503, 'The AI is starting up. This can take a few minutes.', 'starting')
+  if (response.status === 400 && /context length/i.test(await response.text())) {
+    throw new AiError(413, 'That is too much text for the AI to read at once. Try fewer pages.')
+  }
   if (!response.ok) {
     // The provider's own message stays out of logs and answers: it can repeat the key.
     console.error(`AI server answered ${response.status}`)

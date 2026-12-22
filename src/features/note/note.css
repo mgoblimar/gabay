@@ -142,3 +142,9 @@
     border-left: 0;
   }
 }
+
+p > code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9375em;
+  overflow-wrap: anywhere;
+}
