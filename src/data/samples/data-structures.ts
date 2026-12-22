@@ -70,7 +70,7 @@ export const dataStructures = makeVault(
         'This prints 2. The three appends push 1, 2 and 3. The pop removes 3, so 2 is now on top.',
         'push and pop are both O(1), because only the top changes. Popping an empty stack is an error called underflow, so check that it has something in it first.',
         'Your programs already use a stack. Each function call is pushed onto the call stack, and returning pops it. Recursion that never stops fills the call stack, which is what a stack overflow is.',
-        'If you need the oldest item first instead of the newest, use one of the [[Queues]].',
+        'If you need the oldest item first instead of the newest, see [[Queues]].',
       ],
       keyTerms: [
         { term: 'LIFO', meaning: 'Last in, first out: the newest item leaves first.' },

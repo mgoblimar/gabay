@@ -1,0 +1,127 @@
+import { useEffect } from 'react'
+import { Link, useParams } from 'react-router'
+import { useNote, useNotes, useSources, useSubjects } from '../../data/db'
+import { linkedTitles } from '../../lib/links'
+import { sortNotes } from '../../lib/sortNotes'
+import type { Note, Source } from '../../lib/types'
+import { NoteText } from './NoteText'
+import './note.css'
+
+export function NotePage() {
+  const { noteId = '' } = useParams()
+  const note = useNote(noteId)
+
+  if (note === undefined) return null // still loading
+  if (note === null) {
+    return (
+      <div className="note-missing">
+        <h1>This note isn't here</h1>
+        <p>It may have been deleted, or it was made in another browser.</p>
+        <Link to="/">Back to your vault</Link>
+      </div>
+    )
+  }
+  return <OpenNote note={note} />
+}
+
+function OpenNote({ note }: { note: Note }) {
+  const notes = useNotes(note.subjectId) ?? []
+  const sources = useSources(note.subjectId) ?? []
+  const subject = useSubjects()?.find((s) => s.id === note.subjectId)
+
+  useEffect(() => {
+    document.title = `${note.title} · Gabay`
+  }, [note.title])
+
+  return (
+    <article className="note">
+      <header className="note-head">
+        <p className="note-subject">{subject?.name}</p>
+        <h1>{note.title}</h1>
+        <p className="note-summary">{note.summary}</p>
+        {subject?.mode === 'nursing' && <p className="note-notice">Study aid only. Not clinical advice.</p>}
+      </header>
+
+      <div className="note-body">
+        {note.paragraphs.map((paragraph, index) => {
+          const previous = note.paragraphs[index - 1]
+          const isNewPage = previous?.page !== paragraph.page || previous.sourceId !== paragraph.sourceId
+          return (
+            <div className="note-row" key={paragraph.id}>
+              <NoteText paragraph={paragraph} notes={notes} />
+              {isNewPage && <PageReference source={sources.find((s) => s.id === paragraph.sourceId)} page={paragraph.page} />}
+            </div>
+          )
+        })}
+      </div>
+
+      {note.keyTerms.length > 0 && <KeyTerms terms={note.keyTerms} />}
+      <LinkedFrom note={note} notes={notes} />
+      <OriginalFiles note={note} sources={sources} />
+    </article>
+  )
+}
+
+function PageReference({ source, page }: { source: Source | undefined; page: number }) {
+  return (
+    <aside className="note-page-ref">
+      <span>{source?.name}</span>
+      <span>p. {page}</span>
+    </aside>
+  )
+}
+
+function KeyTerms({ terms }: { terms: Note['keyTerms'] }) {
+  return (
+    <section className="note-section" aria-labelledby="key-terms">
+      <h2 id="key-terms">Key terms</h2>
+      <dl className="note-terms">
+        {terms.map(({ term, meaning }) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function LinkedFrom({ note, notes }: { note: Note; notes: Note[] }) {
+  const linking = sortNotes(notes.filter((other) => other.id !== note.id && linkedTitles(other).includes(note.title)))
+  if (linking.length === 0) return null
+  return (
+    <section className="note-section" aria-labelledby="linked-from">
+      <h2 id="linked-from">Linked from</h2>
+      <ul className="note-links">
+        {linking.map((other) => (
+          <li key={other.id}>
+            <Link className="note-link" to={`/note/${other.id}`}>
+              {other.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function OriginalFiles({ note, sources }: { note: Note; sources: Source[] }) {
+  const used = new Set(note.paragraphs.map((paragraph) => paragraph.sourceId))
+  const withLinks = sources.filter((source) => source.link && used.has(source.id))
+  if (withLinks.length === 0) return null
+  return (
+    <section className="note-section" aria-labelledby="originals">
+      <h2 id="originals">Original files</h2>
+      <ul className="note-links">
+        {withLinks.map((source) => (
+          <li key={source.id}>
+            <a href={source.link} target="_blank" rel="noreferrer">
+              Open original: {source.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

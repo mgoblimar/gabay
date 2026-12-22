@@ -66,3 +66,53 @@
     grid-area: auto;
   }
 }
+
+.shell-vault ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-vault li a {
+  display: block;
+  margin: 0 -0.625rem;
+  padding: 0.3rem 0.625rem;
+  border-radius: 0.25rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.shell-vault li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.shell-vault li a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.sidebar-main {
+  font-weight: 700;
+}
+
+.sidebar-subject {
+  margin-top: 1.75rem;
+}
+
+.sidebar-subject h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1rem;
+}
+
+.shell-problem {
+  margin: 0;
+  padding: 0.75rem clamp(1.25rem, 5vw, 4.5rem);
+  background: var(--mark-weak);
+}
+
+@media (max-width: 47.99rem) {
+  .shell-vault li a {
+    padding-block: 0.65rem;
+  }
+}

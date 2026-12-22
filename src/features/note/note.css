@@ -1,0 +1,151 @@
+/* The open note is a sheet of paper with a margin for page references. */
+.note {
+  --margin: 9.5rem;
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 6rem;
+  background: var(--sheet);
+  border-left: 1px solid var(--rule);
+}
+
+.note-head,
+.note-body,
+.note-section {
+  max-width: calc(var(--reading-width) + var(--margin));
+}
+
+.note-head {
+  padding-right: var(--margin);
+}
+
+.note-subject {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.note-summary {
+  margin: 1.25rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.note-notice {
+  margin: 1.25rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--ink);
+  font-size: var(--text-small);
+}
+
+.note-body {
+  margin-top: 2.5rem;
+}
+
+.note-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--margin) - 1.5rem);
+  column-gap: 1.5rem;
+}
+
+.note-row > p {
+  margin: 0 0 1.15em;
+}
+
+.note-page-ref {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* A highlighter stroke behind the words, thicker on hover. */
+.note-link {
+  background: linear-gradient(var(--mark-link), var(--mark-link)) 0 88% / 100% 45% no-repeat;
+  text-decoration: none;
+  transition: background-size var(--quick);
+}
+
+.note-link:hover,
+.note-link:focus-visible {
+  background-size: 100% 100%;
+}
+
+.note-code {
+  margin: 0.25rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  background: var(--paper);
+  border-left: 3px solid var(--ink);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+.note-section {
+  margin-top: 3rem;
+  padding-right: var(--margin);
+}
+
+.note-section h2 {
+  margin-bottom: 1rem;
+  font-size: 1.375rem;
+}
+
+.note-terms {
+  margin: 0;
+}
+
+.note-terms > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.note-terms dt {
+  font-weight: 700;
+}
+
+.note-terms dd {
+  margin: 0;
+}
+
+.note-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-missing {
+  padding: clamp(2rem, 8vw, 6rem) clamp(1.25rem, 5vw, 4.5rem);
+}
+
+@media (max-width: 63.99rem) {
+  .note {
+    --margin: 0rem;
+    border-left: 0;
+  }
+
+  .note-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* No margin on small screens: the reference sits under its paragraph. */
+  .note-page-ref {
+    flex-flow: row wrap;
+    gap: 0 0.5rem;
+    margin: -0.5rem 0 1.25rem;
+  }
+
+  .note-terms > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
