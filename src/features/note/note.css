@@ -1,0 +1,150 @@
+/* The open note is a sheet of paper. On wide screens its key terms and
+   links stay beside the text; on smaller ones they follow it. */
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, var(--reading-width));
+  align-content: start;
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 6rem;
+  background: var(--sheet);
+  border-left: 1px solid var(--rule);
+}
+
+.note-subject {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.note-summary {
+  margin: 1.25rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.note-notice {
+  margin: 1.25rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--ink);
+  font-size: var(--text-small);
+}
+
+.note-body {
+  margin-top: 2.5rem;
+}
+
+.note-row > p {
+  margin: 0 0 1.15em;
+}
+
+.note-page-ref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: -0.5rem 0 1.25rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.note-code {
+  margin: 0.25rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  background: var(--paper);
+  border-left: 3px solid var(--ink);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+.note-side {
+  display: grid;
+  gap: 2.25rem;
+  margin-top: 2rem;
+}
+
+.note-side h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.note-terms {
+  margin: 0;
+}
+
+.note-terms > div {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.note-terms dt {
+  font-weight: 700;
+}
+
+.note-terms dd {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.note-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-next {
+  margin: 2.5rem 0 0;
+}
+
+.note-missing {
+  padding: clamp(2rem, 8vw, 6rem) clamp(1.25rem, 5vw, 4.5rem);
+}
+
+@media (min-width: 75rem) {
+  .note {
+    grid-template-columns: minmax(0, var(--reading-width)) minmax(15rem, 18rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .note-head,
+  .note-body,
+  .note-next {
+    grid-column: 1;
+  }
+
+  .note-next {
+    align-self: start;
+  }
+
+  .note-side {
+    position: sticky;
+    top: 2rem;
+    grid-row: 2 / span 2;
+    grid-column: 2;
+    align-self: start;
+    max-height: calc(100dvh - 4rem);
+    margin-top: 2.5rem;
+    overflow-y: auto;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .note {
+    border-left: 0;
+  }
+}
+
+p > code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9375em;
+  overflow-wrap: anywhere;
+}

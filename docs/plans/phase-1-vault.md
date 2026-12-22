@@ -2,6 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Changed during the build (2026-12-22):** the AI is Gemma 4 on Modal instead of
+> Muse Spark on Meta. Where this plan names Meta or `MODEL_API_KEY`, read
+> `docs/decisions.md` and `.env.example` instead.
+
 **Goal:** A public site where a student opens a sample vault or turns their own PDF, PPTX or pasted text into linked topic notes that survive a refresh.
 
 **Architecture:** The browser extracts text, stores everything in IndexedDB and shows the vault. Two small server functions call Muse Spark: one lists the topics, one writes a single note. Plain functions in `src/lib` check everything the AI returns before it is saved.
@@ -126,7 +130,7 @@ interface PendingTopic { id: string; subjectId: string; topic: OutlineTopic; chu
 // chunks.ts: one numbered page from any source, so the AI cites a single number
 interface Chunk { n: number; sourceId: string; page: number; text: string }
 function toChunks(sources: Source[]): Chunk[]
-const MAX_BUILD_CHARS = 200_000
+const MAX_BUILD_CHARS = 150_000
 function countChars(chunks: Chunk[]): number
 
 // schemas.ts
@@ -225,7 +229,7 @@ test('never puts the key or provider message in an error', async () => {
 
 test('AI_MODE=off answers 503 and mentions the sample vaults', ...)
 test('a bad body answers 400', ...)
-test('more than 200,000 characters answers 413', ...)
+test('more than 150,000 characters answers 413', ...)
 test('the 61st request in 10 minutes answers 429', ...)
 test('mock mode returns valid data without calling fetch', ...)
 ```
@@ -403,7 +407,7 @@ test('a paragraph citing an unknown page uses the topic\'s first page', ...)
 test('dead links are unwrapped, code is left alone', ...)
 test('a topic citing no real pages is dropped; none left is an error', ...)
 test('a failed save reaches the caller as "Your browser could not save this vault. Free up space or leave private mode, then try again."', ...)
-test('over 200,000 characters is refused before any request', ...)
+test('over 150,000 characters is refused before any request', ...)
 ```
 
 - [ ] **Step 2:** Run `npm test -- buildVault`. Expected: FAIL.
@@ -428,7 +432,7 @@ test('build stays disabled until there is a subject, a source and the consent ti
 test('a bad file shows its message and keeps the good files', ...)
 test('choosing an existing subject locks its course mode', ...)
 test('a link that is not http or https shows an error', ...)
-test('shows how much of the 200,000 character limit is used', ...)
+test('shows how much of the 150,000 character limit is used', ...)
 test('progress names finished topics and announces them politely', ...)   // aria-live="polite"
 test('a failed topic has a Retry button', ...)
 test('home offers "Finish 2 topics" when topics are left over', ...)
@@ -436,7 +440,7 @@ test('home offers "Finish 2 topics" when topics are left over', ...)
 
 - [ ] **Step 2:** Run `npm test -- AddNotes`. Expected: FAIL.
 - [ ] **Step 3:** Implement one page: add several files or pasted texts, each with an optional "Link to original"; new or existing subject; course mode; optional exam format; the consent tick; "Build my vault". Finished topics become links while the rest are still being written.
-  Consent, exact text: "The text of these files is sent to Meta's AI to write your notes. I'm allowed to use these materials this way."
+  Consent, exact text: "The text of these files is sent to Gabay's AI server to write your notes. I'm allowed to use these materials this way."
 - [ ] **Step 4:** Run `npm test && npm run typecheck`. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: add upload and build screen`
 
