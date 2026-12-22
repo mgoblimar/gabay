@@ -19,5 +19,5 @@ Life".
 - **Inside the app (planned):** Muse Spark through the Meta Model API will write
   notes, flashcards and simpler explanations.
 
-An earlier prototype made with MeDo is used only as a visual reference. None of
-its code is in this repository.
+An earlier prototype was made with MeDo. None of its code or design is used in
+this repository.

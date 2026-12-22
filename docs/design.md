@@ -1,6 +1,6 @@
 # Gabay design
 
-Status: waiting for approval. No app code is written until this is approved.
+Status: approved 2026-12-22. Build plan for Phase 1: [plans/phase-1-vault.md](plans/phase-1-vault.md)
 Date: 2026-12-22
 
 ## 1. What and why
@@ -74,7 +74,7 @@ type CourseMode = 'cs' | 'nursing'
 Subject   { id, name, mode, examFormat }          // examFormat: optional free text
 Note      { id, subjectId, title, summary, priority /* 1-3 */, paragraphs, keyTerms }
 Paragraph { id, text, isCode, sourceId, page }
-Source    { id, subjectId, name, link? }          // link: where the student got the file
+Source    { id, subjectId, name, link?, pages }   // link: where the student got the file
 Card      { id, noteId, paragraphId, kind, question, choices?, answer, rationale?,
             gapDays, dueDate }
 Review    { id, cardId, noteId, rating, reason?, reviewedAt }
@@ -101,7 +101,8 @@ Review    { id, cardId, noteId, rating, reason?, reviewedAt }
    - A card citing a paragraph that doesn't exist is dropped.
    - A nursing card needs exactly four choices, one of them correct.
    - Titles are cleaned so they are valid file names.
-5. **Save** each note as it arrives. One failed topic shows a Retry button and
+5. **Save** each note as it arrives. Unfinished topics are saved too, so closing
+   the tab doesn't lose them. One failed topic shows a Retry button and
    does not lose the others.
 
 One call per topic keeps each request short, shows progress, and limits the
@@ -179,8 +180,10 @@ Color is never the only signal: each bubble also shows its percentage.
    keyboard and screen reader users.
 6. **Export:** two buttons.
 
-**Look:** calm green and beige, pastel accents, rounded cards, matched to the
-earlier MeDo screens. On a phone the sidebar becomes a drawer.
+**Look:** "highlighter on a photocopied reviewer": white sheets, dark ink, and
+highlighter colors that always mean something (source, link, weak, strong). It
+replaces the look of the earlier MeDo prototype. On a phone the sidebar becomes
+a drawer.
 
 ## 8. Reading support
 
