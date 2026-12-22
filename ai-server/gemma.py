@@ -49,7 +49,6 @@ class Gemma:
             "--gpu-memory-utilization", "0.92",
             "--limit-mm-per-prompt", '{"image": 0, "video": 0, "audio": 0}',
             "--reasoning-parser", "gemma4",
-            "--enforce-eager",  # starts faster, answers a little slower
         ])
 
     @modal.exit()
