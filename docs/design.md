@@ -198,7 +198,8 @@ a drawer.
 - **Display:** larger text, wider letter and line spacing, left-aligned, no
   italics, cream background. The choice is remembered.
 
-Bisaya quality is unproven. It is tested with a Bisaya speaker before it goes
+Bisaya scored well in automatic checks (see `docs/decisions.md`), but those miss
+unnatural word choices. It is still tested with a Bisaya speaker before it goes
 in the demo. If it isn't good enough, the demo uses English and Taglish.
 
 ## 9. Export

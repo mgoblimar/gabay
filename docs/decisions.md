@@ -18,29 +18,30 @@ made unique once, before any note is written. Links are read from the text each
 time and never stored separately, so the note, the map and the export always agree.
 
 ## The AI cites one number per paragraph
-Pages from all files are numbered 1, 2, 3 and so on. The AI returns one number
-and our code looks up the file and page. Asking it for a file name and a page
+Pages from all files are numbered 1, 2, 3 and so on. The AI returns one label, like
+`c3`, and our code looks up the file and page. Asking it for a file name and a page
 gives it two chances to be wrong.
 
 ## Gemma 4 on Modal writes the notes
 Gemma is an open model, so we run it ourselves on a rented GPU instead of sending
-course text to an AI company's own service. The compressed 26B version is meant to
-fit a 48 GB GPU, which costs less than the 80 GB one the full version needs. The
+course text to an AI company's own service. The compressed 26B version fits a
+48 GB GPU, which costs less than the 80 GB one the full version needs. The
 trade-off: the server sleeps when idle, so the first build after a quiet period
 waits for it to wake. `server/ai.ts` uses a common request format, so moving to
 another provider only changes environment variables.
 
 ## AI answers are checked twice
 The AI server is told to follow a JSON schema, and our code checks the answer again
-before using it. A wrong shape gets one more try, then a clear error. The schema can
-prove a page number is a number, but not that the page exists, so our code checks that.
+before using it. A wrong shape gets one more try with more variety, then a clear error. The schema
+lists the labels of the pages we sent, so the AI can't cite a page that isn't there.
 
 ## Two kinds of AI request per vault
-One request lists the topics, then one request per topic writes its note. Each is
-short, progress is visible, and one failure costs one note instead of the vault.
+The first lists topics, one request per 20 or so pages. The second writes one note
+per topic. Each is short, progress is visible, and one failure costs one note
+instead of the vault.
 
 ## Uploaded text can't give the AI orders
-Pages are wrapped in numbered blocks and the AI is told to treat them as material.
+Pages are wrapped in labelled blocks and the AI is told to treat them as material.
 That lowers the risk but can't remove it, so the AI has no tools and its answer is
 only ever shown as text.
 
@@ -91,3 +92,42 @@ test:
   the AI. If it still doesn't fit, the message says to use fewer pages.
 - The visitor limit now has room for a class sharing one school network, and waiting
   for the AI to start no longer counts.
+
+## What the first tests with the real AI changed
+Practice answers can't show how a real AI misbehaves. Running Gemma did:
+- **It cited the wrong pages.** A textbook prints its own page numbers. Our page 1 had
+  "31" on it, and Gemma cited page 31, so notes pointed to the wrong place or lost
+  their pages. Pages are now labelled `c1`, `c2` and so on, and the AI server refuses
+  any label we didn't send.
+- **A long file was barely read.** Given 93 textbook pages at once, it returned one
+  topic about the first two. Long files are now read in parts of about 20 pages, and
+  each part is told which topics already exist.
+- **Chapters could go missing without a word.** Our code now finds pages no topic
+  covers and asks once more about those. Topics with the same title are merged, and
+  the number of topics is limited by how much text there is.
+- **Notes wandered.** A note on medication safety began with shortness of breath,
+  because both were on one pasted page. Each note is now told to leave out what
+  belongs to other topics.
+- **An answer could get stuck.** Gemma sometimes missed a closing quotation mark and
+  wrote spaces, or started LaTeX math and repeated one symbol, until it ran out. It is
+  now told to use curly quotes and plain-text math. Answers are capped at 4,000 tokens
+  (a normal note is about 1,000), and a second try varies more. In a replay of the note
+  that failed, stuck answers fell from 5 in 6 to 1 in 6, and the second try saved that one.
+- **Writing was slow.** We had skipped a speed-up to start faster. With it on, the
+  same test note took 6.6 seconds instead of 33. Waking up still took under 4 minutes.
+- **Some habits ignore instructions.** Gemma repeats links and adds page labels like
+  "(c1)" even when told not to, so our code removes them.
+
+## How we checked the Bisaya
+Three checks, before any student sees it:
+1. **Against people.** Gemma translated 60 sentences from FLORES-200, which also has
+   translations by professionals. The overlap score (chrF++, 0 to 100) was 60.3 for
+   Cebuano and 60.9 for Tagalog. Real Tagalog scored as if it were Cebuano gets 35.7,
+   so Gemma is not just writing Tagalog.
+2. **Against a dictionary.** A script looked up each word in John Wolff's *A Dictionary
+   of Cebuano Visayan* (Project Gutenberg 40074) and flagged Tagalog ones. It flags 2%
+   of the words in text written by people, and 2% in Gemma's.
+3. **Translated back.** Each study paragraph was turned back into English and compared.
+
+They are not enough: a sentence can pass all three and still sound odd to a speaker.
+So a Bisaya speaker has the last word, and the app will say the text is AI-made.
