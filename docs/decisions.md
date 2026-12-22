@@ -74,6 +74,21 @@ own address. A student can read finished notes, refresh or come back tomorrow, t
 press "Finish 2 topics". The alternative, building on a server, would need accounts
 and would store course text there.
 
+## Leaving the form does not lose a build
+Finding the topics takes a while and nothing is saved until it ends. If a student
+opens another page meanwhile, a line at the top says how it is going. If it fails,
+"Try again" uses the same files. Closing the tab at that point asks first.
+
+## The browser is asked to keep the notes
+Browsers may clear stored data when space runs low, and Safari can after seven days
+without a visit. After the first build Gabay asks for storage that stays. The browser
+can refuse, so exporting a copy still matters.
+
+## The live site may only load its own files
+`vercel.json` tells browsers to run scripts and send data only to our own address, so
+injected code has nowhere to load from or report to. A browser test opens the real
+build with these headers, because `npm run dev` doesn't use them.
+
 ## The form says what is missing
 "Build my vault" stays off until the form is complete, and the line under it lists
 what is left. The course has no default, because a wrong guess would shape every note.
