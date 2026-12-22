@@ -12,6 +12,9 @@ export type Priority = z.infer<typeof Priority>
 
 const filledText = z.string().trim().min(1)
 
+/** Not trimmed: spaces at the start matter in code. */
+const noteText = z.string().refine((text) => text.trim() !== '')
+
 export const OutlineTopic = z.object({
   title: filledText,
   summary: filledText,
@@ -28,7 +31,7 @@ export const KeyTerm = z.object({ term: filledText, meaning: filledText })
 export type KeyTerm = z.infer<typeof KeyTerm>
 
 export const NoteDraft = z.object({
-  paragraphs: z.array(z.object({ text: filledText, isCode: z.boolean(), chunk: z.number().int() })).min(1),
+  paragraphs: z.array(z.object({ text: noteText, isCode: z.boolean(), chunk: z.number().int() })).min(1),
   keyTerms: z.array(KeyTerm),
 })
 export type NoteDraft = z.infer<typeof NoteDraft>

@@ -1,0 +1,160 @@
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, vi } from 'vitest'
+import { db, deleteSubject, saveNewBuild } from '../../data/db'
+import { requestNote, requestOutline } from '../../lib/api'
+import type { NoteDraft, OutlineTopic } from '../../lib/schemas'
+import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
+import { runPending, startBuild, toNote } from './buildVault'
+
+vi.mock('../../lib/api')
+const outlineMock = vi.mocked(requestOutline)
+const noteMock = vi.mocked(requestNote)
+
+const subject: Subject = { id: 's1', name: 'Networks', mode: 'cs', examFormat: '' }
+const source: Source = {
+  id: 'src1',
+  subjectId: 's1',
+  name: 'Lecture',
+  pages: [1, 2, 3, 4, 5].map((page) => ({ page, text: `page ${page}` })),
+}
+const topic = (title: string, chunks = [1]): OutlineTopic => ({ title, summary: 's', priority: 2, chunks })
+const draft = (text = 'Hello', chunk = 1): NoteDraft => ({ paragraphs: [{ text, isCode: false, chunk }], keyTerms: [] })
+const waiting = (title: string): PendingTopic => ({
+  id: title,
+  subjectId: 's1',
+  topic: topic(title),
+  chunks: [{ n: 1, sourceId: 'src1', page: 1, text: 'page 1' }],
+  status: 'waiting',
+})
+const titles = async () => (await db.notes.toArray()).map((note) => note.title).toSorted()
+const build = () => startBuild({ subject, sources: [source] })
+
+beforeEach(async () => {
+  await Promise.all(db.tables.map((table) => table.clear()))
+  outlineMock.mockReset().mockResolvedValue({ topics: [topic('TCP/IP'), topic('DNS', [2])] })
+  noteMock.mockReset().mockImplementation(async () => draft())
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+test('builds one note per topic and leaves nothing pending', async () => {
+  await build()
+  expect(await titles()).toEqual(['DNS', 'TCP-IP'])
+  expect(await db.pending.count()).toBe(0)
+  const dns = noteMock.mock.calls.map(([body]) => body).find((body) => body.topic.title === 'DNS')!
+  expect(dns.chunks).toEqual([{ n: 2, text: 'page 2' }])
+  expect(dns.titles.toSorted()).toEqual(['DNS', 'TCP-IP'])
+})
+
+test('never writes more than 3 notes at once', async () => {
+  outlineMock.mockResolvedValue({ topics: Array.from({ length: 8 }, (_, i) => topic(`Topic ${i}`)) })
+  let active = 0
+  let most = 0
+  noteMock.mockImplementation(async () => {
+    most = Math.max(most, ++active)
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    active--
+    return draft()
+  })
+  await build()
+  expect(most).toBe(3)
+  expect(await db.notes.count()).toBe(8)
+})
+
+test('one failed topic is marked failed and the others are saved', async () => {
+  noteMock.mockImplementation(async ({ topic: { title } }) => {
+    if (title === 'DNS') throw new Error('The AI took too long.')
+    return draft()
+  })
+  await build()
+  expect(await titles()).toEqual(['TCP-IP'])
+  expect(await db.pending.toArray()).toMatchObject([{ status: 'failed', error: 'The AI took too long.', topic: { title: 'DNS' } }])
+})
+
+test('runPending finishes topics left by a closed tab, failed ones too', async () => {
+  await saveNewBuild({ subject, sources: [source], pending: [waiting('DNS'), { ...waiting('UDP'), status: 'failed', error: 'x' }] })
+  await runPending('s1')
+  expect(await titles()).toEqual(['DNS', 'UDP'])
+})
+
+test('running twice at once does not create duplicate notes', async () => {
+  await saveNewBuild({ subject, sources: [source], pending: [waiting('DNS')] })
+  await Promise.all([runPending('s1'), runPending('s1')])
+  expect(noteMock).toHaveBeenCalledTimes(1)
+  expect(await db.notes.count()).toBe(1)
+})
+
+test('topics added while a build is running are written too', async () => {
+  await saveNewBuild({ subject, sources: [source], pending: [waiting('DNS')] })
+  let release = () => {}
+  noteMock.mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve(draft()) }))
+  const first = runPending('s1')
+  await vi.waitFor(() => expect(noteMock).toHaveBeenCalledTimes(1))
+  await saveNewBuild({ subject, sources: [], pending: [waiting('UDP')] })
+  const second = runPending('s1')
+  release()
+  await Promise.all([first, second])
+  expect(await titles()).toEqual(['DNS', 'UDP'])
+})
+
+test('deleting the subject during a build leaves no stray notes', async () => {
+  noteMock.mockImplementation(async () => {
+    await deleteSubject('s1')
+    return draft()
+  })
+  await build()
+  expect(await db.notes.count()).toBe(0)
+})
+
+test('a second upload keeps old notes and may link to them', async () => {
+  const old: Note = { id: 'old', subjectId: 's1', title: 'Routing', summary: 's', priority: 1, paragraphs: [], keyTerms: [] }
+  await db.notes.put(old)
+  outlineMock.mockResolvedValue({ topics: [topic('routing'), topic('DNS')] })
+  noteMock.mockImplementation(async () => draft('See [[Routing]].'))
+  await build()
+  expect(outlineMock.mock.calls[0]![0].existingTitles).toEqual(['Routing'])
+  expect(await db.notes.get('old')).toEqual(old)
+  expect(await titles()).toEqual(['DNS', 'Routing', 'routing (2)'])
+  const dns = (await db.notes.toArray()).find((note) => note.title === 'DNS')!
+  expect(dns.paragraphs[0]!.text).toBe('See [[Routing]].')
+})
+
+test("a paragraph citing an unknown page uses the topic's first page", () => {
+  const pending = { ...waiting('DNS'), chunks: [{ n: 7, sourceId: 'src1', page: 3, text: '' }] }
+  expect(toNote(draft('Hi', 99), pending, []).paragraphs[0]).toMatchObject({ sourceId: 'src1', page: 3 })
+})
+
+test('dead links and links to itself are unwrapped, code is left alone', () => {
+  const paragraphs = [
+    { text: 'See [[Nope]], [[DNS]] and [[tcp]].', isCode: false, chunk: 1 },
+    { text: 'if [[ -f x ]]', isCode: true, chunk: 1 },
+  ]
+  const note = toNote({ paragraphs, keyTerms: [] }, waiting('DNS'), ['DNS', 'TCP'])
+  expect(note.paragraphs.map((p) => p.text)).toEqual(['See Nope, DNS and [[TCP|tcp]].', 'if [[ -f x ]]'])
+})
+
+test('a topic citing no real pages is dropped; none left is an error', async () => {
+  outlineMock.mockResolvedValue({ topics: [topic('Ghost', [99]), topic('DNS', [99, 2, 2])] })
+  await build()
+  expect(await titles()).toEqual(['DNS'])
+  expect(noteMock.mock.calls[0]![0].chunks).toHaveLength(1)
+
+  outlineMock.mockResolvedValue({ topics: [topic('Ghost', [99])] })
+  await expect(build()).rejects.toThrow('Gabay could not find topics in these files. Try different pages or paste the text.')
+})
+
+test('a failed save reaches the caller', async () => {
+  vi.spyOn(db.pending, 'bulkPut').mockRejectedValueOnce(new Error('QuotaExceededError'))
+  await expect(build()).rejects.toThrow(
+    'Your browser could not save this vault. Free up space or leave private mode, then try again.',
+  )
+  expect(await db.subjects.count()).toBe(0)
+})
+
+test('over 200,000 characters is refused before any request', async () => {
+  const big = { ...source, pages: [{ page: 1, text: 'x'.repeat(200_001) }] }
+  await expect(startBuild({ subject, sources: [big] })).rejects.toThrow('That is too much text for one build.')
+  expect(outlineMock).not.toHaveBeenCalled()
+})

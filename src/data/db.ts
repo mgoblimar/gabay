@@ -67,6 +67,13 @@ export async function failTopic(pendingId: string, error: string): Promise<void>
   await db.pending.update(pendingId, { status: 'failed', error })
 }
 
+export async function retryFailedTopics(subjectId: string): Promise<void> {
+  await db.pending
+    .where({ subjectId })
+    .and((topic) => topic.status === 'failed')
+    .modify({ status: 'waiting', error: undefined })
+}
+
 export function deleteSubject(subjectId: string): Promise<void> {
   return db.transaction('rw', db.subjects, db.sources, db.notes, db.pending, async () => {
     await db.subjects.delete(subjectId)

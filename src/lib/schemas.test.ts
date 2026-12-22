@@ -16,3 +16,9 @@ test('a note needs at least one paragraph with text', () => {
   expect(NoteDraft.safeParse({ paragraphs: [], keyTerms: [] }).success).toBe(false)
   expect(NoteDraft.safeParse({ paragraphs: [{ text: ' ', isCode: false, chunk: 1 }], keyTerms: [] }).success).toBe(false)
 })
+
+test('indented code keeps its first line, and blank text is refused', () => {
+  const draft = (text: string) => NoteDraft.safeParse({ paragraphs: [{ text, isCode: true, chunk: 1 }], keyTerms: [] })
+  expect(draft('    return x').data?.paragraphs[0]?.text).toBe('    return x')
+  expect(draft('  \n ').success).toBe(false)
+})
