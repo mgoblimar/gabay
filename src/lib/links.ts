@@ -26,19 +26,33 @@ export function parseLinks(text: string): LinkPart[] {
   return parts
 }
 
-/** Turns links to notes that don't exist into plain words, and fixes the
-    capitals of links that do. The AI sometimes invents a title. */
-export function removeDeadLinks(text: string, titles: string[]): string {
-  const realTitles = new Map(titles.map((title) => [title.toLowerCase(), title]))
-  return parseLinks(text)
-    .map((part) => {
-      if (part.kind === 'text') return part.text
-      if (part.kind === 'code') return `\`${part.text}\``
-      const title = realTitles.get(part.title.toLowerCase())
-      if (!title) return part.label
-      return title === part.label ? `[[${title}]]` : `[[${title}|${part.label}]]`
-    })
-    .join('')
+/** Cleans a note's links. The AI sometimes invents a title or repeats a link, so
+    links to notes that don't exist and later links to the same note become plain
+    words. Capitals are fixed, and code is left alone. */
+export function cleanLinks<T extends { text: string; isCode: boolean }>(paragraphs: T[], titles: string[]): T[] {
+  let unused = titles
+  return paragraphs.map((paragraph) => {
+    if (paragraph.isCode) return paragraph
+    const { text, linked } = keepLinks(paragraph.text, unused)
+    unused = unused.filter((title) => !linked.includes(title))
+    return { ...paragraph, text }
+  })
+}
+
+/** Keeps the first link to each allowed title. Every other link becomes its label. */
+function keepLinks(text: string, titles: string[]): { text: string; linked: string[] } {
+  const unused = new Map(titles.map((title) => [title.toLowerCase(), title]))
+  const linked: string[] = []
+  const words = parseLinks(text).map((part) => {
+    if (part.kind === 'text') return part.text
+    if (part.kind === 'code') return `\`${part.text}\``
+    const title = unused.get(part.title.toLowerCase())
+    if (!title) return part.label
+    unused.delete(part.title.toLowerCase())
+    linked.push(title)
+    return title === part.label ? `[[${title}]]` : `[[${title}|${part.label}]]`
+  })
+  return { text: words.join(''), linked }
 }
 
 /** Titles this note links to. Code is skipped: [[ ]] means something else there. */

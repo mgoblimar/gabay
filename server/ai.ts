@@ -5,9 +5,13 @@ import type { ApiErrorCode } from '../src/lib/apiResult.js'
     Gemma on Modal and Meta's API both understand, so changing provider means
     changing environment variables, not code. */
 
-const ATTEMPTS = 2
+/** One try each. A stuck answer gets stuck again unless the second try varies more. */
+const TEMPERATURES = [0.2, 0.7]
 const TIMEOUT_MS = 120_000
-const MAX_ANSWER_TOKENS = 8_000
+/** A normal note is about 1,000. The cap ends a runaway answer in about a minute. */
+const MAX_ANSWER_TOKENS = 4_000
+/** Gemma can lose track of a closing quote, then write spaces until it runs out. */
+const STUCK = ' '.repeat(60)
 
 /** An error whose message is safe to show a student. */
 export class AiError extends Error {
@@ -33,27 +37,31 @@ const ChatAnswer = z.object({
 
 export async function askModel<T>({ name, schema, system, user }: AskOptions<T>): Promise<T> {
   const jsonSchema = z.toJSONSchema(schema)
-  const body = JSON.stringify({
+  const body = {
     model: process.env.AI_MODEL,
     max_tokens: MAX_ANSWER_TOKENS,
-    temperature: 0.2,
+    stop: [STUCK],
     messages: [
       // The server enforces the schema but doesn't show it to the model, so we do.
-      { role: 'system', content: `${system}\n\nAnswer with JSON that fits this schema:\n${JSON.stringify(jsonSchema)}` },
+      { role: 'system', content: `${system}\n\nInside text, write quotation marks as “ and ”. Only code uses straight ones. Write math in plain text, like 2^d or n/2, never LaTeX.\n\nAnswer with JSON that fits this schema:\n${JSON.stringify(jsonSchema)}` },
       { role: 'user', content: user },
     ],
     response_format: { type: 'json_schema', json_schema: { name, schema: jsonSchema } },
-  })
-
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-    const checked = schema.safeParse(parseJson(await requestAnswer(body)))
-    if (checked.success) return checked.data
-    console.error(`AI answer for "${name}" had the wrong shape (attempt ${attempt})`, checked.error.issues.slice(0, 3))
   }
+
+  let wasCutOff = false
+  for (const temperature of TEMPERATURES) {
+    const answer = await requestAnswer(JSON.stringify({ ...body, temperature }))
+    wasCutOff = answer.wasCutOff
+    const checked = schema.safeParse(parseJson(answer.text))
+    if (checked.success) return checked.data
+    console.error(`AI answer for "${name}" had the wrong shape (temperature ${temperature})`, checked.error.issues.slice(0, 3))
+  }
+  if (wasCutOff) throw new AiError(502, 'The AI answer was too long. Try fewer pages at a time.')
   throw new AiError(502, 'The AI gave an answer Gabay could not use. Please try again.')
 }
 
-async function requestAnswer(body: string): Promise<string> {
+async function requestAnswer(body: string): Promise<{ text: string; wasCutOff: boolean }> {
   const response = await send(body)
   if (response.status === 503) throw new AiError(503, 'The AI is starting up. This can take a few minutes.', 'starting')
   if (response.status === 400 && /context length/i.test(await response.text())) {
@@ -68,10 +76,7 @@ async function requestAnswer(body: string): Promise<string> {
   const answer = ChatAnswer.safeParse(await response.json().catch(() => null))
   const choice = answer.data?.choices[0]
   if (!choice) throw new AiError(502, 'The AI service had a problem. Please try again in a moment.')
-  if (choice.finish_reason === 'length') {
-    throw new AiError(502, 'The AI answer was too long. Try fewer pages at a time.')
-  }
-  return choice.message.content ?? ''
+  return { text: choice.message.content ?? '', wasCutOff: choice.finish_reason === 'length' }
 }
 
 async function send(body: string): Promise<Response> {

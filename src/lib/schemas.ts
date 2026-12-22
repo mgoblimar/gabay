@@ -24,7 +24,8 @@ export const OutlineTopic = z.object({
 export type OutlineTopic = z.infer<typeof OutlineTopic>
 
 export const MAX_TOPICS = 20
-export const Outline = z.object({ topics: z.array(OutlineTopic).min(1).max(MAX_TOPICS) })
+/** No topics is a fair answer for pages with only exercises. */
+export const Outline = z.object({ topics: z.array(OutlineTopic).max(MAX_TOPICS) })
 export type Outline = z.infer<typeof Outline>
 
 export const KeyTerm = z.object({ term: filledText, meaning: filledText })

@@ -48,7 +48,7 @@ test('sends Modal login headers when they are set', async () => {
 
 test('tries once more when the output has the wrong shape', async () => {
   fetchMock
-    .mockResolvedValueOnce(answer('{"topics": []}'))
+    .mockResolvedValueOnce(answer('{"topics": "Stacks"}'))
     .mockResolvedValueOnce(answer(JSON.stringify({ topics: [topic] })))
   expect(await ask()).toEqual({ topics: [topic] })
   expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -60,10 +60,13 @@ test('gives up after two bad answers', async () => {
   expect(fetchMock).toHaveBeenCalledTimes(2)
 })
 
-test('reports an answer that was cut off without trying again', async () => {
+test('an answer that runs away gets one more try, then a clear error', async () => {
   fetchMock.mockImplementation(async () => answer('{"topics": [', 'length'))
   await expect(ask()).rejects.toThrow('too long')
-  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+
+  fetchMock.mockReset().mockResolvedValueOnce(answer('{"topics": [', 'length')).mockResolvedValueOnce(answer(JSON.stringify({ topics: [topic] })))
+  expect(await ask()).toEqual({ topics: [topic] })
 })
 
 test('says when the AI server is still starting', async () => {
@@ -94,4 +97,20 @@ test('says when the text does not fit the AI, instead of asking to try again', a
 test('any other refusal stays a service problem', async () => {
   fetchMock.mockResolvedValueOnce(Response.json({ message: 'bad schema' }, { status: 400 }))
   await expect(ask()).rejects.toMatchObject({ status: 502 })
+})
+
+test('stops an answer stuck on blank space, then tries again with more variety', async () => {
+  fetchMock
+    .mockResolvedValueOnce(answer('{"topics": ["He said \\"yes.\\"] }'))
+    .mockResolvedValueOnce(answer(JSON.stringify({ topics: [topic] })))
+  expect(await ask()).toEqual({ topics: [topic] })
+  const [first, second] = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init!.body)))
+  expect(first.stop).toEqual([' '.repeat(60)])
+  expect(second.temperature).toBeGreaterThan(first.temperature)
+})
+
+test('asks for math in plain text, because LaTeX can loop forever', async () => {
+  fetchMock.mockResolvedValueOnce(answer(JSON.stringify({ topics: [topic] })))
+  await ask()
+  expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)).messages[0].content).toContain('never LaTeX')
 })

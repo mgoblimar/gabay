@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { AiError, askModel } from '../server/ai.js'
 import { notePrompt } from '../server/prompts/note.js'
 import { outlinePrompt } from '../server/prompts/outline.js'
-import { NoteDraft, Outline } from '../src/lib/schemas.js'
+import { noteAnswer, outlineAnswer } from '../server/prompts/pages.js'
 
 const chunks = [
   { n: 1, text: 'A stack stores items so that the last one added is the first one removed (LIFO). push adds to the top. pop removes from the top. Both take O(1) time because only the top changes. Popping an empty stack is an error called underflow.' },
@@ -44,10 +44,10 @@ async function waitUntilAwake(): Promise<void> {
 
 await waitUntilAwake()
 const base = { mode: 'cs' as const, examFormat: 'problem solving and short answers', chunks }
-const outline = await timed('Outline', () => askModel({ name: 'outline', schema: Outline, ...outlinePrompt({ ...base, existingTitles: [] }) }))
-const topic = outline.topics[0]!
+const outline = await timed('Outline', () => askModel({ name: 'outline', schema: outlineAnswer(chunks).schema, ...outlinePrompt({ ...base, existingTitles: [] }) }))
+const topic = outlineAnswer(chunks).toResult(outline).topics[0]!
 await timed('Note', () =>
-  askModel({ name: 'note', schema: NoteDraft, ...notePrompt({ ...base, topic, titles: outline.topics.map((t) => t.title) }) }),
+  askModel({ name: 'note', schema: noteAnswer(chunks).schema, ...notePrompt({ ...base, topic, titles: outline.topics.map((t) => t.title) }) }),
 )
 await timed('Bisaya', () =>
   askModel({

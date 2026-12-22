@@ -3,9 +3,9 @@ import { NoteDraft, Outline } from './schemas.js'
 
 const topic = { title: 'Stacks', summary: 'Last in, first out.', priority: 3, chunks: [1] }
 
-test('an outline needs 1 to 20 topics', () => {
+test('an outline has at most 20 topics, and may have none', () => {
   expect(Outline.safeParse({ topics: [topic] }).success).toBe(true)
-  expect(Outline.safeParse({ topics: [] }).success).toBe(false)
+  expect(Outline.safeParse({ topics: [] }).success).toBe(true)
   expect(Outline.safeParse({ topics: Array(21).fill(topic) }).success).toBe(false)
 })
 

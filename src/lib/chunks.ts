@@ -19,6 +19,18 @@ export function toChunks(sources: Source[]): Chunk[] {
     .map((chunk, index) => ({ n: index + 1, ...chunk }))
 }
 
+/** About 20 pages. Shown a whole textbook at once, the AI only covered the start. */
+export const PART_CHARS = 25_000
+
+/** Groups pages, in order, into parts small enough to outline well. */
+export function inParts(chunks: Chunk[]): Chunk[][] {
+  return chunks.reduce<Chunk[][]>((parts, chunk) => {
+    const last = parts.at(-1)
+    const fits = last && countChars([...last, chunk]) <= PART_CHARS
+    return fits ? [...parts.slice(0, -1), [...last, chunk]] : [...parts, [chunk]]
+  }, [])
+}
+
 export function countChars(chunks: { text: string }[]): number {
   return chunks.reduce((total, chunk) => total + chunk.text.length, 0)
 }

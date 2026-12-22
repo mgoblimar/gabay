@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { db, deleteSubject, saveNewBuild } from '../../data/db'
 import { requestNote, requestOutline } from '../../lib/api'
-import type { NoteDraft, OutlineTopic } from '../../lib/schemas'
+import { Outline, type NoteDraft, type OutlineTopic } from '../../lib/schemas'
 import type { Note, PendingTopic, Source, Subject } from '../../lib/types'
 import { getBuildState } from './buildState'
 import { runPending, startBuild, toNote } from './buildVault'
@@ -177,4 +177,52 @@ test('two builds into one subject at the same time get different titles', async 
   outlineMock.mockResolvedValue({ topics: [topic('Stacks')] })
   await Promise.all([build(), startBuild({ subject, sources: [{ ...source, id: 'src2' }] })])
   expect(await titles()).toEqual(['Stacks', 'Stacks (2)'])
+})
+
+test('a saved note links to the same topic only once', () => {
+  const twice: NoteDraft = {
+    paragraphs: [
+      { text: 'See [[DNS]].', isCode: false, chunk: 1 },
+      { text: 'More in [[DNS]].', isCode: false, chunk: 1 },
+    ],
+    keyTerms: [],
+  }
+  expect(toNote(twice, waiting('TCP'), ['TCP', 'DNS']).paragraphs.map((p) => p.text)).toEqual(['See [[DNS]].', 'More in DNS.'])
+})
+
+test('a long file is outlined in parts, and each part knows the topics before it', async () => {
+  const long = { ...source, pages: [1, 2, 3].map((page) => ({ page, text: `${page}`.repeat(20_000) })) }
+  outlineMock.mockImplementation(async ({ chunks }) => ({ topics: [topic(`Topic ${chunks[0]!.n}`, [chunks[0]!.n])] }))
+  await startBuild({ subject, sources: [long] })
+  expect(outlineMock.mock.calls.map(([body]) => body.chunks.map((c) => c.n))).toEqual([[1], [2], [3]])
+  expect(outlineMock.mock.calls[2]![0].existingTitles).toEqual(['Topic 1', 'Topic 2'])
+  expect(await titles()).toEqual(['Topic 1', 'Topic 2', 'Topic 3'])
+})
+
+test('pages the AI skipped are asked about once more', async () => {
+  const pages = [1, 2, 3].map((page) => ({ page, text: `${page}`.repeat(2_000) }))
+  outlineMock
+    .mockResolvedValueOnce({ topics: [topic('Arrays', [1])] })
+    .mockResolvedValueOnce({ topics: [topic('Linked Lists', [2])] })
+  await startBuild({ subject, sources: [{ ...source, pages }] })
+  expect(outlineMock.mock.calls.map(([body]) => body.chunks.map((c) => c.n))).toEqual([[1, 2, 3], [2, 3]])
+  expect(outlineMock.mock.calls[1]![0].existingTitles).toEqual(['Arrays'])
+  expect(await titles()).toEqual(['Arrays', 'Linked Lists'])
+})
+
+test('a skipped page or so is not worth another request, and no topics is a fair answer', async () => {
+  const pages = [1, 2].map((page) => ({ page, text: `${page}`.repeat(2_000) }))
+  outlineMock.mockResolvedValueOnce({ topics: [topic('Arrays', [1])] })
+  await startBuild({ subject, sources: [{ ...source, pages }] })
+  expect(outlineMock).toHaveBeenCalledTimes(1)
+  expect(Outline.safeParse({ topics: [] }).success).toBe(true)
+})
+
+test('topics with the same title in one build become one note with all their pages', async () => {
+  outlineMock.mockResolvedValue({ topics: [topic('Stacks', [1]), topic('DNS', [2]), topic('stacks', [3, 1])] })
+  await build()
+  expect(await titles()).toEqual(['DNS', 'Stacks'])
+  const stacks = noteMock.mock.calls.map(([body]) => body).find((body) => body.topic.title === 'Stacks')!
+  expect(stacks.chunks.map((c) => c.n)).toEqual([1, 3])
+  expect(stacks.topic.chunks).toEqual([1, 3])
 })

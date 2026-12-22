@@ -1,6 +1,8 @@
 // @vitest-environment node
-import { linkedTitles, parseLinks, removeDeadLinks } from './links.js'
+import { cleanLinks, linkedTitles, parseLinks } from './links.js'
 import type { Note, Paragraph } from './types.js'
+
+const cleanText = (text: string, titles: string[]) => cleanLinks([{ text, isCode: false }], titles)[0]!.text
 
 function noteWith(...paragraphs: Partial<Paragraph>[]): Note {
   return {
@@ -26,11 +28,11 @@ test('leaves unfinished brackets as text', () => {
 })
 
 test('keeps live links with the real title and unwraps dead ones', () => {
-  expect(removeDeadLinks('[[queues]] and [[Heaps|a heap]]', ['Queues'])).toBe('[[Queues|queues]] and a heap')
+  expect(cleanText('[[queues]] and [[Heaps|a heap]]', ['Queues'])).toBe('[[Queues|queues]] and a heap')
 })
 
 test('keeps an exact link short', () => {
-  expect(removeDeadLinks('[[Queues]]', ['Queues'])).toBe('[[Queues]]')
+  expect(cleanText('[[Queues]]', ['Queues'])).toBe('[[Queues]]')
 })
 
 test('lists each linked title once', () => {
@@ -43,12 +45,12 @@ test('code paragraphs never produce links', () => {
 
 test('brackets that are code inside a sentence survive link cleaning', () => {
   const text = 'Use [[ -f notes.txt ]] to test. Then grid = [[0]], m[[1, 2]] and `a[[i]]`.'
-  expect(removeDeadLinks(text, ['Queues'])).toBe(text)
+  expect(cleanText(text, ['Queues'])).toBe(text)
   expect(linkedTitles(noteWith({ text }))).toEqual([])
 })
 
 test('a title made of numbers and dots still links', () => {
-  expect(removeDeadLinks('See [[802.11]].', ['802.11'])).toBe('See [[802.11]].')
+  expect(cleanText('See [[802.11]].', ['802.11'])).toBe('See [[802.11]].')
   expect(linkedTitles(noteWith({ text: 'See [[802.11]].' }))).toEqual(['802.11'])
 })
 
@@ -57,5 +59,18 @@ test('text between backticks is code', () => {
     { kind: 'text', text: 'Run ' },
     { kind: 'code', text: 'x[[i]]' },
     { kind: 'text', text: ' now' },
+  ])
+})
+
+test('a note links each title once and later mentions become plain words', () => {
+  const note = [
+    { text: 'See [[Queues]] and [[Heaps]].', isCode: false },
+    { text: 'x = [[Queues]]', isCode: true },
+    { text: 'A [[queues|queue]] again, and [[Queues]].', isCode: false },
+  ]
+  expect(cleanLinks(note, ['Queues', 'Heaps']).map((paragraph) => paragraph.text)).toEqual([
+    'See [[Queues]] and [[Heaps]].',
+    'x = [[Queues]]',
+    'A queue again, and Queues.',
   ])
 })
