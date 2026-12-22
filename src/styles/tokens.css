@@ -1,0 +1,25 @@
+/* Highlighter on a photocopied reviewer.
+   Every --mark color has one meaning. Never use one as decoration. */
+:root {
+  --paper: #f4f7f6;
+  --sheet: #ffffff;
+  --ink: #18222d;
+  --ink-soft: #53616e;
+  --rule: #d5dedd;
+
+  --mark-link: #bfe3ff;
+  --mark-source: #ffe866;
+  --mark-weak: #ffb3c1;
+  --mark-strong: #a9e8bc;
+
+  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', var(--font-body);
+
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-title: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+
+  --reading-width: 38rem;
+  --sidebar-width: 17rem;
+  --quick: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
