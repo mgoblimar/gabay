@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 const show = () => render(<Simplify note={note} paragraph={paragraph} onClose={() => {}} />)
-const click = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+const click = async (name: string) => userEvent.click(await screen.findByRole('button', { name }))
 
 test('nothing is asked of the AI until a language is chosen', async () => {
   show()
@@ -38,7 +38,7 @@ test('nothing is asked of the AI until a language is chosen', async () => {
 test('a version made before is shown again without asking the AI', async () => {
   await db.rewrites.put({ paragraphId: 'p1', language: 'english', subjectId: 's1', noteId: 'n1', text: 'Last in, first out.' })
   show()
-  await waitFor(() => click('Simple English'))
+  await click('Simple English')
   expect(await screen.findByText('Last in, first out.')).toBeInTheDocument()
   expect(rewriteMock).not.toHaveBeenCalled()
 })
