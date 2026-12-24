@@ -20,6 +20,9 @@ export function Sidebar() {
           <NavLink to="/review">{dueCount > 0 ? `Review (${dueCount})` : 'Review'}</NavLink>
         </li>
         <li>
+          <NavLink to="/map">Map</NavLink>
+        </li>
+        <li>
           <NavLink to="/add">Add notes</NavLink>
         </li>
         <li>

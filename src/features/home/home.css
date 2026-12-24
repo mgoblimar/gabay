@@ -150,3 +150,8 @@
     grid-column: 1;
   }
 }
+
+.home .weak-topics {
+  max-width: 34rem;
+  margin-top: 2.5rem;
+}
