@@ -84,9 +84,10 @@ Browsers may clear stored data when space runs low, and Safari can after seven d
 without a visit. After the first build Gabay asks for storage that stays. The browser
 can refuse, so exporting a copy still matters.
 
-## The live site may only load its own files
-`vercel.json` tells browsers to run scripts and send data only to our own address, so
-injected code has nowhere to load from or report to. A browser test opens the real
+## The live site may only load from a short list
+`vercel.json` tells browsers to run scripts and send data only to our own address and
+to the few Google addresses the Drive button needs. Injected code from anywhere else
+is refused. A browser test opens the real
 build with these headers, because `npm run dev` doesn't use them.
 
 ## The form says what is missing
