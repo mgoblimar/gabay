@@ -39,7 +39,7 @@ test('mock mode returns valid data without calling the AI', async () => {
   expect(fetchMock).not.toHaveBeenCalled()
 })
 
-test.each(['off', '', 'typo'])('AI_MODE=%j answers 503 and mentions the sample vaults', async (mode) => {
+test.each(['off', '', 'typo'])('AI_MODE=%j answers 503 and says the vault still works', async (mode) => {
   vi.stubEnv('AI_MODE', mode)
   const response = await postOutline(post(outlineBody))
   expect(response.status).toBe(503)
