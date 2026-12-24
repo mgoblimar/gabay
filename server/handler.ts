@@ -13,20 +13,20 @@ export function aiMode(): AiMode {
 }
 
 /** The checks every AI route shares. `run` only sees a request that passed them. */
-export async function handle<In extends { chunks: { text: string }[] }, Out>(
+export async function handle<In extends { chunks?: { text: string }[] }, Out>(
   request: Request,
   input: z.ZodType<In>,
   run: (body: In) => Promise<Out>,
 ): Promise<Response> {
   const visitor = visitorOf(request)
   try {
-    if (aiMode() === 'off') throw new AiError(503, 'New vaults are switched off right now. You can still use the sample vaults.')
+    if (aiMode() === 'off') throw new AiError(503, "Gabay's AI is switched off right now. Everything already in your vault still works.")
     if (!allowRequest(visitor, Date.now())) {
       throw new AiError(429, 'That was a lot of requests. Please wait ten minutes and try again.')
     }
     const body = input.safeParse(await request.json().catch(() => null))
     if (!body.success) throw new AiError(400, 'Gabay could not read that request. Refresh the page and try again.')
-    if (countChars(body.data.chunks) > MAX_BUILD_CHARS) {
+    if (countChars(body.data.chunks ?? []) > MAX_BUILD_CHARS) {
       throw new AiError(413, 'That is too much text for one vault. Remove a file and try again.')
     }
     return reply({ success: true, data: await run(body.data) }, 200)

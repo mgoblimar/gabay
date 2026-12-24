@@ -1,5 +1,5 @@
 import type { Chunk } from './chunks.js'
-import type { CardKind, CourseMode, KeyTerm, OutlineTopic, Priority } from './schemas.js'
+import type { CardKind, CourseMode, KeyTerm, Language, OutlineTopic, Priority } from './schemas.js'
 
 /** What the browser stores. */
 
@@ -95,4 +95,13 @@ export interface Review {
   rating: Rating
   reason?: MissReason
   reviewedAt: number
+}
+
+/** A paragraph from "Explain simpler". Kept so the same one isn't asked for twice. */
+export interface Rewrite {
+  paragraphId: string
+  language: Language
+  subjectId: string
+  noteId: string
+  text: string
 }

@@ -98,3 +98,20 @@ export const CardsRequest = z.object({
   chunks: z.array(RequestChunk.extend({ isCode: z.boolean() })).min(1).max(MAX_PARAGRAPHS),
 })
 export type CardsRequest = z.infer<typeof CardsRequest>
+
+export const Language = z.enum(['english', 'taglish', 'bisaya'])
+export type Language = z.infer<typeof Language>
+
+/** Several times a long paragraph. */
+const MAX_PARAGRAPH_CHARS = 4_000
+
+export const SimplifyRequest = z.object({
+  mode: CourseMode,
+  language: Language,
+  title: filledText.max(MAX_TITLE_CHARS),
+  text: filledText.max(MAX_PARAGRAPH_CHARS),
+})
+export type SimplifyRequest = z.infer<typeof SimplifyRequest>
+
+export const RewriteDraft = z.object({ text: filledText })
+export type RewriteDraft = z.infer<typeof RewriteDraft>

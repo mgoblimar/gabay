@@ -3,6 +3,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { POST as postCards } from '../api/cards.js'
 import { POST as postNote } from '../api/note.js'
 import { POST as postOutline } from '../api/outline.js'
+import { POST as postSimplify } from '../api/simplify.js'
 import { CardsDraft, NoteDraft, Outline } from '../src/lib/schemas.js'
 import { allowRequest, MAX_REQUESTS } from './limits.js'
 
@@ -122,4 +123,26 @@ test('cards work in mock mode for both courses', async () => {
 test('a cards request with too much in it answers 400', async () => {
   expect((await postCards(post({ ...cardsBody, title: 'x'.repeat(81) }))).status).toBe(400)
   expect((await postCards(post({ ...cardsBody, chunks: Array(101).fill(cardsBody.chunks[0]) }))).status).toBe(400)
+})
+
+describe('Explain simpler', () => {
+  const body = { mode: 'nursing', language: 'bisaya', title: 'Skin', text: 'Reposition at least every 2 hours. See [[Skin care|this note]].' }
+  const reply = (text: string) => Response.json({ choices: [{ message: { content: JSON.stringify({ text }) }, finish_reason: 'stop' }] })
+
+  test('works in mock mode, and refuses other languages and long text', async () => {
+    expect((await (await postSimplify(post(body))).json()).data.text).toContain('Bisaya')
+    expect((await postSimplify(post({ ...body, language: 'french' }))).status).toBe(400)
+    expect((await postSimplify(post({ ...body, text: 'x'.repeat(4_001) }))).status).toBe(400)
+  })
+
+  test('sends plain words, and asks again when a number was changed', async () => {
+    vi.stubEnv('AI_MODE', 'live')
+    vi.stubEnv('AI_BASE_URL', 'https://ai.test/v1')
+    vi.stubEnv('AI_MODEL', 'gemma')
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    fetchMock.mockResolvedValueOnce(reply('Every 4 hours.')).mockResolvedValueOnce(reply('Every 2 hours.'))
+    expect((await (await postSimplify(post(body))).json()).data.text).toBe('Every 2 hours.')
+    expect(String(fetchMock.mock.calls[0]![1]!.body)).toContain('See this note.')
+    vi.restoreAllMocks()
+  })
 })

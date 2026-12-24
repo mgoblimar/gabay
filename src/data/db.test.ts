@@ -4,7 +4,7 @@ import Dexie from 'dexie'
 import { beforeEach } from 'vitest'
 import { newCard } from '../lib/schedule.js'
 import type { Card, Note, PendingTopic, Source, Subject } from '../lib/types.js'
-import { addSamplesOnce, db, deleteSubject, explainMiss, failTopic, finishTopic, reviewCard, saveCards, saveNewBuild } from './db.js'
+import { addSamplesOnce, db, deleteSubject, explainMiss, failTopic, finishTopic, reviewCard, saveCards, saveNewBuild, saveRewrite } from './db.js'
 import { sampleVaults } from './samples/index.js'
 
 const subject: Subject = { id: 's1', name: 'Networks', mode: 'cs', examFormat: '' }
@@ -130,4 +130,17 @@ test('deleting a subject removes its cards and reviews', async () => {
   await deleteSubject('s1')
   expect(await db.cards.count()).toBe(before)
   expect(await db.reviews.count()).toBe(0)
+})
+
+test('a simpler version is kept, and goes away with its subject', async () => {
+  await addSamplesOnce()
+  const [note] = await db.notes.toArray()
+  const rewrite = { paragraphId: note!.paragraphs[0]!.id, language: 'taglish' as const, subjectId: note!.subjectId, noteId: note!.id, text: 'Mas simple.' }
+  await saveRewrite(rewrite)
+  await saveRewrite({ ...rewrite, text: 'Mas simple pa.' })
+  expect(await db.rewrites.toArray()).toEqual([{ ...rewrite, text: 'Mas simple pa.' }])
+  await deleteSubject(note!.subjectId)
+  expect(await db.rewrites.count()).toBe(0)
+  await saveRewrite(rewrite) // an answer that arrives after the subject was deleted
+  expect(await db.rewrites.count()).toBe(0)
 })
