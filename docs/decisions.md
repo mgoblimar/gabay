@@ -214,3 +214,31 @@ an edited card was updated in place.
 Links in the Obsidian vault stay plain, like `[[Stacks]]`. They get a folder path only
 when two topics share a name. Each paragraph has a short block id, such as `p2`, so a
 card's "Show me where" opens the right paragraph in Obsidian too.
+
+## The map never moves
+The layout is worked out before anything is drawn, and the notes are sorted first. So
+the same vault gives the same map at the same width, and only the colors change as
+scores change. A phone gets a taller map, not smaller text. Screen readers skip the
+drawing, because the list beside it says the same things in order.
+
+## "Review these" never opens an empty review
+It picks the weakest topic that has cards for today. If no weak topic has any, the
+button offers to read the weakest note again instead.
+
+## The word being read is marked with ink
+Highlighter colors say something about the content: yellow means "this answers your
+card". So the sentence being read is underlined and the word is white on ink, like the
+open page in the menu. Some voices don't report words. Then only the line shows.
+
+## Pause repeats the sentence
+On Android, the browser's own pause ends the speech. So we stop the voice and later
+start the same sentence again. That is one rule everywhere. Sentences are also kept
+short, because some of Chrome's online voices are reported to go silent on long ones.
+
+## Voices on the device come first
+An online voice sends the note's text to the company that made the voice. So Gabay
+starts with a voice on the device when there is one, and labels the online ones.
+
+## The display choice is not in the database
+It must be known before the first page is drawn, and the database answers too late.
+So it is in localStorage, a small storage the browser can read at once.

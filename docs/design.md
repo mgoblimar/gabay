@@ -201,7 +201,8 @@ a drawer.
   keeps technical terms in English. It shows a note that dialect text is
   AI-made. Results are saved so the same request isn't paid for twice.
 - **Display:** larger text, wider letter and line spacing, left-aligned, no
-  italics, cream background. The choice is remembered.
+  italics, cream background. The choice is remembered. It is folded up under the main
+  links in the menu.
 
 Bisaya scored well in automatic checks (see `docs/decisions.md`), but those miss
 unnatural word choices. It is still tested with a Bisaya speaker before it goes

@@ -4,7 +4,8 @@ import './reading.css'
 
 const SIZE_NAMES: Record<TextSize, string> = { normal: 'Normal', large: 'Large', largest: 'Largest' }
 
-/** How the whole app looks for this student. Used on every page. */
+/** How the whole app looks for this student. Folded, so it stays near the top
+    of the menu without pushing the topics away. */
 export function DisplaySettings() {
   const [display, setDisplay] = useState(() => readDisplay(document.documentElement))
 
@@ -16,8 +17,8 @@ export function DisplaySettings() {
   }
 
   return (
-    <section className="display" aria-labelledby="display-title">
-      <h2 id="display-title">Display</h2>
+    <details className="display">
+      <summary>Display</summary>
       <label className="display-easier">
         <input
           type="checkbox"
@@ -38,6 +39,6 @@ export function DisplaySettings() {
           </label>
         ))}
       </fieldset>
-    </section>
+    </details>
   )
 }

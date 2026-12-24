@@ -125,14 +125,22 @@
 }
 
 .display {
-  margin-top: 1.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
+  margin: 0 -0.625rem;
+  padding: 0 0.625rem;
 }
 
-.display h2 {
-  margin-bottom: 0.25rem;
-  font-size: 1rem;
+/* The same line as the links above it. */
+.display summary {
+  padding: 0.3rem 0;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+@media (max-width: 47.99rem) {
+  .display summary {
+    padding: 0.65rem 0;
+  }
 }
 
 .display label {

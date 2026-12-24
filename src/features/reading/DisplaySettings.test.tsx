@@ -12,6 +12,7 @@ beforeEach(() => {
 
 test('one switch makes the page easier to read, and it is remembered', async () => {
   render(<DisplaySettings />)
+  await userEvent.click(screen.getByText('Display'))
   const easier = screen.getByRole('switch', { name: 'Easier to read' })
   await userEvent.click(easier)
   expect(easier).toBeChecked()
@@ -24,14 +25,16 @@ test('one switch makes the page easier to read, and it is remembered', async () 
 test('text size changes without touching the switch', async () => {
   applyDisplay(page, { isEasier: true, textSize: 'normal' })
   render(<DisplaySettings />)
+  await userEvent.click(screen.getByText('Display'))
   await userEvent.click(screen.getByRole('radio', { name: 'Largest' }))
   expect(page).toHaveAttribute('data-text-size', 'largest')
   expect(loadDisplay()).toEqual({ isEasier: true, textSize: 'largest' })
 })
 
-test('shows what the page already uses', () => {
+test('shows what the page already uses', async () => {
   applyDisplay(page, { isEasier: true, textSize: 'large' })
   render(<DisplaySettings />)
+  await userEvent.click(screen.getByText('Display'))
   expect(screen.getByRole('switch')).toBeChecked()
   expect(screen.getByRole('radio', { name: 'Large' })).toBeChecked()
 })

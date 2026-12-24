@@ -11,14 +11,14 @@ interface ShellProps {
     On small screens the vault becomes a drawer. */
 export function Shell({ sidebar, children }: ShellProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const topicsButton = useRef<HTMLButtonElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!isOpen) return
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setIsOpen(false)
-      topicsButton.current?.focus()
+      menuButton.current?.focus()
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
@@ -38,14 +38,14 @@ export function Shell({ sidebar, children }: ShellProps) {
           Gabay
         </a>
         <button
-          ref={topicsButton}
+          ref={menuButton}
           type="button"
           className="shell-topics"
           aria-expanded={isOpen}
           aria-controls="vault"
           onClick={() => setIsOpen(!isOpen)}
         >
-          Topics
+          Menu
         </button>
       </header>
       <nav id="vault" aria-label="Vault" className="shell-vault" data-open={isOpen} onClick={closeOnLink}>

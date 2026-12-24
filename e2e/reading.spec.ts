@@ -16,7 +16,8 @@ test('read a note aloud, step through it and stop', async ({ page }) => {
 
 test('the easier display is kept after a reload, and nothing gets cut off', async ({ page }, info) => {
   await page.goto('/#/note/sample-nursing-note-4')
-  if (info.project.name === 'phone') await page.getByRole('button', { name: 'Topics' }).click()
+  if (info.project.name === 'phone') await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByText('Display', { exact: true }).click()
   await page.getByRole('switch', { name: 'Easier to read' }).check()
   await page.getByRole('radio', { name: 'Largest' }).check()
   await page.reload()

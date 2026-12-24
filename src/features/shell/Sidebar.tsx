@@ -30,10 +30,10 @@ export function Sidebar() {
           <NavLink to="/export">Export</NavLink>
         </li>
       </ul>
+      <DisplaySettings />
       {subjects.map((subject) => (
         <SubjectTopics key={subject.id} subject={subject} />
       ))}
-      <DisplaySettings />
     </>
   )
 }
