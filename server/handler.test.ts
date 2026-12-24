@@ -43,7 +43,7 @@ test.each(['off', '', 'typo'])('AI_MODE=%j answers 503 and says the vault still 
   vi.stubEnv('AI_MODE', mode)
   const response = await postOutline(post(outlineBody))
   expect(response.status).toBe(503)
-  expect(await response.json()).toEqual({ success: false, error: expect.stringContaining('sample vaults') })
+  expect(await response.json()).toEqual({ success: false, error: expect.stringContaining('still works') })
 })
 
 test('live mode without a server address counts as off', async () => {
