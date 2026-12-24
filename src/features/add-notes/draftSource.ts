@@ -18,11 +18,11 @@ export interface AddNotesForm {
   hasPermission: boolean
 }
 
-export const newDraft = (name: string, pages: SourcePage[]): DraftSource => ({
+export const newDraft = (name: string, pages: SourcePage[], link = ''): DraftSource => ({
   id: crypto.randomUUID(),
   name,
   pages,
-  link: '',
+  link,
 })
 
 export const isBadLink = (link: string) => link.trim() !== '' && !safeLink(link)
