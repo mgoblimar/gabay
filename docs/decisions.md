@@ -185,7 +185,8 @@ cards return at the end (Uxcel), and the last page lists topics, not points (Cod
 Read by hand, 81 of 82 cards the AI wrote point to a paragraph that answers them. But
 some nursing cards have a wrong choice that is also defensible, and one gave a poor
 answer for an unclear dose order. A stricter prompt and a second AI pass did not
-reliably catch these, so we left both out. The sample cards were written by hand.
+reliably catch these, so we left both out. The sample
+cards were written with Claude Code, not by Gemma.
 Until this is solved, AI-written nursing cards need to be checked against the class material.
 
 ## Google Drive gives us only the picked files

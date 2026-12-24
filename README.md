@@ -62,6 +62,8 @@ npm run e2e         # full run in Chrome, laptop and phone sizes
 | `ai-server` | Gemma on Modal |
 
 [docs/decisions.md](docs/decisions.md) explains why things are built this way.
+[docs/submission/code-walkthrough.md](docs/submission/code-walkthrough.md) is a
+10-minute tour of the code.
 
 ## AI use
 
