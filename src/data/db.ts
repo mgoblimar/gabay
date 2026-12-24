@@ -168,5 +168,9 @@ export const useCardsOf = (noteId: string) => useLiveQuery(() => db.cards.where(
 /** Every review from the start of `day` on. */
 export const useReviewsSince = (day: Day) => useLiveQuery(() => db.reviews.where('reviewedAt').aboveOrEqual(startOf(day)).toArray(), [day])
 
+export const useReviews = () => useLiveQuery(() => db.reviews.toArray())
+
+export const useAllSources = () => useLiveQuery(() => db.sources.toArray())
+
 /** `null` means there is no such note. */
 export const useNote = (noteId: string) => useLiveQuery(async () => (await db.notes.get(noteId)) ?? null, [noteId])
