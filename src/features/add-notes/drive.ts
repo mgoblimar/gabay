@@ -13,7 +13,7 @@ const PDF = 'application/pdf'
 
 const NO_GOOGLE = 'Google Drive could not be opened. Check your connection, or download the file and choose it here.'
 const BLOCKED = 'Your browser blocked the Google window. Allow pop-ups for this site, then try again.'
-const NO_DOWNLOAD = 'Google would not let Gabay read this file. Its owner may have turned off downloads. If you can, download it yourself and choose it here.'
+const NO_DOWNLOAD = 'Google would not let Gabay read this file. It may be too large, or its owner may have turned off downloads. If you can, download it yourself and choose it here.'
 
 export interface DriveFile {
   id: string
@@ -39,9 +39,18 @@ const setup = () => ({
 
 export const isDriveReady = () => Object.values(setup()).every(Boolean)
 
-/** Closing a Google window picks nothing. That is a choice, not an error. */
-export async function pickFromDrive(): Promise<DrivePick> {
-  // Google's code is loaded only when a student asks for Drive.
+let loading: Promise<void> | undefined
+
+/** Google's scripts, loaded once. After a failure the next call tries again. */
+export function loadGoogle(): Promise<void> {
+  loading ??= loadScripts().catch((cause: unknown) => {
+    loading = undefined
+    throw cause
+  })
+  return loading
+}
+
+async function loadScripts(): Promise<void> {
   await Promise.all([
     window.gapi ?? loadScript('https://apis.google.com/js/api.js'),
     window.google?.accounts ?? loadScript('https://accounts.google.com/gsi/client'),
@@ -49,6 +58,11 @@ export async function pickFromDrive(): Promise<DrivePick> {
   await new Promise<void>((resolve, reject) => {
     window.gapi!.load('picker', { callback: resolve, onerror: () => reject(new ExtractError(NO_GOOGLE)) })
   })
+}
+
+/** Closing a Google window picks nothing. That is a choice, not an error. */
+export async function pickFromDrive(): Promise<DrivePick> {
+  await loadGoogle()
   const token = await signIn()
   return token ? { token, files: await openPicker(token) } : NOTHING
 }
@@ -97,8 +111,11 @@ export async function downloadFromDrive({ id, name, mimeType }: DriveFile, token
   const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined)
   if (!response) throw new ExtractError(NO_GOOGLE)
   if (!response.ok) throw new ExtractError(NO_DOWNLOAD)
-  return new File([await response.blob()], isGoogleFile ? `${name}.pdf` : name)
+  return new File([await response.blob()], withEnding(name, mimeType === PPTX ? '.pptx' : '.pdf'))
 }
+
+/** Drive names may lack the ending that tells Gabay how to read the file. */
+const withEnding = (name: string, ending: string) => (name.toLowerCase().endsWith(ending) ? name : `${name}${ending}`)
 
 function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {

@@ -5,7 +5,7 @@ import { percentOf, type TopicScore } from '../../lib/score'
 export function ScoreLabel({ topic }: { topic: TopicScore }) {
   return (
     <span className="score-label" data-level={topic.level}>
-      {topic.score === undefined ? 'Not reviewed yet' : `${percentOf(topic.score)}% ${topic.level}`}
+      {topic.score === undefined ? 'No score yet' : `${percentOf(topic.score)}% ${topic.level}`}
     </span>
   )
 }

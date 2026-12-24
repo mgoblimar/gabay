@@ -144,3 +144,17 @@ test('a simpler version is kept, and goes away with its subject', async () => {
   await saveRewrite(rewrite) // an answer that arrives after the subject was deleted
   expect(await db.rewrites.count()).toBe(0)
 })
+
+test('a vault from before Explain simpler keeps its cards and reviews', async () => {
+  db.close()
+  await Dexie.delete('gabay')
+  const old = new Dexie('gabay')
+  old.version(1).stores({ subjects: 'id', sources: 'id, subjectId', notes: 'id, subjectId', pending: 'id, subjectId', settings: 'key' })
+  old.version(2).stores({ cards: 'id, subjectId, noteId', reviews: 'id, subjectId, reviewedAt' })
+  await old.table('cards').put(card)
+  old.close()
+
+  await db.open()
+  expect(await db.cards.toArray()).toEqual([card])
+  expect(await db.rewrites.count()).toBe(0)
+})

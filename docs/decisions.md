@@ -195,14 +195,19 @@ in their Drive. The file goes from Google to the browser, never to our server. T
 access token stays in memory and is not saved. The button stays hidden until the
 three Google settings exist, so the app works without them.
 This is also why the live site may load scripts and frames from Google, and why
-inline styles are allowed: Google's sign-in script adds its own.
+inline styles are allowed: Google's sign-in script adds its own. Links to other sites
+pass on Gabay's address, but never which note was open, because Google checks that
+address. When Drive is set up, Google's scripts load with the Add notes page, since
+browsers block a sign-in window that opens too long after the click.
 
 ## Explain simpler never replaces the note
 The simpler text appears under the original paragraph, labelled as written by AI, so
 a student can compare. Each version is saved in the browser and is not asked for
 twice. A rewrite may only use numbers that are in the original paragraph. If it adds
 another one, the AI is asked once more, because a changed dose in a nursing note is
-dangerous. This check can't see a wrong word, or a number written as a word.
+dangerous. `n²` and `n^2`, or "two" and "2", count as the
+same number. The check can't see a wrong word, a missing number or two swapped ones,
+so the note's own text always stays above it.
 
 ## Exported cards keep their id
 Each Anki row carries our card id as Anki's own id (GUID). A second import then

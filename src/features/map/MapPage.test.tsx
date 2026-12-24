@@ -60,7 +60,7 @@ test('the list shows topics weakest first, with the percentage and level in word
   expect(rows().map((row) => within(row).getAllByRole('link')[0]!.textContent)).toEqual(['Switching', 'Routing', 'Subnets'])
   expect(rows()[0]).toHaveTextContent('33% weak')
   expect(rows()[1]).toHaveTextContent('100% strong')
-  expect(rows()[2]).toHaveTextContent('Not reviewed yet')
+  expect(rows()[2]).toHaveTextContent('No score yet')
   expect(rows()[1]).toHaveTextContent('Linked with Switching')
 })
 
@@ -86,10 +86,11 @@ test('when no weak topic has cards today, the button offers the note instead of 
 })
 
 test('before any review, the page says what will appear and points to the review', async () => {
+  await db.cards.put(card('a', 'n1'))
   open()
   await heading('Map of Networks')
   expect(screen.getByText(/Review some cards first/)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Start reviewing' })).toHaveAttribute('href', '/review')
+  expect(screen.getByRole('link', { name: 'Start reviewing' })).toHaveAttribute('href', '/review/n1')
 })
 
 test('when every reviewed topic is strong, the page says so', async () => {
@@ -141,4 +142,22 @@ test('a deleted subject, a subject without notes and an empty vault each say wha
   open('/map')
   await heading('No topics to map yet')
   expect(screen.getByRole('link', { name: 'Add notes' })).toHaveAttribute('href', '/add')
+})
+
+test('with nothing reviewed, the button opens cards of this subject, or a note when no cards are left today', async () => {
+  await db.cards.put(card('b', 'n4', { subjectId: 's2' }))
+  const { unmount } = open('/map/s2')
+  expect(await screen.findByRole('link', { name: 'Start reviewing' })).toHaveAttribute('href', '/review/n4')
+  unmount()
+  await db.cards.clear()
+  open('/map/s2')
+  expect(await screen.findByRole('link', { name: 'Read Bones' })).toHaveAttribute('href', '/note/n4')
+})
+
+test('a careless miss gives no score, and the page says why', async () => {
+  await db.reviews.bulkPut(reviews('n1', ['again']).map((review) => ({ ...review, reason: 'careless' as const })))
+  open()
+  await heading('Map of Networks')
+  expect(rows()[0]).toHaveTextContent('No score yet')
+  expect(screen.getByText(/Misread and careless misses don't count/)).toBeInTheDocument()
 })

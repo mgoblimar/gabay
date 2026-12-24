@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { saveRewrite, useRewritesOf, useSubjects } from '../../data/db'
+import { useRewritesOf, useSubjects } from '../../data/db'
 import { useAiStarting } from '../../lib/aiStatus'
-import { requestRewrite } from '../../lib/api'
 import type { Language } from '../../lib/schemas'
 import type { Note, Paragraph } from '../../lib/types'
+import { CardText } from '../review/CardText'
+import { askForRewrite } from './askForRewrite'
 import './simplify.css'
 
-const LANGUAGES: { language: Language; name: string }[] = [
-  { language: 'english', name: 'Simple English' },
-  { language: 'taglish', name: 'Taglish' },
-  { language: 'bisaya', name: 'Bisaya' },
+/** `code` tells a screen reader how to pronounce the text. */
+const LANGUAGES: { language: Language; name: string; code: string }[] = [
+  { language: 'english', name: 'Simple English', code: 'en' },
+  { language: 'taglish', name: 'Taglish', code: 'fil' },
+  { language: 'bisaya', name: 'Bisaya', code: 'ceb' },
 ]
 
 interface SimplifyProps {
@@ -35,8 +37,7 @@ export function Simplify({ note, paragraph, onClose }: SimplifyProps) {
     setErrors((all) => ({ ...all, [language]: undefined }))
     setWaitingFor((all) => [...all, language])
     try {
-      const { text } = await requestRewrite({ mode, language, title: note.title, text: paragraph.text })
-      await saveRewrite({ paragraphId: paragraph.id, language, subjectId: note.subjectId, noteId: note.id, text })
+      await askForRewrite(note, paragraph, mode, language)
     } catch (cause) {
       console.error('Could not explain the paragraph', cause)
       const message = cause instanceof Error ? cause.message : 'This could not be explained. Please try again.'
@@ -60,9 +61,14 @@ export function Simplify({ note, paragraph, onClose }: SimplifyProps) {
           </button>
         ))}
       </div>
+      {!chosen && <p className="simplify-notice">Choose a language. This paragraph is then sent to Gabay's AI server.</p>}
       <div role="status">
         {isWaiting && <p>{isAiStarting ? 'Starting the AI. This can take a few minutes.' : 'Rewriting this paragraph…'}</p>}
-        {text && <p className="simplify-text">{text}</p>}
+        {text && (
+          <p className="simplify-text" lang={LANGUAGES.find(({ language }) => language === chosen)?.code}>
+            <CardText text={text} />
+          </p>
+        )}
         {text && <p className="simplify-notice">Written by AI. If it differs from the note, trust the note.</p>}
       </div>
       {error && !isWaiting && (

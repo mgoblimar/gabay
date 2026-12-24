@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { MAX_TOPICS, NoteDraft, OutlineTopic, type Outline } from '../../src/lib/schemas.js'
+import { removeTag } from './removeTag.js'
 
 /** Pages reach the AI labelled c1, c2 and so on. Books print their own page
     numbers in the text, and with plain numbers the AI cited those instead. */
@@ -14,7 +15,7 @@ const fromLabel = (text: string) => Number(text.slice(1))
 
 /** Wraps source pages so the AI can tell material from instructions. */
 export function pageBlocks(pages: Page[]): string {
-  return pages.map(({ n, text }) => `<page id="${label(n)}">\n${text.replace(/<\/?page\b[^>]*>/gi, '')}\n</page>`).join('\n')
+  return pages.map(({ n, text }) => `<page id="${label(n)}">\n${removeTag(text, 'page')}\n</page>`).join('\n')
 }
 
 /** The answer may only use labels of pages we sent. The AI server enforces it. */

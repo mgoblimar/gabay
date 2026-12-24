@@ -78,3 +78,11 @@ test('a file whose owner turned off downloads says so', async () => {
   fetchMock.mockResolvedValue(new Response('', { status: 403 }))
   await expect(downloadFromDrive(pdf, 't1')).rejects.toThrow(/download it yourself/i)
 })
+
+test('a file without an ending in its name still gets the right one', async () => {
+  fetchMock.mockImplementation(async () => new Response('data'))
+  expect((await downloadFromDrive({ ...pdf, name: 'Week 1' }, 't1')).name).toBe('Week 1.pdf')
+  expect((await downloadFromDrive({ ...pdf, name: 'Week.PDF' }, 't1')).name).toBe('Week.PDF')
+  const pptx = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  expect((await downloadFromDrive({ ...pdf, name: 'Slides', mimeType: pptx }, 't1')).name).toBe('Slides.pptx')
+})

@@ -22,9 +22,18 @@ test('the easier display is kept after a reload, and nothing gets cut off', asyn
   await page.getByRole('radio', { name: 'Largest' }).check()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-easier-to-read', 'true')
-  for (const path of ['', 'note/sample-nursing-note-4', 'review', 'map/sample-nursing', 'export', 'add']) {
+  const pages = {
+    '': 'Your vault',
+    'note/sample-nursing-note-4': 'Vital Signs',
+    'map/sample-nursing': 'Map of Nursing Basics (sample)',
+    export: 'Export',
+    add: 'Add notes',
+    review: undefined, // its heading is the first question
+  }
+  for (const [path, name] of Object.entries(pages)) {
     await page.goto(`/#/${path}`)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.reload() // so the page before can't be measured by mistake
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
     expect(await fitsSideways(page), `/${path} fits`).toBe(true)
   }
 })

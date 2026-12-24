@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ExtractError, extractFile, extractPaste } from '../../lib/extract'
-import { downloadFromDrive, isDriveReady, pickFromDrive } from './drive'
+import { downloadFromDrive, isDriveReady, loadGoogle, pickFromDrive } from './drive'
 import { newDraft, type DraftSource } from './draftSource'
 
 interface Problem {
@@ -8,12 +8,26 @@ interface Problem {
   text: string
 }
 
+interface SourcePickerProps {
+  onAdd: (source: DraftSource) => void
+  /** Says when files start and finish being read, so a build can wait for them. */
+  onReading: (isReading: boolean) => void
+}
+
 /** Choose, drop or paste. A file that can't be read never blocks the others. */
-export function SourcePicker({ onAdd }: { onAdd: (source: DraftSource) => void }) {
+export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
   const [reading, setReading] = useState(0)
   const [problems, setProblems] = useState<Problem[]>([])
   const [isDragging, setIsDragging] = useState(false)
   const [isPasting, setIsPasting] = useState(false)
+  const [isPicking, setIsPicking] = useState(false)
+
+  useEffect(() => onReading(reading > 0), [reading, onReading])
+
+  // Ready before the click, because browsers block a sign-in window that opens too long after one.
+  useEffect(() => {
+    if (isDriveReady()) loadGoogle().catch((cause: unknown) => console.error('Google is not ready yet', cause)) // the click tries again
+  }, [])
 
   const addProblem = (cause: unknown, name = '') => {
     const isKnown = cause instanceof ExtractError
@@ -41,11 +55,14 @@ export function SourcePicker({ onAdd }: { onAdd: (source: DraftSource) => void }
 
   const readFromDrive = async () => {
     setProblems([])
+    setIsPicking(true)
     try {
       const { token, files } = await pickFromDrive()
       for (const file of files) void readFile(file.name, () => downloadFromDrive(file, token), file.url)
     } catch (cause) {
       addProblem(cause)
+    } finally {
+      setIsPicking(false)
     }
   }
 
@@ -88,7 +105,7 @@ export function SourcePicker({ onAdd }: { onAdd: (source: DraftSource) => void }
         </ul>
       )}
       {isDriveReady() && (
-        <button type="button" className="button button-quiet" onClick={() => void readFromDrive()}>
+        <button type="button" className="button button-quiet" disabled={isPicking} onClick={() => void readFromDrive()}>
           Pick from Google Drive
         </button>
       )}

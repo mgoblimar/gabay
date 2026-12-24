@@ -44,6 +44,11 @@
   color: var(--ink);
 }
 
+/* Keeps a link or button that gets the focus from hiding under the bar. */
+html:has(.reader) {
+  scroll-padding-bottom: 9rem;
+}
+
 /* It takes its own space after the note, so it never hides the last lines. */
 .reader {
   position: sticky;

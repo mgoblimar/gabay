@@ -20,7 +20,7 @@ Life".
 - A map shows your weak topics, and one button reviews the weakest one
 - Read to me: a note is read aloud and the current sentence is marked
 - Easier to read: cream page, wider spacing and bigger text on every page
-- Explain simpler: any paragraph in simple English, Taglish or Bisaya
+- Explain simpler: any paragraph of text in simple English, Taglish or Bisaya
 - Take everything with you as an Obsidian vault or an Anki deck
 - Computer Science and Nursing modes, with a sample vault for each
 - Notes stay in your browser. No account needed

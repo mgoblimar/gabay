@@ -66,3 +66,26 @@ test('changing language while waiting shows only the language chosen last', asyn
   await waitFor(async () => expect(await db.rewrites.count()).toBe(2)) // kept for later
   expect(screen.queryByText('Sama sa plato.')).toBeNull()
 })
+
+test('code in the answer looks like code, and the language is marked for screen readers', async () => {
+  rewriteMock.mockResolvedValue({ text: 'Ang `push` magdugang.' })
+  show()
+  await click('Bisaya')
+  const code = await screen.findByText('push')
+  expect(code.tagName).toBe('CODE')
+  expect(code.closest('[lang]')).toHaveAttribute('lang', 'ceb')
+})
+
+test('closing and opening it again while waiting does not ask twice', async () => {
+  let answer = (_: { text: string }) => {}
+  rewriteMock.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+  const { unmount } = show()
+  await click('Taglish')
+  unmount()
+  show()
+  await click('Taglish')
+  expect(await screen.findByText(/Rewriting/)).toBeInTheDocument()
+  expect(rewriteMock).toHaveBeenCalledTimes(1)
+  answer({ text: 'Tapos na.' })
+  expect(await screen.findByText('Tapos na.')).toBeInTheDocument()
+})
