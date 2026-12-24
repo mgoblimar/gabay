@@ -212,8 +212,9 @@ in the demo. If it isn't good enough, the demo uses English and Taglish.
 - **Obsidian (.zip):** `Home.md` plus one Markdown file per topic. Links stay
   as `[[Title]]`. Each paragraph has a block id, so each card links to its exact
   source paragraph inside Obsidian too.
-- **Anki (.txt):** tab-separated front, back and tags, with Anki's header lines
-  for separator, HTML, deck, note type and tags. Text is HTML-escaped and line
+- **Anki (.txt):** tab-separated card id, deck, front, back and tags, with Anki's
+  header lines for separator, HTML, note type and columns. The card id lets a second
+  import update cards instead of adding copies. Text is HTML-escaped and line
   breaks become `<br>`.
 
 ## 10. Safety and privacy

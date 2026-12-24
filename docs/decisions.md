@@ -203,3 +203,14 @@ a student can compare. Each version is saved in the browser and is not asked for
 twice. A rewrite may only use numbers that are in the original paragraph. If it adds
 another one, the AI is asked once more, because a changed dose in a nursing note is
 dangerous. This check can't see a wrong word, or a number written as a word.
+
+## Exported cards keep their id
+Each Anki row carries our card id as Anki's own id (GUID). A second import then
+updates a card and keeps its schedule, even if the question changed. We tested this
+with Anki's own import code: 45 sample cards went in, a second import added none, and
+an edited card was updated in place.
+
+## Exported links stay readable
+Links in the Obsidian vault stay plain, like `[[Stacks]]`. They get a folder path only
+when two topics share a name. Each paragraph has a short block id, such as `p2`, so a
+card's "Show me where" opens the right paragraph in Obsidian too.

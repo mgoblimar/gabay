@@ -4,6 +4,7 @@ import { addSamplesOnce } from './data/db'
 import { AddNotesPage } from './features/add-notes/AddNotesPage'
 import { BuildPage } from './features/add-notes/BuildPage'
 import { SearchNotices } from './features/add-notes/SearchNotices'
+import { ExportPage } from './features/export/ExportPage'
 import { HomePage } from './features/home/HomePage'
 import { NotePage } from './features/note/NotePage'
 import { ReviewPage } from './features/review/ReviewPage'
@@ -49,6 +50,7 @@ const router = createHashRouter([
       { path: '/note/:noteId', element: <NotePage /> },
       { path: '/review', element: <ReviewPage /> },
       { path: '/review/:noteId', element: <ReviewPage /> },
+      { path: '/export', element: <ExportPage /> },
       { path: '*', element: <HomePage /> },
     ],
   },

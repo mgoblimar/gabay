@@ -22,6 +22,9 @@ export function Sidebar() {
         <li>
           <NavLink to="/add">Add notes</NavLink>
         </li>
+        <li>
+          <NavLink to="/export">Export</NavLink>
+        </li>
       </ul>
       {subjects.map((subject) => (
         <SubjectTopics key={subject.id} subject={subject} />
