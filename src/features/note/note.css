@@ -41,6 +41,14 @@
   margin: 0 0 1.15em;
 }
 
+.note-tools {
+  white-space: nowrap; /* the arrow and the words stay together */
+}
+
+.note-tools .quiet-button {
+  margin-block: -0.75rem;
+}
+
 .note-page-ref {
   display: flex;
   flex-wrap: wrap;

@@ -4,13 +4,12 @@ import { useCardsOf, useNote, useNotes, useSources, useSubjects } from '../../da
 import { linkedTitles } from '../../lib/links'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Note, Source } from '../../lib/types'
-import { ReadFromHere, ReadToMe } from '../reading/ReadButtons'
+import { ReadToMe } from '../reading/ReadButtons'
 import { ReaderBar } from '../reading/ReaderBar'
 import { SpokenText } from '../reading/SpokenText'
 import { ReaderContext, useReader } from '../reading/useReader'
-import { AnswerParagraph } from './AnswerParagraph'
 import { NoteCards } from './NoteCards'
-import { NoteText } from './NoteText'
+import { NoteRow } from './NoteRow'
 import './note.css'
 
 export function NotePage() {
@@ -70,18 +69,15 @@ function OpenNote({ note }: { note: Note }) {
             const previous = note.paragraphs[index - 1]
             const isNewPage = previous?.page !== paragraph.page || previous.sourceId !== paragraph.sourceId
             return (
-              <div className="note-row" key={paragraph.id}>
-                {paragraph.id === missed?.paragraphId ? (
-                  <AnswerParagraph key={missed.id} paragraphId={paragraph.id} question={missed.question} backTo={missed.backTo}>
-                    <NoteText paragraph={paragraph} notes={notes} />
-                  </AnswerParagraph>
-                ) : (
-                  <NoteText paragraph={paragraph} notes={notes}>
-                    <ReadFromHere blockId={paragraph.id} />
-                  </NoteText>
-                )}
+              <NoteRow
+                key={paragraph.id}
+                note={note}
+                paragraph={paragraph}
+                notes={notes}
+                missed={paragraph.id === missed?.paragraphId ? missed : undefined}
+              >
                 {isNewPage && <PageReference source={sources.find((s) => s.id === paragraph.sourceId)} page={paragraph.page} />}
-              </div>
+              </NoteRow>
             )
           })}
         </div>

@@ -7,11 +7,13 @@ interface AnswerParagraphProps {
   paragraphId: string
   question: string
   backTo: string
+  /** Another button, after the ones that are always here. */
+  action: ReactNode
   children: ReactNode
 }
 
 /** "Show me where": the paragraph that answers a missed card, highlighted. */
-export function AnswerParagraph({ paragraphId, question, backTo, children }: AnswerParagraphProps) {
+export function AnswerParagraph({ paragraphId, question, backTo, action, children }: AnswerParagraphProps) {
   const section = useRef<HTMLElement>(null)
   useEffect(() => {
     section.current?.scrollIntoView({ block: 'center' })
@@ -29,6 +31,7 @@ export function AnswerParagraph({ paragraphId, question, backTo, children }: Ans
           Back to review
         </Link>
         <ReadThis blockId={paragraphId} />
+        {action}
       </div>
     </section>
   )
