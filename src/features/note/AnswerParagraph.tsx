@@ -1,15 +1,19 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { ReadThis } from '../reading/ReadButtons'
 import { CardText } from '../review/CardText'
 
 interface AnswerParagraphProps {
+  paragraphId: string
   question: string
   backTo: string
+  /** Another button, after the ones that are always here. */
+  action: ReactNode
   children: ReactNode
 }
 
 /** "Show me where": the paragraph that answers a missed card, highlighted. */
-export function AnswerParagraph({ question, backTo, children }: AnswerParagraphProps) {
+export function AnswerParagraph({ paragraphId, question, backTo, action, children }: AnswerParagraphProps) {
   const section = useRef<HTMLElement>(null)
   useEffect(() => {
     section.current?.scrollIntoView({ block: 'center' })
@@ -22,9 +26,13 @@ export function AnswerParagraph({ question, backTo, children }: AnswerParagraphP
         This answers: <CardText text={question} />
       </p>
       <div className="note-answer-text">{children}</div>
-      <Link className="button" to={backTo}>
-        Back to review
-      </Link>
+      <div className="note-answer-actions">
+        <Link className="button" to={backTo}>
+          Back to review
+        </Link>
+        <ReadThis blockId={paragraphId} />
+        {action}
+      </div>
     </section>
   )
 }

@@ -201,7 +201,8 @@ a drawer.
   keeps technical terms in English. It shows a note that dialect text is
   AI-made. Results are saved so the same request isn't paid for twice.
 - **Display:** larger text, wider letter and line spacing, left-aligned, no
-  italics, cream background. The choice is remembered.
+  italics, cream background. The choice is remembered. It is folded up under the main
+  links in the menu.
 
 Bisaya scored well in automatic checks (see `docs/decisions.md`), but those miss
 unnatural word choices. It is still tested with a Bisaya speaker before it goes
@@ -212,8 +213,9 @@ in the demo. If it isn't good enough, the demo uses English and Taglish.
 - **Obsidian (.zip):** `Home.md` plus one Markdown file per topic. Links stay
   as `[[Title]]`. Each paragraph has a block id, so each card links to its exact
   source paragraph inside Obsidian too.
-- **Anki (.txt):** tab-separated front, back and tags, with Anki's header lines
-  for separator, HTML, deck, note type and tags. Text is HTML-escaped and line
+- **Anki (.txt):** tab-separated card id, deck, front, back and tags, with Anki's
+  header lines for separator, HTML, note type and columns. The card id lets a second
+  import update cards instead of adding copies. Text is HTML-escaped and line
   breaks become `<br>`.
 
 ## 10. Safety and privacy

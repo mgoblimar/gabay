@@ -1,0 +1,191 @@
+/* Reading marks use ink, not a highlighter. Highlighter colors say something about
+   the content ("this answers your card"). Black on white, turned around, already
+   means "you are here" on the open page in the sidebar. */
+[data-reading='sentence'] {
+  text-decoration: underline 2px var(--ink);
+  text-underline-offset: 0.25em;
+}
+
+/* The shadow widens the block a little without moving the words beside it. */
+[data-reading='word'] {
+  background: var(--ink);
+  box-shadow: 0 0 0 0.12em var(--ink);
+  color: var(--sheet);
+}
+
+[data-reading='code'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.read-missing {
+  margin: 1.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* A small arrow with a finger-sized area. The negative margins let that area reach
+   into the space around the line, so lines keep their distance. */
+.read-from-here {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block: -0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.read-from-here:hover {
+  color: var(--ink);
+}
+
+/* Keeps a link or button that gets the focus from hiding under the bar. */
+html:has(.reader) {
+  scroll-padding-bottom: 9rem;
+}
+
+/* It takes its own space after the note, so it never hides the last lines. */
+.reader {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.625rem clamp(1.25rem, 5vw, 4.5rem);
+  border-top: 2px solid var(--ink);
+  background: var(--sheet);
+}
+
+.reader p {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.reader .reader-problem {
+  flex-basis: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--mark-weak);
+}
+
+.reader-buttons,
+.reader-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reader-choices {
+  flex: 1 1 16rem;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.reader-choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: var(--text-small);
+}
+
+.reader-voice {
+  flex: 0 1 auto;
+}
+
+.reader-choices select {
+  min-width: 0;
+  max-width: 16rem;
+  min-height: 2.75rem;
+  padding: 0 0.375rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 47.99rem) {
+  .reader-buttons {
+    width: 100%;
+  }
+
+  .reader-buttons .button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  .reader-voice,
+  .reader-voice select {
+    flex: 1;
+  }
+}
+
+.display {
+  margin: 0 -0.625rem;
+  padding: 0 0.625rem;
+}
+
+/* The same line as the links above it. */
+.display summary {
+  padding: 0.3rem 0;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+@media (max-width: 47.99rem) {
+  .display summary {
+    padding: 0.65rem 0;
+  }
+}
+
+.display label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.display input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.display-easier {
+  font-weight: 700;
+}
+
+.display p {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.display fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-small);
+}
+
+.display legend {
+  padding: 0;
+  font-size: var(--text-body);
+}

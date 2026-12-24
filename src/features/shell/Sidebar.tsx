@@ -2,6 +2,7 @@ import { NavLink } from 'react-router'
 import { useNotes, useSubjects } from '../../data/db'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Subject } from '../../lib/types'
+import { DisplaySettings } from '../reading/DisplaySettings'
 import { useReviewQueue } from '../review/useReview'
 
 /** The vault's contents. NavLink marks the open page with aria-current. */
@@ -20,9 +21,16 @@ export function Sidebar() {
           <NavLink to="/review">{dueCount > 0 ? `Review (${dueCount})` : 'Review'}</NavLink>
         </li>
         <li>
+          <NavLink to="/map">Map</NavLink>
+        </li>
+        <li>
           <NavLink to="/add">Add notes</NavLink>
         </li>
+        <li>
+          <NavLink to="/export">Export</NavLink>
+        </li>
       </ul>
+      <DisplaySettings />
       {subjects.map((subject) => (
         <SubjectTopics key={subject.id} subject={subject} />
       ))}

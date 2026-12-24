@@ -1,8 +1,8 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { localDay, newCard, rate, startOf } from '../lib/schedule.js'
 import { makeTitlesUnique } from '../lib/titles.js'
-import type { Card, Day, MissReason, Note, PendingTopic, Rating, Review, Source, Subject } from '../lib/types.js'
+import type { Card, Day, MissReason, Note, PendingTopic, Rating, Review, Rewrite, Source, Subject } from '../lib/types.js'
 import { sampleVaults } from './samples/index.js'
 
 /** Everything a student makes is stored in their own browser.
@@ -23,6 +23,7 @@ export const db = new Dexie('gabay') as Dexie & {
   settings: EntityTable<Setting, 'key'>
   cards: EntityTable<Card, 'id'>
   reviews: EntityTable<Review, 'id'>
+  rewrites: Table<Rewrite, [string, string]>
 }
 
 db.version(1).stores({
@@ -40,6 +41,8 @@ db.version(2)
     const kept = await tx.table('subjects').toCollection().primaryKeys()
     await tx.table('cards').bulkPut(sampleCards().filter((card) => kept.includes(card.subjectId)))
   })
+
+db.version(3).stores({ rewrites: '[paragraphId+language], subjectId, noteId' })
 
 function sampleCards(): Card[] {
   const today = localDay(new Date())
@@ -115,7 +118,7 @@ export async function retryFailedTopics(subjectId: string): Promise<void> {
 }
 
 export function deleteSubject(subjectId: string): Promise<void> {
-  const contents = [db.sources, db.notes, db.pending, db.cards, db.reviews]
+  const contents = [db.sources, db.notes, db.pending, db.cards, db.reviews, db.rewrites]
   return db.transaction('rw', [db.subjects, ...contents], async () => {
     await db.subjects.delete(subjectId)
     await Promise.all(contents.map((table) => table.where({ subjectId }).delete()))
@@ -148,6 +151,12 @@ export async function explainMiss(reviewId: string, reason: MissReason): Promise
   await db.reviews.update(reviewId, { reason })
 }
 
+export function saveRewrite(rewrite: Rewrite): Promise<void> {
+  return db.transaction('rw', db.notes, db.rewrites, async () => {
+    if (await db.notes.get(rewrite.noteId)) await db.rewrites.put(rewrite)
+  })
+}
+
 /* Live reads: a screen using these updates by itself when the data changes.
    `undefined` means still loading. */
 
@@ -167,6 +176,12 @@ export const useCardsOf = (noteId: string) => useLiveQuery(() => db.cards.where(
 
 /** Every review from the start of `day` on. */
 export const useReviewsSince = (day: Day) => useLiveQuery(() => db.reviews.where('reviewedAt').aboveOrEqual(startOf(day)).toArray(), [day])
+
+export const useRewritesOf = (noteId: string) => useLiveQuery(() => db.rewrites.where({ noteId }).toArray(), [noteId])
+
+export const useReviews = () => useLiveQuery(() => db.reviews.toArray())
+
+export const useAllSources = () => useLiveQuery(() => db.sources.toArray())
 
 /** `null` means there is no such note. */
 export const useNote = (noteId: string) => useLiveQuery(async () => (await db.notes.get(noteId)) ?? null, [noteId])

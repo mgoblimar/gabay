@@ -85,13 +85,14 @@ function headingFor(left: number, isRunning: boolean): string {
 
 function ReadyRow({ note }: { note: Note }) {
   const cardCount = useCardsOf(note.id)?.length ?? 0
-  const { isMaking } = useCardMaking(note.id)
+  const { isMaking, error } = useCardMaking(note.id)
+  const status = isMaking ? 'Making cards' : error ? 'No cards yet. Open the note to make them.' : 'Ready'
   return (
     <li>
       <Link className="note-link" to={`/note/${note.id}`}>
         {note.title}
       </Link>
-      <span>{cardCount > 0 ? countOf(cardCount, 'card') : isMaking ? 'Making cards' : 'Ready'}</span>
+      <span>{cardCount > 0 ? countOf(cardCount, 'card') : status}</span>
     </li>
   )
 }

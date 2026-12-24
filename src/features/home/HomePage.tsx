@@ -5,6 +5,7 @@ import { countOf } from '../../lib/countOf'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Subject } from '../../lib/types'
 import { useBuildState } from '../add-notes/buildState'
+import { WeakTopics } from '../map/WeakTopics'
 import { useReviewQueue } from '../review/useReview'
 import './home.css'
 
@@ -48,6 +49,7 @@ export function HomePage() {
       ) : (
         <p className="home-intro">Each subject lists its topics in the order to study them.</p>
       )}
+      <WeakTopics />
       {subjects.map((subject) => (
         <SubjectSection key={subject.id} subject={subject} />
       ))}

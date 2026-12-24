@@ -16,13 +16,15 @@ export interface AddNotesForm {
   name: string
   mode: CourseMode | undefined
   hasPermission: boolean
+  /** A file is still being downloaded or read. */
+  isReading: boolean
 }
 
-export const newDraft = (name: string, pages: SourcePage[]): DraftSource => ({
+export const newDraft = (name: string, pages: SourcePage[], link = ''): DraftSource => ({
   id: crypto.randomUUID(),
   name,
   pages,
-  link: '',
+  link,
 })
 
 export const isBadLink = (link: string) => link.trim() !== '' && !safeLink(link)
@@ -30,9 +32,10 @@ export const isBadLink = (link: string) => link.trim() !== '' && !safeLink(link)
 export const totalChars = (sources: DraftSource[]) => countChars(sources.flatMap((source) => source.pages))
 
 /** What the student still has to do, in the order of the form. */
-export function missingSteps({ sources, name, mode, hasPermission }: AddNotesForm): string[] {
+export function missingSteps({ sources, name, mode, hasPermission, isReading }: AddNotesForm): string[] {
   return [
-    sources.length === 0 && 'a file or pasted text',
+    isReading && 'files that are still being read',
+    !isReading && sources.length === 0 && 'a file or pasted text',
     totalChars(sources) > MAX_BUILD_CHARS && 'less text',
     sources.some((source) => isBadLink(source.link)) && 'a working link',
     name.trim() === '' && 'a subject name',

@@ -84,9 +84,10 @@ Browsers may clear stored data when space runs low, and Safari can after seven d
 without a visit. After the first build Gabay asks for storage that stays. The browser
 can refuse, so exporting a copy still matters.
 
-## The live site may only load its own files
-`vercel.json` tells browsers to run scripts and send data only to our own address, so
-injected code has nowhere to load from or report to. A browser test opens the real
+## The live site may only load from a short list
+`vercel.json` tells browsers to run scripts and send data only to our own address and
+to the few Google addresses the Drive button needs. Injected code from anywhere else
+is refused. A browser test opens the real
 build with these headers, because `npm run dev` doesn't use them.
 
 ## The form says what is missing
@@ -186,3 +187,63 @@ some nursing cards have a wrong choice that is also defensible, and one gave a p
 answer for an unclear dose order. A stricter prompt and a second AI pass did not
 reliably catch these, so we left both out. The sample cards were written by hand.
 Until this is solved, AI-written nursing cards need to be checked against the class material.
+
+## Google Drive gives us only the picked files
+"Pick from Google Drive" uses Google's own sign-in and file window. We ask only for
+the `drive.file` permission, which covers the files a student picks and nothing else
+in their Drive. The file goes from Google to the browser, never to our server. The
+access token stays in memory and is not saved. The button stays hidden until the
+three Google settings exist, so the app works without them.
+This is also why the live site may load scripts and frames from Google, and why
+inline styles are allowed: Google's sign-in script adds its own. Links to other sites
+pass on Gabay's address, but never which note was open, because Google checks that
+address. When Drive is set up, Google's scripts load with the Add notes page, since
+browsers block a sign-in window that opens too long after the click.
+
+## Explain simpler never replaces the note
+The simpler text appears under the original paragraph, labelled as written by AI, so
+a student can compare. Each version is saved in the browser and is not asked for
+twice. A rewrite may only use numbers that are in the original paragraph. If it adds
+another one, the AI is asked once more, because a changed dose in a nursing note is
+dangerous. `n²` and `n^2`, or "two" and "2", count as the
+same number. The check can't see a wrong word, a missing number or two swapped ones,
+so the note's own text always stays above it.
+
+## Exported cards keep their id
+Each Anki row carries our card id as Anki's own id (GUID). A second import then
+updates a card and keeps its schedule, even if the question changed. We tested this
+with Anki's own import code: 45 sample cards went in, a second import added none, and
+an edited card was updated in place.
+
+## Exported links stay readable
+Links in the Obsidian vault stay plain, like `[[Stacks]]`. They get a folder path only
+when two topics share a name. Each paragraph has a short block id, such as `p2`, so a
+card's "Show me where" opens the right paragraph in Obsidian too.
+
+## The map never moves
+The layout is worked out before anything is drawn, and the notes are sorted first. So
+the same vault gives the same map at the same width, and only the colors change as
+scores change. A phone gets a taller map, not smaller text. Screen readers skip the
+drawing, because the list beside it says the same things in order.
+
+## "Review these" never opens an empty review
+It picks the weakest topic that has cards for today. If no weak topic has any, the
+button offers to read the weakest note again instead.
+
+## The word being read is marked with ink
+Highlighter colors say something about the content: yellow means "this answers your
+card". So the sentence being read is underlined and the word is white on ink, like the
+open page in the menu. Some voices don't report words. Then only the line shows.
+
+## Pause repeats the sentence
+On Android, the browser's own pause ends the speech. So we stop the voice and later
+start the same sentence again. That is one rule everywhere. Sentences are also kept
+short, because some of Chrome's online voices are reported to go silent on long ones.
+
+## Voices on the device come first
+An online voice sends the note's text to the company that made the voice. So Gabay
+starts with a voice on the device when there is one, and labels the online ones.
+
+## The display choice is not in the database
+It must be known before the first page is drawn, and the database answers too late.
+So it is in localStorage, a small storage the browser can read at once.

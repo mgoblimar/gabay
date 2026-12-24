@@ -14,7 +14,7 @@ test('shell exposes navigation and main areas', () => {
 
 test('the Topics button opens the drawer and Escape closes it', async () => {
   renderShell()
-  const button = screen.getByRole('button', { name: 'Topics' })
+  const button = screen.getByRole('button', { name: 'Menu' })
   expect(button).toHaveAttribute('aria-expanded', 'false')
   await userEvent.click(button)
   expect(button).toHaveAttribute('aria-expanded', 'true')
@@ -25,7 +25,7 @@ test('the Topics button opens the drawer and Escape closes it', async () => {
 
 test('choosing a link in the drawer closes it', async () => {
   renderShell()
-  const button = screen.getByRole('button', { name: 'Topics' })
+  const button = screen.getByRole('button', { name: 'Menu' })
   await userEvent.click(button)
   await userEvent.click(screen.getByRole('link', { name: 'Home' }))
   expect(button).toHaveAttribute('aria-expanded', 'false')

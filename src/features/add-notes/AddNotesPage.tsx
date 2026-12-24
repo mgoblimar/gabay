@@ -13,6 +13,7 @@ export function AddNotesPage() {
   const subjects = useSubjects() ?? []
   const navigate = useNavigate()
   const [sources, setSources] = useState<DraftSource[]>([])
+  const [isReading, setIsReading] = useState(false)
   const [subject, setSubject] = useState(NEW_SUBJECT)
   const [hasPermission, setHasPermission] = useState(false)
   const [searchId, setSearchId] = useState('')
@@ -20,7 +21,7 @@ export function AddNotesPage() {
   const isBuilding = search?.status === 'finding'
   const isFound = search?.status === 'found'
   const builtId = search?.input.subject.id
-  const missing = missingSteps({ sources, name: subject.name, mode: subject.mode, hasPermission })
+  const missing = missingSteps({ sources, name: subject.name, mode: subject.mode, hasPermission, isReading })
 
   useEffect(() => {
     document.title = 'Add notes · Gabay'
@@ -51,7 +52,7 @@ export function AddNotesPage() {
 
       <fieldset className="form-step" disabled={isBuilding}>
         <legend>Your files</legend>
-        <SourcePicker onAdd={(source) => setSources((all) => [...all, source])} />
+        <SourcePicker onAdd={(source) => setSources((all) => [...all, source])} onReading={setIsReading} />
         <SourceList sources={sources} onChange={setSources} />
       </fieldset>
 

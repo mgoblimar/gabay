@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach } from 'vitest'
 import { addSamplesOnce, db } from '../../data/db'
 import { renderAt } from '../../test/renderAt'
@@ -62,4 +63,24 @@ test('an unknown card in the address opens the note as normal', async () => {
   open('sample-cs-note-1?card=nope')
   expect(await screen.findByRole('heading', { level: 1, name: 'Big-O Notation' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Back to review' })).toBeNull()
+})
+
+test('each text paragraph can be explained more simply, right below it', async () => {
+  open('sample-cs-note-4')
+  const [first] = await screen.findAllByRole('button', { name: 'Explain simpler' })
+  expect(first).toHaveAttribute('aria-expanded', 'false')
+  await userEvent.click(first!)
+  expect(first).toHaveAttribute('aria-expanded', 'true')
+  const panel = await screen.findByRole('region', { name: 'Explain simpler' })
+  expect(within(panel).getByRole('button', { name: 'Bisaya' })).toBeInTheDocument()
+  await userEvent.click(within(panel).getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('region', { name: 'Explain simpler' })).toBeNull()
+  expect(first).toHaveFocus()
+})
+
+test('code is not offered in simpler words', async () => {
+  const note = (await db.notes.toArray()).find(({ paragraphs }) => paragraphs.some(({ isCode }) => isCode))!
+  open(note.id)
+  const buttons = await screen.findAllByRole('button', { name: 'Explain simpler' })
+  expect(buttons).toHaveLength(note.paragraphs.filter(({ isCode }) => !isCode).length)
 })

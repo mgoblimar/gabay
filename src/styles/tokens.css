@@ -10,6 +10,7 @@
   --mark-link: #bfe3ff;
   --mark-source: #ffe866;
   --mark-weak: #ffb3c1; /* needs attention: weak topics and form problems */
+  --mark-okay: #ffbd70; /* getting there: 50 to 79% */
   --mark-strong: #a9e8bc;
 
   --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;

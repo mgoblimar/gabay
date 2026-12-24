@@ -1,4 +1,4 @@
-import type { CardsDraft, CardsRequest, NoteDraft, NoteRequest, Outline, OutlineRequest } from '../src/lib/schemas.js'
+import type { CardsDraft, CardsRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest } from '../src/lib/schemas.js'
 
 /** Fixed answers for development and tests. No AI call, no cost. */
 
@@ -24,6 +24,12 @@ export function mockNote({ topic, titles, chunks }: NoteRequest): NoteDraft {
     keyTerms: [{ term: 'Mock mode', meaning: 'Fixed answers used while building the app.' }],
   }
 }
+
+const LANGUAGE_NAMES = { english: 'simple English', taglish: 'Taglish', bisaya: 'Bisaya' } as const
+
+export const mockRewrite = ({ language }: SimplifyRequest): RewriteDraft => ({
+  text: `This made-up text stands in for the paragraph in ${LANGUAGE_NAMES[language]}.`,
+})
 
 export function mockCards({ mode, title, chunks }: CardsRequest): CardsDraft {
   const paragraph = chunks[0]!.n

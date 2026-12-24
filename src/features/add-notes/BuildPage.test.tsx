@@ -81,3 +81,12 @@ test('a finished note says how many cards it has, or that they are being made', 
   await act(() => db.cards.bulkPut([newCard({ ...content, id: 'a' }, '2026-12-28'), newCard({ ...content, id: 'b' }, '2026-12-28')]))
   expect(await screen.findByText('2 cards')).toBeInTheDocument()
 })
+
+test('a note whose cards failed does not claim to be complete', async () => {
+  await db.subjects.put(subject)
+  await db.notes.put(note)
+  setCardMaking('n1', { isMaking: false, error: 'The AI took too long.' })
+  open()
+  expect(await screen.findByText('No cards yet. Open the note to make them.')).toBeInTheDocument()
+  expect(screen.queryByText('Ready')).toBeNull()
+})

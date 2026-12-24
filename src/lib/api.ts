@@ -1,7 +1,16 @@
 import type { z } from 'zod'
 import { whileStarting } from './aiStatus.js'
 import type { ApiResult } from './apiResult.js'
-import { CardsDraft, NoteDraft, Outline, type CardsRequest, type NoteRequest, type OutlineRequest } from './schemas.js'
+import {
+  CardsDraft,
+  NoteDraft,
+  Outline,
+  RewriteDraft,
+  type CardsRequest,
+  type NoteRequest,
+  type OutlineRequest,
+  type SimplifyRequest,
+} from './schemas.js'
 
 /** Calls to our own server. Every error has a message a student can act on. */
 
@@ -13,6 +22,8 @@ export const requestOutline = (body: OutlineRequest): Promise<Outline> => post('
 export const requestNote = (body: NoteRequest): Promise<NoteDraft> => post('/api/note', body, NoteDraft)
 
 export const requestCards = (body: CardsRequest): Promise<CardsDraft> => post('/api/cards', body, CardsDraft)
+
+export const requestRewrite = (body: SimplifyRequest): Promise<RewriteDraft> => post('/api/simplify', body, RewriteDraft)
 
 async function post<T>(url: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
   for (let i = 0; i < MAX_WAITS; i++) {

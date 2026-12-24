@@ -1,0 +1,92 @@
+.export {
+  max-width: 64rem;
+  padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 6rem;
+}
+
+.export-intro {
+  max-width: 34rem;
+  margin: 1rem 0 2rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.export-subject {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 24rem;
+  font-weight: 650;
+}
+
+.export-subject select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  font-weight: 400;
+}
+
+.export-count,
+.export-unwritten {
+  margin: 0.75rem 0;
+}
+
+/* Tall enough to tap, though it sits in a sentence. */
+.export-unwritten a {
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
+/* What you get on the left, how to open it on the right. */
+.export-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.export-choice h2 {
+  font-size: 1.5rem;
+}
+
+.export-choice h3 {
+  font-size: 1.0625rem;
+}
+
+.export-choice p {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.export-choice p:last-child,
+.export-choice .button + p {
+  margin: 0.75rem 0 0;
+}
+
+.export-choice ol {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.export-choice li + li {
+  margin-top: 0.5rem;
+}
+
+.export-status:empty {
+  display: none;
+}
+
+.export-problem {
+  width: fit-content;
+  padding: 0.5rem 0.75rem;
+  background: var(--mark-weak);
+}
+
+@media (max-width: 47.99rem) {
+  .export-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

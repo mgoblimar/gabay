@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ExtractError, extractFile, extractPaste } from '../../lib/extract'
+import { downloadFromDrive, isDriveReady, loadGoogle, pickFromDrive } from './drive'
 import { newDraft, type DraftSource } from './draftSource'
 
 interface Problem {
@@ -7,22 +8,41 @@ interface Problem {
   text: string
 }
 
+interface SourcePickerProps {
+  onAdd: (source: DraftSource) => void
+  /** Says when files start and finish being read, so a build can wait for them. */
+  onReading: (isReading: boolean) => void
+}
+
 /** Choose, drop or paste. A file that can't be read never blocks the others. */
-export function SourcePicker({ onAdd }: { onAdd: (source: DraftSource) => void }) {
+export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
   const [reading, setReading] = useState(0)
   const [problems, setProblems] = useState<Problem[]>([])
   const [isDragging, setIsDragging] = useState(false)
   const [isPasting, setIsPasting] = useState(false)
+  const [isPicking, setIsPicking] = useState(false)
 
-  const readFile = async (file: File) => {
+  useEffect(() => onReading(reading > 0), [reading, onReading])
+
+  // Ready before the click, because browsers block a sign-in window that opens too long after one.
+  useEffect(() => {
+    if (isDriveReady()) loadGoogle().catch((cause: unknown) => console.error('Google is not ready yet', cause)) // the click tries again
+  }, [])
+
+  const addProblem = (cause: unknown, name = '') => {
+    const isKnown = cause instanceof ExtractError
+    if (!isKnown) console.error('Could not read file', cause)
+    const reason = isKnown ? cause.message : 'This file could not be read. Try again or paste the text.'
+    setProblems((all) => [...all, { id: crypto.randomUUID(), text: name ? `${name}: ${reason}` : reason }])
+  }
+
+  const readFile = async (name: string, getFile: () => File | Promise<File>, link?: string) => {
     setReading((count) => count + 1)
     try {
-      onAdd(newDraft(file.name, await extractFile(file)))
+      const file = await getFile()
+      onAdd(newDraft(file.name, await extractFile(file), link))
     } catch (cause) {
-      const isKnown = cause instanceof ExtractError
-      if (!isKnown) console.error('Could not read file', cause)
-      const reason = isKnown ? cause.message : 'This file could not be read. Try again or paste the text.'
-      setProblems((all) => [...all, { id: crypto.randomUUID(), text: `${file.name}: ${reason}` }])
+      addProblem(cause, name)
     } finally {
       setReading((count) => count - 1)
     }
@@ -30,7 +50,20 @@ export function SourcePicker({ onAdd }: { onAdd: (source: DraftSource) => void }
 
   const readFiles = (files: FileList | null) => {
     setProblems([])
-    for (const file of files ?? []) void readFile(file)
+    for (const file of files ?? []) void readFile(file.name, () => file)
+  }
+
+  const readFromDrive = async () => {
+    setProblems([])
+    setIsPicking(true)
+    try {
+      const { token, files } = await pickFromDrive()
+      for (const file of files) void readFile(file.name, () => downloadFromDrive(file, token), file.url)
+    } catch (cause) {
+      addProblem(cause)
+    } finally {
+      setIsPicking(false)
+    }
   }
 
   return (
@@ -70,6 +103,11 @@ export function SourcePicker({ onAdd }: { onAdd: (source: DraftSource) => void }
             <li key={id}>{text}</li>
           ))}
         </ul>
+      )}
+      {isDriveReady() && (
+        <button type="button" className="button button-quiet" disabled={isPicking} onClick={() => void readFromDrive()}>
+          Pick from Google Drive
+        </button>
       )}
       {isPasting ? (
         <PasteBox

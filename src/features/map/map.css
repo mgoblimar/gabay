@@ -1,0 +1,247 @@
+/* One place decides which color a level has, for the map, the legend and the lists. */
+[data-level] {
+  --level: var(--rule);
+}
+
+[data-level='weak'] {
+  --level: var(--mark-weak);
+}
+
+[data-level='okay'] {
+  --level: var(--mark-okay);
+}
+
+[data-level='strong'] {
+  --level: var(--mark-strong);
+}
+
+.score-label {
+  padding: 0 0.4rem;
+  background: var(--level);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* The map, on the same white sheet as a note. */
+.map {
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 6rem;
+  background: var(--sheet);
+  border-left: 1px solid var(--rule);
+}
+
+.map h1 {
+  overflow-wrap: anywhere;
+}
+
+.map-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.map-subjects a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.map-subjects a:hover {
+  color: var(--ink);
+}
+
+.map-subjects a[aria-current='page'] {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.map-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  max-width: 48rem;
+  margin: 1.75rem 0 2.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.map-next p {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+
+.map-body {
+  display: grid;
+  gap: 2.5rem;
+}
+
+/* A grid column may otherwise not get narrower than the drawing inside it. */
+.map-body > * {
+  min-width: 0;
+}
+
+.map-legend {
+  margin-bottom: 1.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.map-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  list-style: none;
+}
+
+.map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.map-legend li::before {
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--level);
+  content: '';
+}
+
+.map-legend p {
+  max-width: 38rem;
+  margin: 0.75rem 0 0;
+}
+
+.topic-map svg {
+  display: block;
+}
+
+.topic-map line {
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+}
+
+/* Pixels, and spacing set back to normal, because the text must fit its bubble
+   whatever the student chose for reading. The list follows their choice. */
+.bubble {
+  font-size: 14px;
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+
+.bubble text {
+  fill: var(--ink);
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.bubble-title {
+  font-weight: 700;
+}
+
+.bubble circle {
+  fill: var(--level);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.bubble:hover circle {
+  stroke-width: 3;
+}
+
+/* Only a tap can focus a bubble, and it opens the note at once. */
+.bubble:focus {
+  outline: none;
+}
+
+.topic-list h2,
+.weak-topics h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.topic-list ol,
+.weak-topics ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-list li,
+.weak-topics li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.topic-list .score-label,
+.weak-topics .score-label {
+  font-size: var(--text-small);
+}
+
+.topic-list small,
+.weak-topics small {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* The space around the words is part of the link, so it is easy to tap. */
+.topic-list .note-link,
+.weak-topics .note-link {
+  margin-right: auto;
+  padding: 0.6rem 0;
+  background-position: 0 65%;
+  background-size: 100% 25%;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.topic-list .note-link:is(:hover, :focus-visible),
+.weak-topics .note-link:is(:hover, :focus-visible) {
+  background-size: 100% 55%;
+}
+
+.topic-review,
+.topic-list small {
+  flex-basis: 100%;
+}
+
+.topic-review {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-small);
+}
+
+.topic-list small {
+  padding-bottom: 0.6rem;
+}
+
+@media (min-width: 72rem) {
+  .map-body {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 3.5rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .map {
+    min-height: calc(100dvh - 4.3rem);
+    border-left: 0;
+  }
+}

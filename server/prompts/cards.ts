@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { parseLinks } from '../../src/lib/links.js'
 import { CardKind, CardsDraft, MAX_CARDS, type CardsRequest, type CourseMode } from '../../src/lib/schemas.js'
 import { examLine } from './pages.js'
+import { removeTag } from './removeTag.js'
 
 type NoteParagraph = CardsRequest['chunks'][number]
 
@@ -75,5 +76,5 @@ Every card:
 /** Links become their words, and the text can't close its own block. */
 function plain(text: string, isCode: boolean): string {
   const words = isCode ? text : parseLinks(text).map((part) => (part.kind === 'link' ? part.label : part.text)).join('')
-  return words.replace(/<\/?paragraph\b[^>]*>/gi, '')
+  return removeTag(words, 'paragraph')
 }
