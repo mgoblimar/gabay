@@ -1,0 +1,54 @@
+/* A second voice beside the note's own text, so it is set in from it. */
+.simplify {
+  margin: -0.25rem 0 1.75rem;
+  padding: 0.25rem 0 0 1.25rem;
+  border-left: 3px solid var(--ink);
+}
+
+.simplify p {
+  margin: 1rem 0 0;
+}
+
+.simplify-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.simplify-languages button {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.simplify-languages button:hover {
+  border-color: var(--ink);
+}
+
+.simplify-languages button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.simplify .simplify-text {
+  font-size: 1.125em;
+}
+
+.simplify .simplify-notice {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.simplify .form-problem {
+  margin-top: 1rem;
+}
+
+.simplify .form-problem .button {
+  margin-top: 0.75rem;
+}
