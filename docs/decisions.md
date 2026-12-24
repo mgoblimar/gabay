@@ -186,3 +186,19 @@ some nursing cards have a wrong choice that is also defensible, and one gave a p
 answer for an unclear dose order. A stricter prompt and a second AI pass did not
 reliably catch these, so we left both out. The sample cards were written by hand.
 Until this is solved, AI-written nursing cards need to be checked against the class material.
+
+## Google Drive gives us only the picked files
+"Pick from Google Drive" uses Google's own sign-in and file window. We ask only for
+the `drive.file` permission, which covers the files a student picks and nothing else
+in their Drive. The file goes from Google to the browser, never to our server. The
+access token stays in memory and is not saved. The button stays hidden until the
+three Google settings exist, so the app works without them.
+This is also why the live site may load scripts and frames from Google, and why
+inline styles are allowed: Google's sign-in script adds its own.
+
+## Explain simpler never replaces the note
+The simpler text appears under the original paragraph, labelled as written by AI, so
+a student can compare. Each version is saved in the browser and is not asked for
+twice. A rewrite may only use numbers that are in the original paragraph. If it adds
+another one, the AI is asked once more, because a changed dose in a nursing note is
+dangerous. This check can't see a wrong word, or a number written as a word.
