@@ -4,6 +4,10 @@ import { useCardsOf, useNote, useNotes, useSources, useSubjects } from '../../da
 import { linkedTitles } from '../../lib/links'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Note, Source } from '../../lib/types'
+import { ReadFromHere, ReadToMe } from '../reading/ReadButtons'
+import { ReaderBar } from '../reading/ReaderBar'
+import { SpokenText } from '../reading/SpokenText'
+import { ReaderContext, useReader } from '../reading/useReader'
 import { AnswerParagraph } from './AnswerParagraph'
 import { NoteCards } from './NoteCards'
 import { NoteText } from './NoteText'
@@ -34,6 +38,7 @@ function useMissedCard(noteId: string) {
 }
 
 function OpenNote({ note }: { note: Note }) {
+  const reader = useReader(note)
   const missed = useMissedCard(note.id)
   const notes = useNotes(note.subjectId) ?? []
   const sources = useSources(note.subjectId) ?? []
@@ -44,45 +49,55 @@ function OpenNote({ note }: { note: Note }) {
   }, [note.title])
 
   return (
-    <article className="note">
-      <header className="note-head">
-        <p className="note-subject">
-          <Link to="/">Your vault</Link> / {subject?.name}
-        </p>
-        <h1>{note.title}</h1>
-        <p className="note-summary">{note.summary}</p>
-        {subject?.mode === 'nursing' && <p className="note-notice">Study aid only. Not clinical advice.</p>}
-      </header>
+    <ReaderContext value={reader}>
+      <article className="note">
+        <header className="note-head">
+          <p className="note-subject">
+            <Link to="/">Your vault</Link> / {subject?.name}
+          </p>
+          <h1>
+            <SpokenText blockId="title" text={note.title} />
+          </h1>
+          <p className="note-summary">
+            <SpokenText blockId="summary" text={note.summary} />
+          </p>
+          {subject?.mode === 'nursing' && <p className="note-notice">Study aid only. Not clinical advice.</p>}
+          <ReadToMe />
+        </header>
 
-      <div className="note-body">
-        {note.paragraphs.map((paragraph, index) => {
-          const previous = note.paragraphs[index - 1]
-          const isNewPage = previous?.page !== paragraph.page || previous.sourceId !== paragraph.sourceId
-          return (
-            <div className="note-row" key={paragraph.id}>
-              {paragraph.id === missed?.paragraphId ? (
-                <AnswerParagraph key={missed.id} question={missed.question} backTo={missed.backTo}>
-                  <NoteText paragraph={paragraph} notes={notes} />
-                </AnswerParagraph>
-              ) : (
-                <NoteText paragraph={paragraph} notes={notes} />
-              )}
-              {isNewPage && <PageReference source={sources.find((s) => s.id === paragraph.sourceId)} page={paragraph.page} />}
-            </div>
-          )
-        })}
-      </div>
+        <div className="note-body">
+          {note.paragraphs.map((paragraph, index) => {
+            const previous = note.paragraphs[index - 1]
+            const isNewPage = previous?.page !== paragraph.page || previous.sourceId !== paragraph.sourceId
+            return (
+              <div className="note-row" key={paragraph.id}>
+                {paragraph.id === missed?.paragraphId ? (
+                  <AnswerParagraph key={missed.id} paragraphId={paragraph.id} question={missed.question} backTo={missed.backTo}>
+                    <NoteText paragraph={paragraph} notes={notes} />
+                  </AnswerParagraph>
+                ) : (
+                  <NoteText paragraph={paragraph} notes={notes}>
+                    <ReadFromHere blockId={paragraph.id} />
+                  </NoteText>
+                )}
+                {isNewPage && <PageReference source={sources.find((s) => s.id === paragraph.sourceId)} page={paragraph.page} />}
+              </div>
+            )
+          })}
+        </div>
 
-      <div className="note-side">
-        {note.keyTerms.length > 0 && <KeyTerms terms={note.keyTerms} />}
-        <LinkedFrom note={note} notes={notes} />
-        <OriginalFiles note={note} sources={sources} />
-      </div>
+        <div className="note-side">
+          {note.keyTerms.length > 0 && <KeyTerms terms={note.keyTerms} />}
+          <LinkedFrom note={note} notes={notes} />
+          <OriginalFiles note={note} sources={sources} />
+        </div>
 
-      <NoteCards note={note} />
+        <NoteCards note={note} />
 
-      <NextTopic note={note} notes={notes} />
-    </article>
+        <NextTopic note={note} notes={notes} />
+      </article>
+      <ReaderBar />
+    </ReaderContext>
   )
 }
 

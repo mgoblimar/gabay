@@ -1,0 +1,78 @@
+/* The student's display choices, set on <html> by lib/reading/display.ts.
+   Every page uses rem sizes and the tokens, so changing those is enough. */
+html[data-text-size='large'] {
+  font-size: 115%;
+}
+
+html[data-text-size='largest'] {
+  --sidebar-width: 14.5rem; /* the text grows, the sidebar hardly does */
+
+  font-size: 130%;
+}
+
+/* Long words may break instead of pushing a phone's page sideways. */
+html:is([data-text-size='large'], [data-text-size='largest'], [data-easier-to-read='true']) body {
+  overflow-wrap: break-word;
+}
+
+/* Cream instead of white. The markers keep their hue and get a little stronger,
+   because pale colors fade on cream. */
+html[data-easier-to-read='true'] {
+  --paper: #f3ead3;
+  --sheet: #fdf7e7;
+  --ink-soft: #4b5763;
+  --rule: #d9cdaf;
+
+  --mark-link: #a6d5fb;
+  --mark-source: #ffdc3d;
+  --mark-weak: #ffa3b5;
+  --mark-strong: #8edca7;
+  --mark-okay: #ffb257;
+}
+
+html[data-easier-to-read='true'] body {
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+}
+
+html[data-easier-to-read='true'] :is(p, li, dt, dd, label, legend) {
+  line-height: 1.8;
+  text-align: left;
+}
+
+html[data-easier-to-read='true'] :is(h1, h2, h3) {
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-align: left;
+}
+
+html[data-easier-to-read='true'] :is(em, i, cite, dfn, address) {
+  font-style: normal;
+}
+
+/* Spaces mean something in code, so it keeps its own. */
+html[data-easier-to-read='true'] :is(pre, code) {
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+/* Three reasons beside each other do not fit a phone at this size. */
+@media (max-width: 47.99rem) {
+  html[data-text-size='largest'] .review-reasons > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* At this size, key terms beside the text would squeeze it on a laptop. They go
+   under it instead, as on smaller screens. */
+@media (min-width: 75rem) and (max-width: 99.99rem) {
+  html[data-text-size='largest'] .note {
+    grid-template: none / minmax(0, var(--reading-width));
+  }
+
+  html[data-text-size='largest'] .note-side {
+    position: static;
+    grid-area: auto;
+    max-height: none;
+  }
+}
