@@ -1,0 +1,162 @@
+.settings {
+  max-width: 48rem;
+  padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 6rem;
+}
+
+.settings-intro {
+  margin: 1rem 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.settings-part {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--ink);
+}
+
+.settings-part h2 {
+  font-size: 1.5rem;
+}
+
+.settings-notice {
+  color: var(--ink-soft);
+}
+
+.settings small {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.settings-choices {
+  min-width: 0;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.settings-choices label {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.settings-choices input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--ink);
+}
+
+.settings-choices :is(strong, small) {
+  display: block;
+}
+
+.settings-server {
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--ink);
+}
+
+.settings-server > label {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  font-weight: 650;
+}
+
+.settings-server input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  font-weight: 400;
+}
+
+.settings-tip {
+  margin-bottom: 1.25rem;
+}
+
+.settings-tip summary {
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.settings-tip p {
+  margin: 0.5rem 0;
+}
+
+.settings-tip pre {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  font-size: 0.9375rem;
+}
+
+.settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.settings-status {
+  margin: 0.75rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-status:empty {
+  display: none;
+}
+
+.settings-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-models li {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.settings-models h3 {
+  font-size: 1.1875rem;
+}
+
+.settings-models h3 strong {
+  padding: 0 0.4rem;
+  background: var(--mark-strong);
+  font-size: var(--text-small);
+}
+
+.settings-models li p {
+  margin: 0.35rem 0 0.75rem;
+}
+
+.settings-progress progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin-bottom: 0.35rem;
+  accent-color: var(--ink);
+}
+
+.settings-progress span {
+  margin-right: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.needs-ai {
+  margin: 1rem 0;
+}

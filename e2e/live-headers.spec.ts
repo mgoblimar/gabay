@@ -7,6 +7,17 @@ test.use({ baseURL: 'http://localhost:5197' })
 
 const asUpload = async (file: File) => ({ name: file.name, mimeType: file.type, buffer: Buffer.from(await file.arrayBuffer()) })
 
+test('the browser model can start here, with more than one thread', async ({ page }) => {
+  const problems: string[] = []
+  page.on('console', (message) => void (message.type() === 'error' && problems.push(message.text())))
+  await page.goto('/#/settings')
+  await expect(page.getByRole('button', { name: /^Download Qwen3.5 2B/ })).toBeEnabled()
+  expect(await page.evaluate(() => window.crossOriginIsolated)).toBe(true)
+  // The smallest valid WebAssembly file: a rule that blocks it would block the model.
+  await page.evaluate(() => WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])).then(() => undefined))
+  expect(problems).toEqual([])
+})
+
 test('the live build reads files and breaks no security rule', async ({ page }) => {
   const problems: string[] = []
   page.on('console', (message) => void (message.type() === 'error' && problems.push(message.text())))

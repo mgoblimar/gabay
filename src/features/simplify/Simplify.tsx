@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useRewritesOf, useSubjects } from '../../data/db'
+import { useBigDestination } from '../../lib/ai/settings'
 import { useAiStarting } from '../../lib/aiStatus'
 import type { Language } from '../../lib/schemas'
 import type { Note, Paragraph } from '../../lib/types'
 import { CardText } from '../review/CardText'
+import { NeedsBiggerAi } from '../settings/NeedsBiggerAi'
 import { askForRewrite } from './askForRewrite'
 import './simplify.css'
 
@@ -26,6 +28,7 @@ export function Simplify({ note, paragraph, onClose }: SimplifyProps) {
   const mode = useSubjects()?.find(({ id }) => id === note.subjectId)?.mode
   const saved = useRewritesOf(note.id)
   const isAiStarting = useAiStarting()
+  const destination = useBigDestination()
   const [chosen, setChosen] = useState<Language>()
   const [waitingFor, setWaitingFor] = useState<Language[]>([])
   const [errors, setErrors] = useState<Partial<Record<Language, string>>>({})
@@ -61,7 +64,8 @@ export function Simplify({ note, paragraph, onClose }: SimplifyProps) {
           </button>
         ))}
       </div>
-      {!chosen && <p className="simplify-notice">Choose a language. This paragraph is then sent to Gabay's AI server.</p>}
+      {!destination && <NeedsBiggerAi what="Explaining in another language" />}
+      {!chosen && destination && <p className="simplify-notice">Choose a language. This paragraph is then sent to {destination}.</p>}
       <div role="status">
         {isWaiting && <p>{isAiStarting ? 'Starting the AI. This can take a few minutes.' : 'Rewriting this paragraph…'}</p>}
         {text && (

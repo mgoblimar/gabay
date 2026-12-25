@@ -9,6 +9,7 @@ import { HomePage } from './features/home/HomePage'
 import { MapPage } from './features/map/MapPage'
 import { NotePage } from './features/note/NotePage'
 import { ReviewPage } from './features/review/ReviewPage'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { Shell } from './features/shell/Shell'
 import { Sidebar } from './features/shell/Sidebar'
 import { useFocusOnNavigate } from './features/shell/useFocusOnNavigate'
@@ -54,6 +55,7 @@ const router = createHashRouter([
       { path: '/map', element: <MapPage /> },
       { path: '/map/:subjectId', element: <MapPage /> },
       { path: '/export', element: <ExportPage /> },
+      { path: '/settings', element: <SettingsPage /> },
       { path: '*', element: <HomePage /> },
     ],
   },

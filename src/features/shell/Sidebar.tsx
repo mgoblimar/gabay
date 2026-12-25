@@ -29,6 +29,9 @@ export function Sidebar() {
         <li>
           <NavLink to="/export">Export</NavLink>
         </li>
+        <li>
+          <NavLink to="/settings">Settings</NavLink>
+        </li>
       </ul>
       <DisplaySettings />
       {subjects.map((subject) => (

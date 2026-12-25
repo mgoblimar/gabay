@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { useSubjects } from '../../data/db'
+import { useBigDestination } from '../../lib/ai/settings'
 import { useAiStarting } from '../../lib/aiStatus'
+import { NeedsBiggerAi } from '../settings/NeedsBiggerAi'
 import { missingSteps, toSource, type DraftSource } from './draftSource'
 import { SourceList } from './SourceList'
 import { SourcePicker } from './SourcePicker'
@@ -21,6 +23,7 @@ export function AddNotesPage() {
   const isBuilding = search?.status === 'finding'
   const isFound = search?.status === 'found'
   const builtId = search?.input.subject.id
+  const destination = useBigDestination()
   const missing = missingSteps({ sources, name: subject.name, mode: subject.mode, hasPermission, isReading })
 
   useEffect(() => {
@@ -49,6 +52,7 @@ export function AddNotesPage() {
     <form className="add-notes" onSubmit={build}>
       <h1>Add notes</h1>
       <p className="add-intro">Give Gabay your lecture files. It finds the topics and writes a linked note for each one.</p>
+      {!destination && <NeedsBiggerAi what="Writing notes from your files" />}
 
       <fieldset className="form-step" disabled={isBuilding}>
         <legend>Your files</legend>
@@ -68,7 +72,7 @@ export function AddNotesPage() {
           disabled={isBuilding}
           onChange={(event) => setHasPermission(event.target.checked)}
         />
-        The text of these files is sent to Gabay's AI server to write your notes. I'm allowed to use these materials this way.
+        The text of these files is sent to {destination || 'an AI'} to write your notes. I'm allowed to use these materials this way.
       </label>
 
       {search?.error && (
@@ -76,7 +80,7 @@ export function AddNotesPage() {
           {search.error}
         </p>
       )}
-      <button type="submit" className="button" disabled={missing.length > 0 || isBuilding} aria-describedby="build-help">
+      <button type="submit" className="button" disabled={missing.length > 0 || isBuilding || !destination} aria-describedby="build-help">
         {isBuilding ? 'Finding your topics…' : 'Build my vault'}
       </button>
       <BuildHelp missing={missing} isBuilding={isBuilding} />
