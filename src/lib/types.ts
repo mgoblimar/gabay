@@ -9,6 +9,8 @@ export interface Subject {
   mode: CourseMode
   /** Optional, in the student's words: "mostly essay", "problem solving". */
   examFormat: string
+  /** One date per subject. Without it, cards follow the usual schedule. */
+  examDay?: Day
 }
 
 export interface SourcePage {
