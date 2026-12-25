@@ -327,3 +327,13 @@ pages of text, so a short page could disappear without a word. The finished buil
 now lists every page that no note cites. It compares the saved notes with the saved
 files, so it needs no AI. Title pages show up too, because we can't tell which pages
 matter to the student.
+
+## Pictures of text are read in the browser
+In seven real lecture PDFs, 104 of 241 pages had no text: screenshots, pasted slides and
+handwriting. A student only found out after the build. Now the form says which pages have
+no text, and can read the printed ones with Tesseract. It is free, runs in the browser
+and is served from our own site, so the file never leaves the computer.
+Tesseract scores each line. Lines under 75 out of 100 are dropped, and so is a page that
+is mostly such lines. Without this, handwriting became nonsense. One 49-page lecture went
+from 24 readable pages to 47. All 18 handwritten pages in another were left out, as they
+should be. Numbers in tables can still be wrong, so the student is told to check them.

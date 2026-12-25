@@ -37,3 +37,22 @@ test('the live build reads files and breaks no security rule', async ({ page }) 
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect(problems).toEqual([])
 })
+
+test('the live build reads printed text from a page that is a picture', async ({ page, browser }) => {
+  const problems: string[] = []
+  page.on('console', (message) => void (message.type() === 'error' && problems.push(message.text())))
+  const maker = await browser.newPage({ viewport: { width: 900, height: 500 } })
+  await maker.setContent('<h1 style="font:48px Arial;padding:40px">A queue serves the oldest item first</h1>')
+  const picture = (await maker.screenshot()).toString('base64')
+  await maker.setContent(`<img style="width:100%" src="data:image/png;base64,${picture}">`)
+  const scan = await maker.pdf()
+  await maker.close()
+
+  await page.goto('/#/add')
+  await page.getByLabel(/Choose files/).setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: scan })
+  await expect(page.getByText('1 of 1 page has no text Gabay can read')).toBeVisible()
+  await page.getByRole('button', { name: 'Read the pictures in scan.pdf' }).click()
+  await page.getByText('See the text').click({ timeout: 30_000 })
+  await expect(page.getByText('A queue serves the oldest item first')).toBeVisible()
+  expect(problems).toEqual([])
+})

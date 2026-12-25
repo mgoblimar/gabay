@@ -9,7 +9,7 @@ vi.mock('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url', async () => {
 })
 
 const UNREADABLE = 'This file could not be opened. It may be damaged or password-protected.'
-const NO_TEXT = 'This file has no readable text. It may be a scan. Try a text PDF or paste the text.'
+const NO_TEXT = 'This file has no readable text. Save it as a PDF and add that, or paste the text.'
 
 test('reads PDF pages in order and keeps lines apart', async () => {
   const pages = await extractFile(makePdf('Lecture.PDF', ['Stacks\nLast in, first out', 'Queues']))
@@ -64,7 +64,6 @@ test('automatic slide numbers and dates are not notes', async () => {
 })
 
 test.each([
-  ['a scanned PDF', () => makePdf('scan.pdf', ['', '']), NO_TEXT],
   ['slides with only pictures', () => makePptx('pictures.pptx', { 1: [] }), NO_TEXT],
   ['picture slides with only slide numbers', () => makePptx('numbered.pptx', { 1: [[slideNumber]] }), NO_TEXT],
   ['an old .ppt', () => new File(['x'], 'old.ppt'), 'Old .ppt files are not supported. Save it as .pptx or PDF first.'],
@@ -74,6 +73,10 @@ test.each([
   ['a locked PDF', () => makePdf('locked.pdf', ['Secret'], { isLocked: true }), UNREADABLE],
 ])('%s explains the problem', async (_, make, message) => {
   await expect(extractFile(await make())).rejects.toThrow(message)
+})
+
+test('a scanned PDF is accepted, because its pictures can be read next', async () => {
+  expect(await extractFile(makePdf('scan.pdf', ['', '']))).toEqual([{ page: 1, text: '' }, { page: 2, text: '' }])
 })
 
 test('refuses files over 50 MB before reading them', async () => {

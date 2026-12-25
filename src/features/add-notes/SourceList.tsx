@@ -1,18 +1,21 @@
+import type { Dispatch, SetStateAction } from 'react'
 import { MAX_BUILD_CHARS } from '../../lib/chunks'
 import { countOf } from '../../lib/countOf'
 import { isBadLink, totalChars, type DraftSource } from './draftSource'
+import { PicturePages } from './PicturePages'
 
 interface SourceListProps {
   sources: DraftSource[]
-  onChange: (sources: DraftSource[]) => void
+  onChange: Dispatch<SetStateAction<DraftSource[]>>
 }
 
 export function SourceList({ sources, onChange }: SourceListProps) {
   if (sources.length === 0) return null
   const used = totalChars(sources)
   const isOver = used > MAX_BUILD_CHARS
-  const setLink = (id: string, link: string) =>
-    onChange(sources.map((source) => (source.id === id ? { ...source, link } : source)))
+  // From the latest list, because reading pictures changes it in the background.
+  const change = (id: string, next: (source: DraftSource) => DraftSource) =>
+    onChange((all) => all.map((source) => (source.id === id ? next(source) : source)))
 
   return (
     <>
@@ -26,12 +29,13 @@ export function SourceList({ sources, onChange }: SourceListProps) {
                 type="button"
                 className="quiet-button"
                 aria-label={`Remove ${source.name}`}
-                onClick={() => onChange(sources.filter((other) => other.id !== source.id))}
+                onClick={() => onChange((all) => all.filter((other) => other.id !== source.id))}
               >
                 Remove
               </button>
             </div>
-            <LinkField id={source.id} link={source.link} onChange={(link) => setLink(source.id, link)} />
+            <PicturePages source={source} onChange={(next) => change(source.id, next)} />
+            <LinkField id={source.id} link={source.link} onChange={(link) => change(source.id, (old) => ({ ...old, link }))} />
           </li>
         ))}
       </ul>

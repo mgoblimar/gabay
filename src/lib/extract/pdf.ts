@@ -22,7 +22,7 @@ export async function extractPdf(data: ArrayBuffer): Promise<SourcePage[]> {
 
 /** pdf.js is large, so it downloads only when a PDF is chosen.
     The "legacy" build also works on older phones. */
-async function loadPdfJs() {
+export async function loadPdfJs() {
   try {
     const [pdfjs, worker] = await Promise.all([
       import('pdfjs-dist/legacy/build/pdf.mjs'),

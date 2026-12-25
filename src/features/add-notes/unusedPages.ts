@@ -1,3 +1,4 @@
+import { pageRanges } from '../../lib/pageRanges'
 import type { Note, Source } from '../../lib/types'
 
 export interface UnusedPages {
@@ -16,15 +17,7 @@ export function unusedPages(sources: Source[], notes: Note[]): UnusedPages[] {
   return sources
     .map(({ id, name, pages }) => {
       const unused = pages.map(({ page }) => page).filter((page) => !used.has(keyOf(id, page)))
-      return { id, name, count: unused.length, pages: toRanges(unused) }
+      return { id, name, count: unused.length, pages: pageRanges(unused) }
     })
     .filter(({ count }) => count > 0)
-}
-
-function toRanges(pages: number[]): string {
-  const ranges = pages.reduce<[number, number][]>((all, page) => {
-    const last = all.at(-1)
-    return last && page === last[1] + 1 ? [...all.slice(0, -1), [last[0], page]] : [...all, [page, page]]
-  }, [])
-  return ranges.map(([first, last]) => (first === last ? `${first}` : `${first}–${last}`)).join(', ')
 }

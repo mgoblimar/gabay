@@ -41,7 +41,7 @@ export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
     setReading((count) => count + 1)
     try {
       const file = await getFile()
-      onAdd(newDraft(file.name, await extractFile(file), link))
+      onAdd(newDraft(file.name, await extractFile(file), link, file))
     } catch (cause) {
       addProblem(cause, name)
     } finally {
@@ -93,7 +93,7 @@ export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
           }}
         />
         <strong>Choose files or drop them here</strong>
-        <span>PDF or .pptx, up to 50 MB each. In a PDF, you should be able to select the text.</span>
+        <span>PDF or .pptx, up to 50 MB each. Gabay can also read printed text in PDF pictures.</span>
       </label>
       <p className="drop-status" role="status">
         {reading > 0 && 'Reading your files…'}

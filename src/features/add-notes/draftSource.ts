@@ -9,6 +9,10 @@ export interface DraftSource {
   name: string
   pages: SourcePage[]
   link: string
+  /** Kept only for a PDF with pages that have no text, so their pictures can be read. */
+  file?: File
+  /** Its pictures are being read. */
+  isBeingRead?: boolean
 }
 
 export interface AddNotesForm {
@@ -20,12 +24,17 @@ export interface AddNotesForm {
   isReading: boolean
 }
 
-export const newDraft = (name: string, pages: SourcePage[], link = ''): DraftSource => ({
+export const newDraft = (name: string, pages: SourcePage[], link = '', file?: File): DraftSource => ({
   id: crypto.randomUUID(),
   name,
   pages,
   link,
+  ...(file && isPdf(file) && pages.some(hasNoText) && { file }),
 })
+
+const isPdf = (file: File) => /\.pdf$/i.test(file.name)
+
+export const hasNoText = ({ text }: SourcePage) => text.trim() === ''
 
 export const isBadLink = (link: string) => link.trim() !== '' && !safeLink(link)
 
@@ -33,9 +42,11 @@ export const totalChars = (sources: DraftSource[]) => countChars(sources.flatMap
 
 /** What the student still has to do, in the order of the form. */
 export function missingSteps({ sources, name, mode, hasPermission, isReading }: AddNotesForm): string[] {
+  const isWaiting = isReading || sources.some((source) => source.isBeingRead)
   return [
-    isReading && 'files that are still being read',
-    !isReading && sources.length === 0 && 'a file or pasted text',
+    isWaiting && 'files that are still being read',
+    !isWaiting && sources.length === 0 && 'a file or pasted text',
+    !isWaiting && sources.length > 0 && totalChars(sources) === 0 && 'a file with text Gabay can read',
     totalChars(sources) > MAX_BUILD_CHARS && 'less text',
     sources.some((source) => isBadLink(source.link)) && 'a working link',
     name.trim() === '' && 'a subject name',
@@ -44,7 +55,7 @@ export function missingSteps({ sources, name, mode, hasPermission, isReading }: 
   ].filter((step) => step !== false)
 }
 
-export function toSource({ link, ...draft }: DraftSource, subjectId: string): Source {
+export function toSource({ id, name, pages, link }: DraftSource, subjectId: string): Source {
   const checked = safeLink(link)
-  return { ...draft, subjectId, ...(checked && { link: checked }) }
+  return { id, name, pages, subjectId, ...(checked && { link: checked }) }
 }

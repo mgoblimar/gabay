@@ -14,8 +14,9 @@ export async function extractFile(file: File): Promise<SourcePage[]> {
   if (file.size > MAX_FILE_BYTES) throw new ExtractError('This file is over 50 MB. Split it or paste the text.')
 
   const pages = await read(await file.arrayBuffer())
-  if (pages.every((page) => page.text === '')) {
-    throw new ExtractError('This file has no readable text. It may be a scan. Try a text PDF or paste the text.')
+  // A PDF without text is kept, because its pictures can be read next.
+  if (read !== extractPdf && pages.every((page) => page.text === '')) {
+    throw new ExtractError('This file has no readable text. Save it as a PDF and add that, or paste the text.')
   }
   return pages
 }
