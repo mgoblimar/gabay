@@ -14,6 +14,7 @@ export function BrowserAi() {
   // Looks again after a download ends, and when a model turns out to be gone.
   useEffect(() => {
     if (phase !== 'idle') return
+    // eslint-disable-next-line no-restricted-syntax -- the model files are in the browser's file cache, not in db.ts
     downloadedModels()
       .then(setSaved)
       .catch((cause: unknown) => {
