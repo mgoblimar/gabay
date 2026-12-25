@@ -5,10 +5,12 @@
 import { mkdir, rm } from 'node:fs/promises'
 import { chromium, type Browser, type Page } from '@playwright/test'
 import { build, preview } from 'vite'
+import { addDays, localDay } from '../src/lib/schedule.js'
 
 const PORT = 5195
 const OUT = 'look'
 const STEP_TIMEOUT_MS = 10_000
+const EXAM_DAY = addDays(localDay(new Date()), 10)
 const SCREENS = {
   laptop: { width: 1440, height: 900 },
   phone: { width: 375, height: 812 },
@@ -32,6 +34,20 @@ async function openFromMenu(page: Page, name: string | RegExp): Promise<void> {
 
 const STEPS: Step[] = [
   { name: 'home', run: (page) => heading(page, 'Your vault') },
+  {
+    name: 'exam-date-form',
+    run: async (page) => {
+      await page.getByRole('button', { name: 'Add exam date' }).first().click()
+      await page.getByLabel('When is the exam?').fill(EXAM_DAY)
+    },
+  },
+  {
+    name: 'exam-date',
+    run: async (page) => {
+      await button(page, 'Save')
+      await page.getByText('10 days left').waitFor()
+    },
+  },
   {
     name: 'note',
     run: async (page) => {

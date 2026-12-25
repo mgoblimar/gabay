@@ -92,3 +92,42 @@ test('the next review day follows the exam date, and is not named when nothing i
   expect(nextReviewDay([ratedOn(TODAY, 8)], TODAY, exams)! < EXAM).toBe(true)
   expect(nextReviewDay([ratedOn(EVE, 1)], EVE, exams)).toBeUndefined()
 })
+
+describe('a whole run-up to the exam, one day at a time', () => {
+  /** Answers everything Gabay shows each day, and returns the reviews per day. */
+  function study(count: number, start: Day, answer: (id: string, day: Day) => Rating) {
+    let cards = many(count)
+    const seen: { id: string; day: Day }[] = []
+    for (let day = start; day < EXAM; day = addDays(day, 1)) {
+      for (let turns = 0; turns < 1000; turns++) {
+        const next = reviewQueue(cards, notes, day, undefined, exams)[0]
+        if (!next) break
+        const isSecondTry = seen.some((s) => s.id === next.id && s.day === day)
+        const now = new Date(at(day).getTime() + turns)
+        cards = cards.map((c) => (c.id === next.id ? rate(c, isSecondTry ? 'good' : answer(c.id, day), now) : c))
+        seen.push({ id: next.id, day })
+      }
+      expect(reviewQueue(cards, notes, day, undefined, exams)).toEqual([])
+    }
+    const perDay = [...new Set(seen.map(({ day }) => day))].map((day) => seen.filter((s) => s.day === day).length)
+    return { cards, seen, perDay }
+  }
+
+  test.each([
+    ['always Good', () => 'good' as const],
+    ['always Hard', () => 'hard' as const],
+    ['a third missed', (id: string) => (Number(id.slice(1)) % 3 === 0 ? ('again' as const) : ('good' as const))],
+  ])('%s: every card is started and seen in the last 3 days, and no day is huge', (name, answer) => {
+    const { cards, seen, perDay } = study(60, TODAY, answer)
+    for (const { id, startedOn } of cards) {
+      expect(startedOn).toBeDefined()
+      expect(seen.some((s) => s.id === id && s.day >= '2027-01-05')).toBe(true)
+    }
+    if (name !== 'always Hard') expect(Math.max(...perDay)).toBeLessThan(60) // Hard brings a card back daily
+  })
+
+  test('a start 3 days before still shows every card twice', () => {
+    const { seen } = study(150, '2027-01-05', () => 'good')
+    for (let i = 0; i < 150; i++) expect(new Set(seen.filter((s) => s.id === `c${i}`).map((s) => s.day)).size).toBeGreaterThan(1)
+  })
+})
