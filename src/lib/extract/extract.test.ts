@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { vi } from 'vitest'
 import { makePdf, makePptx } from './fixtures/makeFiles.js'
 import { extractFile, extractPaste } from './index.js'

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, vi } from 'vitest'
 import { applyDisplay, loadDisplay, NORMAL_DISPLAY, readDisplay, saveDisplay } from './display.js'
 

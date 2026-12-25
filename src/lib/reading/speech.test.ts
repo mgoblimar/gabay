@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, vi } from 'vitest'
 import { FakeSynthesis, FakeUtterance, fakeVoice } from './fakeSpeech.js'
 import { browserSpeech, onVoicesChange, pickVoice, readVoices } from './speech.js'

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, vi } from 'vitest'
 import { changeAiSettings, DEFAULT_AI, readAiSettings, reloadAiSettings } from './settings.js'
 

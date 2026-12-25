@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, vi } from 'vitest'
 import type { ChatRequest } from './askJson.js'
 import { modelOf } from './browserModels.js'

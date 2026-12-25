@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, vi } from 'vitest'
 import { downloadFromDrive, isDriveReady, pickFromDrive } from './drive'
 
