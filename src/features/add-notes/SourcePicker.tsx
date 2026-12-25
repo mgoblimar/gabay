@@ -2,28 +2,18 @@ import { useEffect, useState } from 'react'
 import { ExtractError, extractFile, extractPaste } from '../../lib/extract'
 import { downloadFromDrive, isDriveReady, loadGoogle, pickFromDrive } from './drive'
 import { newDraft, type DraftSource } from './draftSource'
+import { changeForm, useAddNotesDraft } from './formStore'
 import { PasteBox } from './PasteBox'
-
-interface Problem {
-  id: string
-  text: string
-}
 
 interface SourcePickerProps {
   onAdd: (source: DraftSource) => void
-  /** Says when files start and finish being read, so a build can wait for them. */
-  onReading: (isReading: boolean) => void
 }
 
 /** Choose, drop or paste. A file that can't be read never blocks the others. */
-export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
-  const [reading, setReading] = useState(0)
-  const [problems, setProblems] = useState<Problem[]>([])
+export function SourcePicker({ onAdd }: SourcePickerProps) {
+  const { reading, problems, pasted } = useAddNotesDraft()
   const [isDragging, setIsDragging] = useState(false)
-  const [isPasting, setIsPasting] = useState(false)
   const [isPicking, setIsPicking] = useState(false)
-
-  useEffect(() => onReading(reading > 0), [reading, onReading])
 
   // Ready before the click, because browsers block a sign-in window that opens too long after one.
   useEffect(() => {
@@ -34,28 +24,29 @@ export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
     const isKnown = cause instanceof ExtractError
     if (!isKnown) console.error('Could not read file', cause)
     const reason = isKnown ? cause.message : 'This file could not be read. Try again or paste the text.'
-    setProblems((all) => [...all, { id: crypto.randomUUID(), text: name ? `${name}: ${reason}` : reason }])
+    const problem = { id: crypto.randomUUID(), text: name ? `${name}: ${reason}` : reason }
+    changeForm((form) => ({ problems: [...form.problems, problem] }))
   }
 
   const readFile = async (name: string, getFile: () => File | Promise<File>, link?: string) => {
-    setReading((count) => count + 1)
+    changeForm((form) => ({ reading: form.reading + 1 }))
     try {
       const file = await getFile()
       onAdd(newDraft(file.name, await extractFile(file), link, file))
     } catch (cause) {
       addProblem(cause, name)
     } finally {
-      setReading((count) => count - 1)
+      changeForm((form) => ({ reading: form.reading - 1 }))
     }
   }
 
   const readFiles = (files: FileList | null) => {
-    setProblems([])
+    changeForm(() => ({ problems: [] }))
     for (const file of files ?? []) void readFile(file.name, () => file)
   }
 
   const readFromDrive = async () => {
-    setProblems([])
+    changeForm(() => ({ problems: [] }))
     setIsPicking(true)
     try {
       const { token, files } = await pickFromDrive()
@@ -110,13 +101,15 @@ export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
           Pick from Google Drive
         </button>
       )}
-      {isPasting ? (
+      {pasted ? (
         <PasteBox
-          onClose={() => setIsPasting(false)}
+          pasted={pasted}
+          onChange={(changes) => changeForm((form) => ({ pasted: form.pasted && { ...form.pasted, ...changes } }))}
+          onClose={() => changeForm(() => ({ pasted: undefined }))}
           onAdd={(name, text) => onAdd(newDraft(name, extractPaste(text)))}
         />
       ) : (
-        <button type="button" className="quiet-button" onClick={() => setIsPasting(true)}>
+        <button type="button" className="quiet-button" onClick={() => changeForm(() => ({ pasted: { name: '', text: '' } }))}>
           Paste text instead
         </button>
       )}

@@ -1,14 +1,19 @@
 import 'fake-indexeddb/auto'
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, vi } from 'vitest'
-import { addSamplesOnce, db } from '../../data/db'
+import { addSamplesOnce, db, deleteSubject } from '../../data/db'
 import { makePptx } from '../../lib/extract/fixtures/makeFiles'
 import { renderAt } from '../../test/renderAt'
 import { AddNotesPage } from './AddNotesPage'
 import { startBuild } from './buildVault'
+import { newDraft } from './draftSource'
+import { changeSources, clearForm } from './formStore'
+import { readPictures } from '../../lib/extract/readPictures'
+import { changeAiSettings, reloadAiSettings } from '../../lib/ai/settings'
 
 vi.mock('./buildVault', () => ({ startBuild: vi.fn(), runPending: vi.fn() }))
+vi.mock('../../lib/extract/readPictures')
 const buildMock = vi.mocked(startBuild)
 
 const user = userEvent.setup({ applyAccept: false })
@@ -26,6 +31,9 @@ async function fillForm() {
 
 beforeEach(async () => {
   await Promise.all(db.tables.map((table) => table.clear()))
+  clearForm()
+  localStorage.clear()
+  reloadAiSettings()
   buildMock.mockReset().mockResolvedValue()
 })
 
@@ -103,4 +111,105 @@ test('a failed build shows why and keeps the form', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('The AI took too long.')
   expect(screen.getByText('week1.pptx')).toBeInTheDocument()
   await waitFor(() => expect(buildButton()).toBeEnabled())
+})
+
+test('the whole form is still there after a visit to another page', async () => {
+  const { unmount } = open()
+  await fillForm()
+  await user.type(screen.getByLabelText(/Link to original/), 'https://drive.google.com/x')
+  await user.type(screen.getByLabelText(/What is the exam like/), 'Essay')
+  await addFiles(new File(['x'], 'essay.docx'))
+  await screen.findByRole('alert')
+  await user.click(screen.getByRole('button', { name: 'Paste text instead' }))
+  await user.type(screen.getByLabelText('Text'), 'Half a sentence')
+  unmount()
+  open()
+  expect(screen.getByText('week1.pptx')).toBeInTheDocument()
+  expect(screen.getByLabelText(/Link to original/)).toHaveValue('https://drive.google.com/x')
+  expect(screen.getByLabelText('Subject name')).toHaveValue('Networks')
+  expect(screen.getByLabelText('Computer Science')).toBeChecked()
+  expect(screen.getByLabelText(/What is the exam like/)).toHaveValue('Essay')
+  expect(screen.getByRole('checkbox')).toBeChecked()
+  expect(screen.getByLabelText('Text')).toHaveValue('Half a sentence')
+  expect(screen.getByRole('alert')).toHaveTextContent('essay.docx')
+  expect(buildButton()).toBeEnabled()
+})
+
+test('a file that is still being read arrives while the student is elsewhere', async () => {
+  let finish = (_: ArrayBuffer) => {}
+  const file = await makePptx('week1.pptx', { 1: [['Stacks']] })
+  const content = await file.arrayBuffer()
+  file.arrayBuffer = () => new Promise((resolve) => (finish = resolve))
+  const { unmount } = open()
+  await addFiles(file)
+  expect(screen.getByText('Reading your files…')).toBeInTheDocument()
+  unmount()
+  await act(async () => finish(content))
+  open()
+  expect(await screen.findByText('week1.pptx')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByText('Reading your files…')).toBeNull())
+})
+
+test('pictures go on being read, and can still be stopped, after coming back', async () => {
+  let onPage = (_: { page: number; text: string }) => {}
+  let signal: AbortSignal | undefined
+  vi.mocked(readPictures).mockImplementation((_file, _pages, options) => {
+    ;({ onPage, signal } = options)
+    return new Promise((resolve) => options.signal.addEventListener('abort', () => resolve()))
+  })
+  const pages = [{ page: 1, text: 'Stacks' }, { page: 2, text: '' }, { page: 3, text: '' }]
+  changeSources(() => [newDraft('week1.pdf', pages, '', new File(['x'], 'week1.pdf'))])
+  const { unmount } = open()
+  await user.click(screen.getByRole('button', { name: 'Read the pictures in week1.pdf' }))
+  unmount()
+  expect(signal!.aborted).toBe(false)
+  act(() => onPage({ page: 2, text: 'Queues' }))
+  open()
+  expect(screen.getByText('Reading picture 2 of 2…')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Stop' }))
+  expect(await screen.findByText(/read 1 page from pictures/)).toBeInTheDocument()
+  expect(signal!.aborted).toBe(true)
+})
+
+test('the form is empty again once its files are on their way', async () => {
+  buildMock.mockReturnValue(new Promise(() => {}))
+  const { unmount } = open()
+  await fillForm()
+  await user.click(buildButton())
+  unmount()
+  open()
+  expect(screen.queryByText('week1.pptx')).toBeNull()
+  expect(screen.getByLabelText('Subject name')).toHaveValue('')
+  expect(screen.getByRole('checkbox')).not.toBeChecked()
+})
+
+test('leaving after a failed build keeps the files', async () => {
+  buildMock.mockRejectedValue(new Error('The AI took too long.'))
+  const { unmount } = open()
+  await fillForm()
+  await user.click(buildButton())
+  await screen.findByRole('alert')
+  unmount()
+  open()
+  expect(screen.getByText('week1.pptx')).toBeInTheDocument()
+})
+
+test('choosing another AI in Settings asks for permission again', async () => {
+  const { unmount } = open()
+  await fillForm()
+  unmount()
+  act(() => changeAiSettings({ bigger: 'local' }))
+  open()
+  expect(screen.getByText('week1.pptx')).toBeInTheDocument()
+  expect(screen.getByRole('checkbox')).not.toBeChecked()
+})
+
+test('a subject deleted meanwhile is no longer chosen', async () => {
+  await addSamplesOnce()
+  const { unmount } = open()
+  await user.selectOptions(await screen.findByLabelText('Add to'), 'Nursing Basics (sample)')
+  unmount()
+  await deleteSubject('sample-nursing')
+  open()
+  expect(await screen.findByLabelText('Subject name')).toHaveValue('')
 })

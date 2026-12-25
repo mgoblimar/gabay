@@ -13,6 +13,10 @@ export interface DraftSource {
   file?: File
   /** Its pictures are being read. */
   isBeingRead?: boolean
+  /** Pages whose pictures were tried, with or without finding text. */
+  tried?: number[]
+  progress?: { done: number; total: number }
+  pictureProblem?: string
 }
 
 export interface AddNotesForm {

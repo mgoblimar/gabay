@@ -346,3 +346,10 @@ mistake. Card buttons appear only once the answer is visible.
 An edited card keeps its review date. Deleting one also deletes its past answers, so a
 bad card doesn't lower the topic's score. If a student picked the right choice and the
 card was wrong, correcting the card takes the miss back.
+
+## The Add notes form is kept outside the page
+Files, typed text and text read from pictures live next to React, not in the page. So a
+visit to Settings loses nothing, and files go on being read meanwhile. It is not saved in
+the database: a refresh or a closed tab empties it. Once a build starts, the form is
+empty again, so the same files aren't built twice. The permission tick belongs to one AI.
+If the student chooses another in Settings, Gabay asks again.

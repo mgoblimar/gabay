@@ -4,7 +4,8 @@ import { useSubjects } from '../../data/db'
 import { useBigDestination } from '../../lib/ai/settings'
 import { useAiStarting } from '../../lib/aiStatus'
 import { NeedsBiggerAi } from '../settings/NeedsBiggerAi'
-import { missingSteps, toSource, type DraftSource } from './draftSource'
+import { missingSteps, toSource } from './draftSource'
+import { changeForm, changeSources, clearForm, useAddNotesDraft } from './formStore'
 import { SourceList } from './SourceList'
 import { SourcePicker } from './SourcePicker'
 import { NEW_SUBJECT, SubjectFields } from './SubjectFields'
@@ -12,19 +13,20 @@ import { leaveForm, startSearch, useTopicSearches } from './topicSearch'
 import './add-notes.css'
 
 export function AddNotesPage() {
-  const subjects = useSubjects() ?? []
+  const loadedSubjects = useSubjects()
+  const subjects = loadedSubjects ?? []
   const navigate = useNavigate()
-  const [sources, setSources] = useState<DraftSource[]>([])
-  const [isReading, setIsReading] = useState(false)
-  const [subject, setSubject] = useState(NEW_SUBJECT)
-  const [hasPermission, setHasPermission] = useState(false)
+  const { sources, subject, reading, allowedFor } = useAddNotesDraft()
   const [searchId, setSearchId] = useState('')
   const search = useTopicSearches().find((candidate) => candidate.id === searchId)
   const isBuilding = search?.status === 'finding'
   const isFound = search?.status === 'found'
   const builtId = search?.input.subject.id
   const destination = useBigDestination()
-  const missing = missingSteps({ sources, name: subject.name, mode: subject.mode, hasPermission, isReading })
+  const receiver = destination || 'an AI'
+  const hasPermission = allowedFor === receiver
+  const missing = missingSteps({ sources, name: subject.name, mode: subject.mode, hasPermission, isReading: reading > 0 })
+  const isSubjectGone = loadedSubjects !== undefined && subject.existingId !== '' && !loadedSubjects.some(({ id }) => id === subject.existingId)
 
   useEffect(() => {
     document.title = 'Add notes · Gabay'
@@ -34,7 +36,17 @@ export function AddNotesPage() {
     if (isFound) void navigate(`/build/${builtId}`)
   }, [isFound, builtId, navigate])
 
-  useEffect(() => () => leaveForm(searchId), [searchId])
+  useEffect(
+    () => () => {
+      if (leaveForm(searchId)) clearForm()
+    },
+    [searchId],
+  )
+
+  // It was deleted while the student was on another page.
+  useEffect(() => {
+    if (isSubjectGone) changeForm(() => ({ subject: NEW_SUBJECT }))
+  }, [isSubjectGone])
 
   const build = (event: FormEvent) => {
     event.preventDefault()
@@ -56,13 +68,13 @@ export function AddNotesPage() {
 
       <fieldset className="form-step" disabled={isBuilding}>
         <legend>Your files</legend>
-        <SourcePicker onAdd={(source) => setSources((all) => [...all, source])} onReading={setIsReading} />
-        <SourceList sources={sources} onChange={setSources} />
+        <SourcePicker onAdd={(source) => changeSources((all) => [...all, source])} />
+        <SourceList sources={sources} onChange={changeSources} />
       </fieldset>
 
       <fieldset className="form-step" disabled={isBuilding}>
         <legend>Your subject</legend>
-        <SubjectFields draft={subject} subjects={subjects} onChange={setSubject} />
+        <SubjectFields draft={subject} subjects={subjects} onChange={(next) => changeForm(() => ({ subject: next }))} />
       </fieldset>
 
       <label className="permission">
@@ -70,9 +82,12 @@ export function AddNotesPage() {
           type="checkbox"
           checked={hasPermission}
           disabled={isBuilding}
-          onChange={(event) => setHasPermission(event.target.checked)}
+          onChange={(event) => {
+            const isAllowed = event.target.checked
+            changeForm(() => ({ allowedFor: isAllowed ? receiver : undefined }))
+          }}
         />
-        The text of these files is sent to {destination || 'an AI'} to write your notes. I'm allowed to use these materials this way.
+        The text of these files is sent to {receiver} to write your notes. I'm allowed to use these materials this way.
       </label>
 
       {search?.error && (

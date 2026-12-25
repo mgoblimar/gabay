@@ -3,19 +3,20 @@ import { useBrowserAi } from '../../lib/ai/browserAi'
 import { useSmallDestination } from '../../lib/ai/settings'
 import { useAiStarting } from '../../lib/aiStatus'
 import { useTask } from '../settings/useTask'
+import type { PastedText } from './formStore'
 import { MAX_NOTES_CHARS, tidyNotes } from './tidyNotes'
 
 interface PasteBoxProps {
+  pasted: PastedText
+  onChange: (changes: Partial<PastedText>) => void
   onAdd: (name: string, text: string) => void
   onClose: () => void
 }
 
 /** Paste notes, and let the small AI tidy them first. Nothing is added to the
     vault until the student has seen the tidied text. */
-export function PasteBox({ onAdd, onClose }: PasteBoxProps) {
-  const [name, setName] = useState('')
-  const [text, setText] = useState('')
-  const [original, setOriginal] = useState<string>()
+export function PasteBox({ pasted, onChange, onAdd, onClose }: PasteBoxProps) {
+  const { name, text, original } = pasted
   const [part, setPart] = useState('')
   const { isRunning, done, error, run, cancel } = useTask('Your notes could not be tidied. Please try again.')
   const destination = useSmallDestination()
@@ -27,8 +28,7 @@ export function PasteBox({ onAdd, onClose }: PasteBoxProps) {
     run(async (signal) => {
       const tidied = await tidyNotes(text, { signal, onPart: (number, total) => setPart(total > 1 ? ` Part ${number} of ${total}.` : '') })
       signal.throwIfAborted()
-      setOriginal(text)
-      setText(tidied.text)
+      onChange({ original: text, text: tidied.text })
       return tidied.kept > 0 ? `${KEPT} ${CHECK}` : CHECK
     })
 
@@ -36,11 +36,11 @@ export function PasteBox({ onAdd, onClose }: PasteBoxProps) {
     <div className="paste-box">
       <label>
         Name for this text
-        <input value={name} placeholder="Pasted notes" autoFocus onChange={(event) => setName(event.target.value)} />
+        <input value={name} placeholder="Pasted notes" autoFocus={text === ''} onChange={(event) => onChange({ name: event.target.value })} />
       </label>
       <label>
         Text
-        <textarea rows={8} value={text} readOnly={isRunning} onChange={(event) => setText(event.target.value)} />
+        <textarea rows={8} value={text} readOnly={isRunning} onChange={(event) => onChange({ text: event.target.value })} />
       </label>
       {destination && (
         <div className="tidy">
@@ -53,10 +53,7 @@ export function PasteBox({ onAdd, onClose }: PasteBoxProps) {
               <button
                 type="button"
                 className="button button-quiet"
-                onClick={() => {
-                  setText(original)
-                  setOriginal(undefined)
-                }}
+                onClick={() => onChange({ text: original, original: undefined })}
               >
                 Put my text back
               </button>
@@ -71,7 +68,7 @@ export function PasteBox({ onAdd, onClose }: PasteBoxProps) {
             {isRunning
               ? `${isLoading || isAiStarting ? 'Starting the AI…' : 'Tidying your notes…'}${part}`
               : original !== undefined
-                ? done
+                ? (done ?? CHECK)
                 : isTooLong
                   ? 'To tidy this, paste up to about 2,000 words at a time.'
                   : `Puts each fact on its own line and fixes typos. The text goes to ${destination}.`}

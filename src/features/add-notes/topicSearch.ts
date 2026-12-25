@@ -41,11 +41,13 @@ export function retrySearch({ id, input }: TopicSearch): void {
   void run(id, input)
 }
 
-/** The form closed: a running search moves to the notices, any other is done with. */
-export function leaveForm(id: string): void {
+/** The form closed: a running search moves to the notices, any other is done with.
+    Says whether the files are on their way, so the form no longer needs them. */
+export function leaveForm(id: string): boolean {
   const search = searches.find((candidate) => candidate.id === id)
   if (search?.status === 'finding') update(id, { isOnForm: false })
   else closeSearch(id)
+  return search !== undefined && search.status !== 'failed'
 }
 
 async function run(id: string, input: BuildInput): Promise<void> {

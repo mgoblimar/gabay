@@ -1,19 +1,19 @@
-import type { Dispatch, SetStateAction } from 'react'
 import { MAX_BUILD_CHARS } from '../../lib/chunks'
 import { countOf } from '../../lib/countOf'
 import { isBadLink, totalChars, type DraftSource } from './draftSource'
+import { stopReading } from './picturesBeingRead'
 import { PicturePages } from './PicturePages'
 
 interface SourceListProps {
   sources: DraftSource[]
-  onChange: Dispatch<SetStateAction<DraftSource[]>>
+  /** Works on the latest list, because reading pictures changes it in the background. */
+  onChange: (change: (sources: DraftSource[]) => DraftSource[]) => void
 }
 
 export function SourceList({ sources, onChange }: SourceListProps) {
   if (sources.length === 0) return null
   const used = totalChars(sources)
   const isOver = used > MAX_BUILD_CHARS
-  // From the latest list, because reading pictures changes it in the background.
   const change = (id: string, next: (source: DraftSource) => DraftSource) =>
     onChange((all) => all.map((source) => (source.id === id ? next(source) : source)))
 
@@ -29,7 +29,10 @@ export function SourceList({ sources, onChange }: SourceListProps) {
                 type="button"
                 className="quiet-button"
                 aria-label={`Remove ${source.name}`}
-                onClick={() => onChange((all) => all.filter((other) => other.id !== source.id))}
+                onClick={() => {
+                  stopReading(source.id)
+                  onChange((all) => all.filter((other) => other.id !== source.id))
+                }}
               >
                 Remove
               </button>

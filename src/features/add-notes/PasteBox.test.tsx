@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { changeAiSettings, reloadAiSettings } from '../../lib/ai/settings'
 import { requestTidy } from '../../lib/api'
+import type { PastedText } from './formStore'
 import { PasteBox } from './PasteBox'
 import { MAX_NOTES_CHARS } from './tidyNotes'
 
@@ -10,6 +12,10 @@ vi.mock('../../lib/api')
 const askMock = vi.mocked(requestTidy)
 const onAdd = vi.fn<(name: string, text: string) => void>()
 const onClose = vi.fn()
+function Box() {
+  const [pasted, setPasted] = useState<PastedText>({ name: '', text: '' })
+  return <PasteBox pasted={pasted} onChange={(changes) => setPasted((all) => ({ ...all, ...changes }))} onAdd={onAdd} onClose={onClose} />
+}
 const textBox = () => screen.getByLabelText('Text')
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 const paste = (text: string) => fireEvent.change(textBox(), { target: { value: text } })
@@ -19,7 +25,7 @@ beforeEach(() => {
   reloadAiSettings()
   onAdd.mockReset()
   askMock.mockReset().mockResolvedValue({ lines: ['Stack is LIFO.', 'Push adds to the top.'] })
-  render(<PasteBox onAdd={onAdd} onClose={onClose} />)
+  render(<Box />)
 })
 afterEach(() => {
   vi.restoreAllMocks()

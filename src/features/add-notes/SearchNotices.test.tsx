@@ -7,6 +7,7 @@ import { db } from '../../data/db'
 import { makePptx } from '../../lib/extract/fixtures/makeFiles'
 import { AddNotesPage } from './AddNotesPage'
 import { startBuild } from './buildVault'
+import { clearForm } from './formStore'
 import { SearchNotices } from './SearchNotices'
 import { closeAllSearches } from './topicSearch'
 
@@ -51,6 +52,7 @@ const leavingIsBlocked = () => !window.dispatchEvent(new Event('beforeunload', {
 beforeEach(async () => {
   await Promise.all(db.tables.map((table) => table.clear()))
   act(closeAllSearches)
+  act(clearForm)
   buildMock.mockReset().mockResolvedValue()
 })
 
