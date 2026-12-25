@@ -1,21 +1,23 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
+import type { LastBackup } from '../lib/backup.js'
 import type { CardEdit } from '../lib/cardDraft.js'
 import { cleanLinks } from '../lib/links.js'
-import { localDay, newCard, rate, startOf } from '../lib/schedule.js'
+import { isSampleSubject, localDay, newCard, rate, startOf } from '../lib/schedule.js'
 import { makeTitlesUnique } from '../lib/titles.js'
 import type { Card, Day, MissReason, Note, PendingTopic, Rating, Review, Rewrite, Source, Subject } from '../lib/types.js'
 import { sampleVaults } from './samples/index.js'
 
 /** Everything a student makes is stored in their own browser.
-    All reads and writes go through this file. */
+    All reads and writes go through this file, and backup.ts for whole copies. */
 
 interface Setting {
   key: string
-  value: boolean
+  value: boolean | LastBackup
 }
 
 const SAMPLES_ADDED = 'samplesAdded'
+export const LAST_BACKUP = 'lastBackup'
 
 export const db = new Dexie('gabay') as Dexie & {
   subjects: EntityTable<Subject, 'id'>
@@ -51,9 +53,19 @@ function sampleCards(): Card[] {
   return sampleVaults.flatMap((vault) => vault.cards).map((card) => newCard(card, today))
 }
 
+/** From the first own notes on, the backup reminder counts the days. Runs inside
+    a transaction with `subjects` and `settings`. */
+export async function startBackupClock(now: Date): Promise<void> {
+  if (await db.settings.get(LAST_BACKUP)) return
+  const ids = await db.subjects.toCollection().primaryKeys()
+  if (ids.every(isSampleSubject)) return
+  await db.settings.put({ key: LAST_BACKUP, value: { at: now.getTime() } })
+}
+
 /** Adds the samples on the first visit only, so a deleted sample stays deleted. */
 export function addSamplesOnce(): Promise<void> {
   return db.transaction('rw', db.subjects, db.sources, db.notes, db.cards, db.settings, async () => {
+    await startBackupClock(new Date()) // for notes from before there were backups
     if (await db.settings.get(SAMPLES_ADDED)) return
     await db.subjects.bulkPut(sampleVaults.map((vault) => vault.subject))
     await db.sources.bulkPut(sampleVaults.flatMap((vault) => vault.sources))
@@ -91,12 +103,13 @@ export async function titlesIn(subjectId: string): Promise<string[]> {
 /** Titles are made unique here, in the same step that saves them, because
     another build of this subject may have finished its outline meanwhile. */
 export function saveNewBuild({ subject, sources, pending }: NewBuild): Promise<void> {
-  return db.transaction('rw', db.subjects, db.sources, db.notes, db.pending, async () => {
+  return db.transaction('rw', db.subjects, db.sources, db.notes, db.pending, db.settings, async () => {
     const titles = makeTitlesUnique(pending.map((item) => item.topic.title), await titlesIn(subject.id))
     const examDay = subject.examDay ?? (await db.subjects.get(subject.id))?.examDay // set on the home page meanwhile
     await db.subjects.put({ ...subject, ...(examDay && { examDay }) })
     await db.sources.bulkPut(sources)
     await db.pending.bulkPut(pending.map((item, i) => ({ ...item, topic: { ...item.topic, title: titles[i]! } })))
+    await startBackupClock(new Date())
   })
 }
 

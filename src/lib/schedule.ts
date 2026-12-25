@@ -157,12 +157,12 @@ function newForToday(cards: Card[], notes: Note[], today: Day, limit: number, ex
 }
 
 /** The student's own notes come first; the samples are only there to try things out. */
-const isSample = (card: Card) => card.subjectId.startsWith('sample-')
+export const isSampleSubject = (subjectId: string) => subjectId.startsWith('sample-')
 
 function newInStudyOrder(cards: Card[], notes: Note[]): Card[] {
   const place = new Map(sortNotes(notes).map((note, index) => [note.id, index]))
   const placeOf = (card: Card) => place.get(card.noteId) ?? place.size
-  return cards.filter((card) => !card.startedOn).toSorted((a, b) => Number(isSample(a)) - Number(isSample(b)) || placeOf(a) - placeOf(b) || a.id.localeCompare(b.id))
+  return cards.filter((card) => !card.startedOn).toSorted((a, b) => Number(isSampleSubject(a.subjectId)) - Number(isSampleSubject(b.subjectId)) || placeOf(a) - placeOf(b) || a.id.localeCompare(b.id))
 }
 
 /** For when today's queue is empty. New cards held back by the daily limit come
