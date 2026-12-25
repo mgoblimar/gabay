@@ -1,12 +1,12 @@
 import { missingSteps, newDraft, toSource } from './draftSource'
 
 test('a build waits for files that are still being read', () => {
-  const form = { sources: [{ id: '1', name: 'a.pdf', link: '', pages: [{ page: 1, text: 'x' }] }], name: 'N', mode: 'cs' as const, hasPermission: true }
+  const form = { sources: [{ id: '1', name: 'a.pdf', link: '', pages: [{ page: 1, text: 'x' }] }], name: 'N', mode: 'cs' as const, isExamOver: false, hasPermission: true }
   expect(missingSteps({ ...form, isReading: true })).toEqual(['files that are still being read'])
   expect(missingSteps({ ...form, isReading: false })).toEqual([])
 })
 
-const ready = { name: 'N', mode: 'cs' as const, hasPermission: true, isReading: false }
+const ready = { name: 'N', mode: 'cs' as const, isExamOver: false, hasPermission: true, isReading: false }
 const scan = newDraft('scan.pdf', [{ page: 1, text: '' }], '', new File(['x'], 'scan.pdf'))
 
 test('a build needs at least one page with text', () => {

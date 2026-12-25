@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, vi } from 'vitest'
-import { db, reviewCard } from '../../data/db'
+import { db, reviewCard, setExamDay } from '../../data/db'
 import { formatDay } from '../../lib/formatDay'
 import { addDays, localDay, newCard } from '../../lib/schedule'
 import type { Card, Note } from '../../lib/types'
@@ -32,6 +32,7 @@ function open(address = '/review') {
       <Routes>
         <Route path="/review" element={<ReviewPage />} />
         <Route path="/review/:noteId" element={<ReviewPage />} />
+        <Route path="/review/subject/:subjectId" element={<ReviewPage />} />
         <Route path="/note/:noteId" element={<NotePage />} />
       </Routes>
     </MemoryRouter>,
@@ -342,4 +343,40 @@ test('if the picked choice is no longer the right one, the card is asked again',
   await click('Save')
   expect(await screen.findByRole('button', { name: 'Wrong two' })).toBeInTheDocument()
   expect(await db.reviews.count()).toBe(0)
+})
+
+test('Review this subject shows all its cards and no others, also after Show me where', async () => {
+  await db.subjects.put({ id: 's2', name: 'Anatomy', mode: 'nursing', examFormat: '' })
+  await db.cards.bulkPut([
+    ...Array.from({ length: 25 }, (_, i) => card(`c${i + 10}`)),
+    card('other', { subjectId: 's2', noteId: 'n9' }),
+  ])
+  open('/review/subject/s1')
+  expect(await screen.findByText('25 left')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Stop' })).toHaveAttribute('href', '/')
+  await click('Show answer')
+  await click(/^Again/)
+  await userEvent.click(await screen.findByRole('link', { name: 'Show me where' }))
+  expect(await screen.findByRole('link', { name: 'Back to review' })).toHaveAttribute('href', '/review/subject/s1')
+})
+
+test('finishing a subject names it and lists only its topics', async () => {
+  await db.cards.put(card('a'))
+  open('/review/subject/s1')
+  await click('Show answer')
+  await click(/^Good/)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Done with Networks' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Alpha' })).toBeInTheDocument()
+})
+
+test('with an exam ahead, the ratings show the real gap, and "done" on the last day', async () => {
+  await setExamDay('s1', addDays(today, 5))
+  await db.cards.put(card('a', { startedOn: '2026-01-01', gapDays: 4, reviewedAt: 1 }))
+  open()
+  await click('Show answer')
+  expect(screen.getByRole('button', { name: /^Hard/ })).toHaveTextContent('Hard4 days')
+  expect(screen.getByRole('button', { name: /^Good/ })).toHaveTextContent('Good4 days')
+  await setExamDay('s1', addDays(today, 1))
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Good/ })).toHaveTextContent('Gooddone'))
+  expect(screen.getByRole('button', { name: /^Again/ })).toHaveTextContent('Againtoday')
 })

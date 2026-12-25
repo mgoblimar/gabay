@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { act, screen, waitFor } from '@testing-library/react'
+import { fireEvent, act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, vi } from 'vitest'
 import { addSamplesOnce, db, deleteSubject } from '../../data/db'
@@ -212,4 +212,23 @@ test('a subject deleted meanwhile is no longer chosen', async () => {
   await deleteSubject('sample-nursing')
   open()
   expect(await screen.findByLabelText('Subject name')).toHaveValue('')
+})
+
+test('a new subject can have an exam date, but not one in the past', async () => {
+  open()
+  await fillForm()
+  const field = screen.getByLabelText(/When is the exam/)
+  fireEvent.change(field, { target: { value: '2020-01-01' } })
+  expect(buildButton()).toBeDisabled()
+  expect(screen.getByText('Still needed: an exam date that is not over yet.')).toBeInTheDocument()
+  fireEvent.change(field, { target: { value: '2999-01-08' } })
+  await user.click(buildButton())
+  expect(buildMock.mock.calls[0]![0].subject).toMatchObject({ examDay: '2999-01-08' })
+})
+
+test('without an exam date the subject has none', async () => {
+  open()
+  await fillForm()
+  await user.click(buildButton())
+  expect(buildMock.mock.calls[0]![0].subject).not.toHaveProperty('examDay')
 })

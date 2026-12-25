@@ -23,6 +23,8 @@ export interface AddNotesForm {
   sources: DraftSource[]
   name: string
   mode: CourseMode | undefined
+  /** The chosen exam date is in the past. */
+  isExamOver: boolean
   hasPermission: boolean
   /** A file is still being downloaded or read. */
   isReading: boolean
@@ -45,7 +47,7 @@ export const isBadLink = (link: string) => link.trim() !== '' && !safeLink(link)
 export const totalChars = (sources: DraftSource[]) => countChars(sources.flatMap((source) => source.pages))
 
 /** What the student still has to do, in the order of the form. */
-export function missingSteps({ sources, name, mode, hasPermission, isReading }: AddNotesForm): string[] {
+export function missingSteps({ sources, name, mode, isExamOver, hasPermission, isReading }: AddNotesForm): string[] {
   const isWaiting = isReading || sources.some((source) => source.isBeingRead)
   return [
     isWaiting && 'files that are still being read',
@@ -55,6 +57,7 @@ export function missingSteps({ sources, name, mode, hasPermission, isReading }: 
     sources.some((source) => isBadLink(source.link)) && 'a working link',
     name.trim() === '' && 'a subject name',
     !mode && 'a course',
+    isExamOver && 'an exam date that is not over yet',
     !hasPermission && 'your permission tick',
   ].filter((step) => step !== false)
 }

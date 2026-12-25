@@ -1,4 +1,4 @@
-import { nextReviewDay, reviewQueue } from '../../lib/schedule'
+import { nextReviewDay, reviewQueue, type ExamDays } from '../../lib/schedule'
 import { scoreTopics, type TopicScore } from '../../lib/score'
 import type { Card, Day, Note, Review } from '../../lib/types'
 import { findLinks } from './layoutMap'
@@ -12,7 +12,7 @@ export interface MapTopic extends TopicScore {
 }
 
 /** One subject's topics, weakest first. */
-export function mapTopics(notes: Note[], reviews: Review[], cards: Card[], today: Day): MapTopic[] {
+export function mapTopics(notes: Note[], reviews: Review[], cards: Card[], today: Day, exams: ExamDays): MapTopic[] {
   const links = findLinks(notes)
   const titleOf = (id: string) => notes.find((note) => note.id === id)!.title
   return scoreTopics(notes, reviews).map((topic) => {
@@ -20,8 +20,8 @@ export function mapTopics(notes: Note[], reviews: Review[], cards: Card[], today
     const own = cards.filter((card) => card.noteId === id)
     return {
       ...topic,
-      dueCount: reviewQueue(own, notes, today, Infinity).length,
-      nextDay: nextReviewDay(own, today),
+      dueCount: reviewQueue(own, notes, today, Infinity, exams).length,
+      nextDay: nextReviewDay(own, today, exams),
       linkedWith: links.filter((pair) => pair.includes(id)).map(([a, b]) => titleOf(a === id ? b : a)),
     }
   })

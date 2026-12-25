@@ -3,19 +3,22 @@ import { Link } from 'react-router'
 import { useReviewsSince } from '../../data/db'
 import { countOf } from '../../lib/countOf'
 import { formatDay } from '../../lib/formatDay'
-import { nextReviewDay } from '../../lib/schedule'
+import { nextReviewDay, type ExamDays } from '../../lib/schedule'
 import type { Card, Day, Note, Review } from '../../lib/types'
-import { useReviewQueue } from './useReview'
+import { useReviewQueue, type ReviewScope } from './useReview'
 
 interface ReviewDoneProps {
   cards: Card[]
   notes: Note[]
+  exams: ExamDays
   today: Day
-  noteId: string | undefined
+  scope: ReviewScope
+  /** The name of the note or subject that was asked for. */
+  about: string | undefined
 }
 
 /** Nothing left to review: what was done today, and when to come back. */
-export function ReviewDone({ cards, notes, today, noteId }: ReviewDoneProps) {
+export function ReviewDone({ cards, notes, exams, today, scope: { noteId, subjectId }, about }: ReviewDoneProps) {
   const reviews = useReviewsSince(today)
   const leftElsewhere = useReviewQueue()?.queue.length ?? 0
   const heading = useRef<HTMLHeadingElement>(null)
@@ -23,13 +26,13 @@ export function ReviewDone({ cards, notes, today, noteId }: ReviewDoneProps) {
   useEffect(() => heading.current?.focus(), [isLoaded])
 
   if (!reviews) return null
-  const topics = topicsOf(reviews, notes).filter(({ note }) => !noteId || note.id === noteId)
-  const next = nextReviewDay(cards, today)
+  const topics = topicsOf(reviews, notes).filter(({ note }) => (!noteId || note.id === noteId) && (!subjectId || note.subjectId === subjectId))
+  const next = nextReviewDay(cards, today, exams)
 
   return (
     <div className="review review-done">
       <h1 ref={heading} tabIndex={-1}>
-        {headingFor(cards.length, topics.length, noteId ? topics[0]?.note.title : undefined)}
+        {headingFor(cards.length, topics.length, about)}
       </h1>
       {cards.length === 0 && <p>Cards are made with your notes. Older notes have a “Make cards” button at the end.</p>}
       {topics.length > 0 && (
@@ -47,7 +50,7 @@ export function ReviewDone({ cards, notes, today, noteId }: ReviewDoneProps) {
           ))}
         </ul>
       )}
-      {next && <p>{noteId ? 'These cards come back' : 'Your next review is'} {formatDay(next, today)}.</p>}
+      {next && <p>{about ? 'These cards come back' : 'Your next review is'} {formatDay(next, today)}.</p>}
       <div className="review-actions">
         {cards.length === 0 ? (
           <Link className="button" to="/add">
@@ -70,10 +73,10 @@ export function ReviewDone({ cards, notes, today, noteId }: ReviewDoneProps) {
   )
 }
 
-function headingFor(cardCount: number, topicCount: number, noteTitle: string | undefined): string {
+function headingFor(cardCount: number, topicCount: number, about: string | undefined): string {
   if (cardCount === 0) return 'No cards yet'
-  if (noteTitle) return `Done with ${noteTitle}`
-  return topicCount > 0 ? 'Done for today' : 'Nothing to review today'
+  if (topicCount === 0) return 'Nothing to review today'
+  return about ? `Done with ${about}` : 'Done for today'
 }
 
 /** Today's reviews per topic, the ones with the most misses first. */

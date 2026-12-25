@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { deleteSubject, useNotes, usePending, useSubjects } from '../../data/db'
 import { countOf } from '../../lib/countOf'
+import { examDaysOf, reviewQueue } from '../../lib/schedule'
 import { sortNotes } from '../../lib/sortNotes'
-import type { Subject } from '../../lib/types'
+import type { Card, Day, Subject } from '../../lib/types'
 import { useBuildState } from '../add-notes/buildState'
 import { WeakTopics } from '../map/WeakTopics'
 import { useReviewQueue } from '../review/useReview'
+import { ExamDate } from './ExamDate'
 import './home.css'
 
 const MODE_NAMES = { cs: 'Computer Science', nursing: 'Nursing' } as const
@@ -51,14 +53,20 @@ export function HomePage() {
       )}
       <WeakTopics />
       {subjects.map((subject) => (
-        <SubjectSection key={subject.id} subject={subject} />
+        <SubjectSection
+          key={subject.id}
+          subject={subject}
+          cards={review.cards.filter((card) => card.subjectId === subject.id)}
+          today={review.today}
+        />
       ))}
     </div>
   )
 }
 
-function SubjectSection({ subject }: { subject: Subject }) {
+function SubjectSection({ subject, cards, today }: { subject: Subject; cards: Card[]; today: Day }) {
   const notes = sortNotes(useNotes(subject.id) ?? [])
+  const dueCount = reviewQueue(cards, notes, today, Infinity, examDaysOf([subject])).length
   const headingId = `subject-${subject.id}`
 
   return (
@@ -71,6 +79,12 @@ function SubjectSection({ subject }: { subject: Subject }) {
             Start with {notes[0].title}
           </Link>
         )}
+        {dueCount > 0 && (
+          <Link className="button button-quiet" to={`/review/subject/${subject.id}`}>
+            Review this subject ({countOf(dueCount, 'card')})
+          </Link>
+        )}
+        <ExamDate subject={subject} cards={cards} today={today} />
       </header>
       <ul className="subject-topics">
         {notes.map((note) => (

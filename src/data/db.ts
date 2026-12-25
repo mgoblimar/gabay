@@ -93,7 +93,8 @@ export async function titlesIn(subjectId: string): Promise<string[]> {
 export function saveNewBuild({ subject, sources, pending }: NewBuild): Promise<void> {
   return db.transaction('rw', db.subjects, db.sources, db.notes, db.pending, async () => {
     const titles = makeTitlesUnique(pending.map((item) => item.topic.title), await titlesIn(subject.id))
-    await db.subjects.put(subject)
+    const examDay = subject.examDay ?? (await db.subjects.get(subject.id))?.examDay // set on the home page meanwhile
+    await db.subjects.put({ ...subject, ...(examDay && { examDay }) })
     await db.sources.bulkPut(sources)
     await db.pending.bulkPut(pending.map((item, i) => ({ ...item, topic: { ...item.topic, title: titles[i]! } })))
   })
@@ -117,6 +118,14 @@ export async function retryFailedTopics(subjectId: string): Promise<void> {
     .where({ subjectId })
     .and((topic) => topic.status === 'failed')
     .modify({ status: 'waiting', error: undefined })
+}
+
+/** Cards keep their own dates, so an exam date can be moved or removed freely. */
+export function setExamDay(subjectId: string, examDay: Day | undefined): Promise<void> {
+  return db.transaction('rw', db.subjects, async () => {
+    const { examDay: _old, ...subject } = await found(db.subjects.get(subjectId))
+    await db.subjects.put({ ...subject, ...(examDay && { examDay }) })
+  })
 }
 
 export function deleteSubject(subjectId: string): Promise<void> {

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react
 import { forgetReview } from '../../data/db'
 import type { CardEdit } from '../../lib/cardDraft'
 import { countOf } from '../../lib/countOf'
-import { gapAfter } from '../../lib/schedule'
-import type { Card, Rating } from '../../lib/types'
+import { whenBack } from '../../lib/schedule'
+import type { Card, Day, Rating } from '../../lib/types'
 import { CardEditor } from '../cards/CardEditor'
 import { CardTools } from '../cards/CardTools'
 import { CardText } from './CardText'
@@ -17,6 +17,8 @@ const RATINGS: { rating: Rating; name: string }[] = [
 
 interface CardViewProps {
   card: Card
+  /** The exam it has to be ready for, if there is one ahead. */
+  examDay: Day | undefined
   /** The note, opened at the paragraph that answers this card. */
   whereTo: string
   /** Saves a rating. Gives the review's id, or nothing if it was already saved. */
@@ -25,7 +27,7 @@ interface CardViewProps {
 }
 
 /** Question, then answer, then either the next card or "Why did you miss it?" */
-export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
+export function CardView({ card, examDay, whereTo, onRate, onNext }: CardViewProps) {
   const [isShown, setIsShown] = useState(false)
   const [picked, setPicked] = useState<string>()
   const [missedReview, setMissedReview] = useState<string>()
@@ -152,7 +154,7 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
           {ratings.map(({ rating, name }) => (
             <button key={rating} type="button" className="button button-quiet review-rating" onClick={() => void save(rating)}>
               {name}
-              <small>{gapName(gapAfter(card.gapDays, rating))}</small>
+              <small>{gapName(whenBack(card, rating, new Date(), examDay))}</small>
             </button>
           ))}
         </div>
@@ -182,7 +184,8 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
   )
 }
 
-const gapName = (days: number) => (days === 0 ? 'today' : countOf(days, 'day'))
+/** "done": it doesn't come back before the exam. */
+const gapName = (days: number | undefined) => (days === undefined ? 'done' : days === 0 ? 'today' : countOf(days, 'day'))
 
 interface ChoicesProps {
   choices: string[]

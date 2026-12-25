@@ -4,7 +4,7 @@ import Dexie from 'dexie'
 import { beforeEach } from 'vitest'
 import { newCard } from '../lib/schedule.js'
 import type { Card, Note, PendingTopic, Source, Subject } from '../lib/types.js'
-import { addSamplesOnce, db, deleteCard, deleteSubject, editCard, editNote, editParagraph, explainMiss, failTopic, finishTopic, forgetReview, reviewCard, saveCards, saveNewBuild, saveRewrite } from './db.js'
+import { addSamplesOnce, db, deleteCard, deleteSubject, editCard, editNote, editParagraph, explainMiss, failTopic, finishTopic, forgetReview, reviewCard, saveCards, saveNewBuild, saveRewrite, setExamDay } from './db.js'
 import { sampleVaults } from './samples/index.js'
 
 const subject: Subject = { id: 's1', name: 'Networks', mode: 'cs', examFormat: '' }
@@ -235,5 +235,29 @@ describe('correcting what the AI wrote', () => {
     await expect(editNote('gone', { summary: 'x' })).rejects.toThrow()
     await expect(editParagraph('gone', 'p1', 'x')).rejects.toThrow()
     await expect(editCard('gone', { question: 'q', answer: 'a' })).rejects.toThrow()
+  })
+})
+
+describe('the exam date', () => {
+  test('can be set, moved and removed, and changes no card', async () => {
+    await db.subjects.put(subject)
+    await db.cards.put(card)
+    await setExamDay('s1', '2027-01-08')
+    await setExamDay('s1', '2027-01-09')
+    expect(await db.subjects.get('s1')).toEqual({ ...subject, examDay: '2027-01-09' })
+    await setExamDay('s1', undefined)
+    expect(await db.subjects.get('s1')).toEqual(subject)
+    expect(await db.cards.get('c1')).toEqual(card)
+  })
+
+  test('survives adding more notes to the subject', async () => {
+    await saveNewBuild({ subject: { ...subject, examDay: '2027-01-08' }, sources: [], pending: [] })
+    await saveNewBuild({ subject, sources: [], pending: [] })
+    expect(await db.subjects.get('s1')).toMatchObject({ examDay: '2027-01-08' })
+  })
+
+  test('a subject that is gone is not brought back', async () => {
+    await expect(setExamDay('gone', '2027-01-08')).rejects.toThrow()
+    expect(await db.subjects.count()).toBe(0)
   })
 })

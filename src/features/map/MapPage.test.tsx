@@ -3,7 +3,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, vi } from 'vitest'
-import { db } from '../../data/db'
+import { db, setExamDay } from '../../data/db'
+import { formatDay } from '../../lib/formatDay'
 import { addDays, localDay, newCard } from '../../lib/schedule'
 import type { Card, Note, Rating, Review } from '../../lib/types'
 import { MapPage } from './MapPage'
@@ -170,4 +171,25 @@ test('a careless miss gives no score, and the page says why', async () => {
   await heading('Map of Networks')
   expect(rows()[0]).toHaveTextContent('No score yet')
   expect(screen.getByText(/Misread and careless misses don't count/)).toBeInTheDocument()
+})
+
+test('the whole subject can be reviewed from its map, if it has cards today', async () => {
+  await db.cards.bulkPut([card('a', 'n1'), card('b', 'n2')])
+  open()
+  expect(await screen.findByRole('link', { name: 'Review this subject (2 cards)' })).toHaveAttribute('href', '/review/subject/s1')
+  await userEvent.click(screen.getByRole('link', { name: 'Anatomy' }))
+  await heading('Map of Anatomy')
+  expect(screen.queryByRole('link', { name: /Review this subject/ })).toBeNull()
+})
+
+test('the map says the day a card comes back before the exam', async () => {
+  await setExamDay('s1', addDays(today, 2))
+  await db.reviews.bulkPut(reviews('n1', ['again', 'again', 'again']))
+  await db.cards.put(card('a', 'n1', { startedOn: '2026-01-01', gapDays: 8, reviewedAt: Date.now(), dueDate: addDays(today, 8) }))
+  open()
+  // Seen inside the last 3 days, so it is finished and no later date is promised.
+  await heading('Map of Networks')
+  expect(screen.queryByText(/Cards come back/)).toBeNull()
+  await setExamDay('s1', addDays(today, 6))
+  expect(await screen.findByText(/Cards come back/)).not.toHaveTextContent(formatDay(addDays(today, 8), today))
 })

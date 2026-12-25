@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useCardsOf, useNote, useNotes, useSources, useSubjects } from '../../data/db'
 import { linkedTitles } from '../../lib/links'
 import { sortNotes } from '../../lib/sortNotes'
 import type { Note, Source } from '../../lib/types'
+import { useEditing } from '../editing/useEditing'
 import { ReadToMe } from '../reading/ReadButtons'
 import { ReaderBar } from '../reading/ReaderBar'
 import { SpokenText } from '../reading/SpokenText'
@@ -32,15 +33,16 @@ export function NotePage() {
 }
 
 /** The missed card this note was opened for, from "Show me where". */
-function useMissedCard(noteId: string) {
+function useMissedCard({ id: noteId, subjectId }: Note) {
   const [params] = useSearchParams()
   const card = useCardsOf(noteId)?.find(({ id }) => id === params.get('card'))
-  return card && { ...card, backTo: params.get('in') === 'note' ? `/review/${noteId}` : '/review' }
+  const reviews: Record<string, string> = { note: `/review/${noteId}`, subject: `/review/subject/${subjectId}` }
+  return card && { ...card, backTo: reviews[params.get('in') ?? ''] ?? '/review' }
 }
 
 function OpenNote({ note }: { note: Note }) {
   const reader = useReader(note)
-  const missed = useMissedCard(note.id)
+  const missed = useMissedCard(note)
   const notes = useNotes(note.subjectId) ?? []
   const sources = useSources(note.subjectId) ?? []
   const subject = useSubjects()?.find((s) => s.id === note.subjectId)
@@ -119,18 +121,6 @@ function PageReference({ source, page }: { source: Source | undefined; page: num
       <span>p. {page}</span>
     </aside>
   )
-}
-
-/** Shows a part of the note or its editor. Focus returns to the button after. */
-function useEditing() {
-  const [isEditing, setIsEditing] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
-  const wasEditing = useRef(false)
-  useEffect(() => {
-    if (wasEditing.current && !isEditing) button.current?.focus()
-    wasEditing.current = isEditing
-  }, [isEditing])
-  return { isEditing, button, open: () => setIsEditing(true), close: () => setIsEditing(false) }
 }
 
 function Summary({ note }: { note: Note }) {

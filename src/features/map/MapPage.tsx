@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAllNotes, useCards, useReviews, useSubjects } from '../../data/db'
-import { localDay } from '../../lib/schedule'
+import { countOf } from '../../lib/countOf'
+import { examDaysOf, localDay } from '../../lib/schedule'
 import type { Card, Note, Review, Subject } from '../../lib/types'
 import { MapLegend } from './MapLegend'
 import { mapTopics } from './mapTopics'
@@ -72,10 +73,16 @@ function SubjectMap({ subject, notes, reviews, cards }: SubjectMapProps) {
   }
 
   const today = localDay(new Date())
-  const topics = mapTopics(own, reviews, cards, today)
+  const topics = mapTopics(own, reviews, cards, today, examDaysOf([subject]))
+  const dueCount = topics.reduce((sum, topic) => sum + topic.dueCount, 0)
   return (
     <>
       <NextToReview topics={topics} />
+      {dueCount > 0 && (
+        <Link className="button button-quiet map-review-all" to={`/review/subject/${subject.id}`}>
+          Review this subject ({countOf(dueCount, 'card')})
+        </Link>
+      )}
       <div className="map-body">
         <div>
           <MapLegend />

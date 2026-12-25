@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useSubjects } from '../../data/db'
 import { useBigDestination } from '../../lib/ai/settings'
 import { useAiStarting } from '../../lib/aiStatus'
+import { isExamOver, localDay } from '../../lib/schedule'
 import { NeedsBiggerAi } from '../settings/NeedsBiggerAi'
 import { missingSteps, toSource } from './draftSource'
 import { changeForm, changeSources, clearForm, useAddNotesDraft } from './formStore'
@@ -25,7 +26,7 @@ export function AddNotesPage() {
   const destination = useBigDestination()
   const receiver = destination || 'an AI'
   const hasPermission = allowedFor === receiver
-  const missing = missingSteps({ sources, name: subject.name, mode: subject.mode, hasPermission, isReading: reading > 0 })
+  const missing = missingSteps({ sources, name: subject.name, mode: subject.mode, isExamOver: isExamOver(subject.examDay || undefined, localDay(new Date())), hasPermission, isReading: reading > 0 })
   const isSubjectGone = loadedSubjects !== undefined && subject.existingId !== '' && !loadedSubjects.some(({ id }) => id === subject.existingId)
 
   useEffect(() => {
@@ -54,7 +55,13 @@ export function AddNotesPage() {
     const id = subject.existingId || crypto.randomUUID()
     setSearchId(
       startSearch({
-        subject: { id, name: subject.name.trim(), mode: subject.mode, examFormat: subject.examFormat.trim() },
+        subject: {
+          id,
+          name: subject.name.trim(),
+          mode: subject.mode,
+          examFormat: subject.examFormat.trim(),
+          ...(subject.examDay && { examDay: subject.examDay }),
+        },
         sources: sources.map((source) => toSource(source, id)),
       }),
     )

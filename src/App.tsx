@@ -52,6 +52,7 @@ const router = createHashRouter([
       { path: '/note/:noteId', element: <NotePage /> },
       { path: '/review', element: <ReviewPage /> },
       { path: '/review/:noteId', element: <ReviewPage /> },
+      { path: '/review/subject/:subjectId', element: <ReviewPage /> },
       { path: '/map', element: <MapPage /> },
       { path: '/map/:subjectId', element: <MapPage /> },
       { path: '/export', element: <ExportPage /> },

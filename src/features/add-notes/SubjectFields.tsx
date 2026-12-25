@@ -7,9 +7,11 @@ export interface SubjectDraft {
   name: string
   mode: CourseMode | undefined
   examFormat: string
+  /** Empty when there is none. An existing subject's date is changed on the home page. */
+  examDay: string
 }
 
-export const NEW_SUBJECT: SubjectDraft = { existingId: '', name: '', mode: undefined, examFormat: '' }
+export const NEW_SUBJECT: SubjectDraft = { existingId: '', name: '', mode: undefined, examFormat: '', examDay: '' }
 
 const MODES: { value: CourseMode; label: string }[] = [
   { value: 'cs', label: 'Computer Science' },
@@ -25,7 +27,7 @@ interface SubjectFieldsProps {
 export function SubjectFields({ draft, subjects, onChange }: SubjectFieldsProps) {
   const choose = (id: string) => {
     const subject = subjects.find((candidate) => candidate.id === id)
-    onChange(subject ? { existingId: id, name: subject.name, mode: subject.mode, examFormat: subject.examFormat } : NEW_SUBJECT)
+    onChange(subject ? { existingId: id, name: subject.name, mode: subject.mode, examFormat: subject.examFormat, examDay: '' } : NEW_SUBJECT)
   }
 
   return (
@@ -58,6 +60,14 @@ export function SubjectFields({ draft, subjects, onChange }: SubjectFieldsProps)
           </label>
         ))}
       </fieldset>
+      {!draft.existingId && (
+        <label>
+          <span>
+            When is the exam? <small>(optional, so every card comes back before it)</small>
+          </span>
+          <input type="date" value={draft.examDay} onChange={(event) => onChange({ ...draft, examDay: event.target.value })} />
+        </label>
+      )}
       <label>
         <span>
           What is the exam like? <small>(optional)</small>

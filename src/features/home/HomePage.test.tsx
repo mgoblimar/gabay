@@ -1,8 +1,11 @@
 import 'fake-indexeddb/auto'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach } from 'vitest'
-import { addSamplesOnce, db, reviewCard, saveNewBuild } from '../../data/db'
+import { addSamplesOnce, db, reviewCard, saveNewBuild, setExamDay } from '../../data/db'
+import { dayName, formatDay } from '../../lib/formatDay'
+import { addDays, localDay, newCard } from '../../lib/schedule'
+import type { Card } from '../../lib/types'
 import { renderAt } from '../../test/renderAt'
 import { HomePage } from './HomePage'
 
@@ -84,4 +87,69 @@ test('with nothing due, Add notes is the main button', async () => {
   open()
   expect(await screen.findByRole('link', { name: 'Add notes' })).not.toHaveClass('button-quiet')
   expect(screen.queryByRole('link', { name: /^Review/ })).toBeNull()
+})
+
+describe('the exam date', () => {
+  const today = localDay(new Date())
+  const inDays = (count: number) => addDays(today, count)
+  const card = (id: string): Card =>
+    newCard({ id, subjectId: 's1', noteId: 'n1', paragraphId: 'p', kind: 'definition', question: 'Q?', answer: 'A' }, today)
+
+  beforeEach(async () => {
+    await db.subjects.put({ id: 's1', name: 'Networks', mode: 'cs', examFormat: '' })
+    await db.cards.bulkPut(Array.from({ length: 24 }, (_, i) => card(`c${i}`)))
+  })
+
+  test('can be added, and then shows the days left and the plan', async () => {
+    open()
+    await userEvent.click(await screen.findByRole('button', { name: 'Add exam date' }))
+    const field = screen.getByLabelText('When is the exam?')
+    expect(field).toHaveFocus()
+    fireEvent.change(field, { target: { value: inDays(13) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText(`Exam ${formatDay(inDays(13), today)}`)).toBeInTheDocument()
+    expect(screen.getByText('13 days left')).toBeInTheDocument()
+    expect(screen.getByText(`24 new cards left: about 2 a day until ${dayName(inDays(11))}.`)).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Review 2 cards' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change exam date' })).toHaveFocus()
+  })
+
+  test('a past or missing date is refused with a reason', async () => {
+    open()
+    await userEvent.click(await screen.findByRole('button', { name: 'Add exam date' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a date.')
+    fireEvent.change(screen.getByLabelText('When is the exam?'), { target: { value: inDays(-1) } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('That day is over. Choose today or later.')
+    expect(await db.subjects.get('s1')).not.toHaveProperty('examDay')
+  })
+
+  test('can be removed', async () => {
+    await setExamDay('s1', inDays(5))
+    open()
+    await userEvent.click(await screen.findByRole('button', { name: 'Change exam date' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove date' }))
+    expect(await screen.findByRole('button', { name: 'Add exam date' })).toHaveFocus()
+    expect(await db.subjects.get('s1')).not.toHaveProperty('examDay')
+  })
+
+  test('the last days say so in plain words', async () => {
+    await setExamDay('s1', inDays(1))
+    open()
+    expect(await screen.findByText('Exam tomorrow')).toBeInTheDocument()
+    expect(screen.getByText('24 new cards left, all for today.')).toBeInTheDocument()
+    await setExamDay('s1', today)
+    expect(await screen.findByText('Exam today')).toBeInTheDocument()
+    expect(screen.queryByText(/new cards left/)).toBeNull()
+  })
+
+  test('after the exam it asks for the next one, and the cards leave the daily review', async () => {
+    await setExamDay('s1', inDays(-1))
+    open()
+    expect(await screen.findByText('Exam done')).toBeInTheDocument()
+    expect(screen.getByText('Its cards left your daily review. Add the next exam date to bring them back.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add next exam date' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Review \d/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Review this subject (24 cards)' })).toHaveAttribute('href', '/review/subject/s1')
+  })
 })

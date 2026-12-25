@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useCardsOf } from '../../data/db'
+import { useCardsOf, useSubjects } from '../../data/db'
 import { useAiStarting } from '../../lib/aiStatus'
 import { countOf } from '../../lib/countOf'
 import { formatDay } from '../../lib/formatDay'
-import { localDay, nextReviewDay, reviewQueue } from '../../lib/schedule'
+import { examDaysOf, localDay, nextReviewDay, reviewQueue, type ExamDays } from '../../lib/schedule'
 import type { Card, Note } from '../../lib/types'
 import { useCardMaking } from '../add-notes/cardMaking'
 import { makeCards } from '../add-notes/makeCards'
@@ -13,13 +13,14 @@ import { CardList } from '../cards/CardList'
 /** The end of a note: review its cards, or make them if it has none. */
 export function NoteCards({ note }: { note: Note }) {
   const cards = useCardsOf(note.id)
-  if (!cards) return null // still loading
+  const subjects = useSubjects()
+  if (!cards || !subjects) return null // still loading
   return (
     <section className="note-cards" aria-labelledby="note-cards">
       <h2 id="note-cards">Cards</h2>
       {cards.length > 0 ? (
         <>
-          <ReviewCards note={note} cards={cards} />
+          <ReviewCards note={note} cards={cards} exams={examDaysOf(subjects)} />
           <AllCards cards={cards} />
         </>
       ) : (
@@ -42,11 +43,11 @@ function AllCards({ cards }: { cards: Card[] }) {
   )
 }
 
-function ReviewCards({ note, cards }: { note: Note; cards: Card[] }) {
+function ReviewCards({ note, cards, exams }: { note: Note; cards: Card[]; exams: ExamDays }) {
   const today = localDay(new Date())
-  const due = reviewQueue(cards, [note], today, Infinity).length
+  const due = reviewQueue(cards, [note], today, Infinity, exams).length
   if (due === 0) {
-    const next = nextReviewDay(cards, today)
+    const next = nextReviewDay(cards, today, exams)
     return (
       <p>
         {countOf(cards.length, 'card')}. {next && `The next review is ${formatDay(next, today)}.`}
