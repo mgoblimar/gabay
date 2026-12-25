@@ -304,9 +304,10 @@ the note does not mention.
 | Gemma 3 4B, Ollama, two looks | 13 of 18 | 1 of 18 |
 | Qwen3.5 2B, in the browser | 11 of 18 | 2 of 18 |
 
-Only the 4B row was measured with the finished feature. The other two used the same
-questions before they were built in. We wrote the sentences ourselves, in English, so
-real notes may score lower.
+The first two rows were measured with the finished feature, the 2B row with one of its
+two questions before it was built in. Our server's model also got 20 Taglish and 4
+Bisaya sentences right, in 1 to 3 seconds each. We wrote all the sentences ourselves
+about the sample notes, so real notes may score lower.
 
 Telling a student that a right answer is wrong does the most harm. So the AI checks one
 fact at a time and must quote the note. Plain code looks for that quote in the note. If
