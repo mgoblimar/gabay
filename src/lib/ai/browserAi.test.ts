@@ -98,6 +98,23 @@ test('an unused model leaves memory after a while, also right after its download
   vi.useRealTimers()
 })
 
+test('starts the model again after a few answers, because each one leaves some memory behind', async () => {
+  await ai.downloadModel('qwen-2b')
+  fake.exit.mockClear()
+  for (let answers = 0; answers < 8; answers++) await ai.completeInBrowser(request)
+  expect(fake.loadModel).toHaveBeenCalledTimes(1)
+  await ai.completeInBrowser(request)
+  expect(fake.exit).toHaveBeenCalledTimes(1)
+  expect(fake.loadModel).toHaveBeenCalledTimes(2)
+  await ai.completeInBrowser(request)
+  expect(fake.loadModel).toHaveBeenCalledTimes(2) // it counts from zero again
+})
+
+test('keeps no copies of earlier prompts', async () => {
+  await ai.downloadModel('qwen-2b')
+  expect(fake.loadModel.mock.calls[0]![1]).toMatchObject({ n_ctx_checkpoints: 0, cache_idle_slots: false })
+})
+
 test('requests wait in line, because the model does one thing at a time', async () => {
   await ai.downloadModel('qwen-2b')
   let finish = (_: unknown) => {}

@@ -11,6 +11,9 @@ import { changeAiSettings, readAiSettings } from './settings.js'
 
 /** Room for the prompt and the answer. More would need more memory. */
 const CONTEXT_TOKENS = 4096
+/** Every answer leaves 20 to 40 MB behind that only a restart gives back. Without
+    one, a long review filled the tab's memory until Chrome closed the page. */
+const ANSWERS_BEFORE_RESTART = 8
 /** A loaded model holds 1 to 2 GB of memory. Loading it again takes seconds. */
 const IDLE_MS = 5 * 60 * 1000
 
@@ -37,6 +40,7 @@ export const useBrowserAi = () => useSyncExternalStore(subscribe, readBrowserAi)
 
 let engine: Wllama | undefined
 let loadedModel: BrowserModelId | undefined
+let answersSinceStart = 0
 let idleTimer: ReturnType<typeof setTimeout> | undefined
 let download: AbortController | undefined
 
@@ -55,6 +59,7 @@ async function unload(): Promise<void> {
   const old = engine
   engine = undefined
   loadedModel = undefined
+  answersSinceStart = 0
   await old?.exit()
 }
 
@@ -128,7 +133,7 @@ export async function deleteModel(id: BrowserModelId): Promise<void> {
 }
 
 async function load(id: BrowserModelId): Promise<Wllama> {
-  if (loadedModel === id && engine) return engine
+  if (loadedModel === id && engine && answersSinceStart < ANSWERS_BEFORE_RESTART) return engine
   await unload()
   const file = await findFile(id)
   if (!file) {
@@ -138,7 +143,14 @@ async function load(id: BrowserModelId): Promise<Wllama> {
   const wllama = await getEngine()
   setState({ phase: 'loading', model: id })
   try {
-    await wllama.loadModel(file, { n_ctx: CONTEXT_TOKENS, n_gpu_layers: 0, n_parallel: 1 })
+    await wllama.loadModel(file, {
+      n_ctx: CONTEXT_TOKENS,
+      n_gpu_layers: 0,
+      n_parallel: 1,
+      // No copies of earlier prompts: Gabay never goes back to one.
+      n_ctx_checkpoints: 0,
+      cache_idle_slots: false,
+    })
     loadedModel = id
     return wllama
   } catch (cause) {
@@ -164,6 +176,7 @@ export function completeInBrowser(request: ChatRequest, signal?: AbortSignal): P
     const wllama = await load(readAiSettings().browserModel)
     signal?.throwIfAborted()
     clearTimeout(idleTimer)
+    answersSinceStart++
     try {
       // Without thinking first: that takes minutes on a laptop.
       const answer = await wllama.createChatCompletion({ ...request, abortSignal: signal, chat_template_kwargs: { enable_thinking: false } })
