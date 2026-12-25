@@ -248,3 +248,34 @@ starts with a voice on the device when there is one, and labels the online ones.
 ## The display choice is not in the database
 It must be known before the first page is drawn, and the database answers too late.
 So it is in localStorage, a small storage the browser can read at once.
+
+## One function for every AI job
+Each job has a prompt, a shape for the answer, and a size. "Explain my mistake" is
+small. Notes, cards and Taglish are big. Small jobs run in the browser when that model
+is on. Big ones go to the bigger AI in Settings, and the app says so if there is none.
+
+## Two browser models, and the bigger one is the default
+Both run on the processor with wllama. Measured in Chrome with 8 threads (Ryzen 7 4800H):
+
+| Model | Download | Start | Writes |
+|---|---|---|---|
+| Qwen3.5 2B | 1.28 GB | 2 to 3 s | 11 to 14 words or word parts a second |
+| Qwen3.5 0.8B | 0.53 GB | 2 to 5 s | 10 to 32 |
+
+The graphics card did not make writing faster, so we don't use it. The 0.8B model once
+told a student the reverse of the note, so Settings warns about it. The right answer
+from the card always stays on screen above the AI's text.
+
+The download can be cancelled and carries on later. If the browser clears the file,
+Gabay asks before it downloads again. Safari would need code from another site, so
+the browser model is not offered a way to run there.
+
+## A header that allows more threads
+Chrome only gives a page several threads when it is isolated. The usual headers for
+that break Google's sign-in window. `Document-Isolation-Policy` does not, but only
+Chrome and Edge know it. Other browsers use one thread, which is about 3 times slower.
+
+## "Explain my mistake" needs the student's answer
+Without it, the small model only repeated the right answer. So a card without choices
+asks what the student answered. The explanation may not contain a number that is not on
+the card or in the note.

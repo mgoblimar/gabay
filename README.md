@@ -21,6 +21,9 @@ Life".
 - Read to me: a note is read aloud and the current sentence is marked
 - Easier to read: cream page, wider spacing and bigger text on every page
 - Explain simpler: any paragraph of text in simple English, Taglish or Bisaya
+- Explain my mistake: the AI compares your wrong answer with the note
+- Choose your AI: ours, a small one inside your browser, Ollama or LM Studio, your own
+  server, or none
 - Take everything with you as an Obsidian vault or an Anki deck
 - Computer Science and Nursing modes, with a sample vault for each
 - Notes stay in your browser. No account needed
@@ -58,7 +61,8 @@ npm run e2e         # full run in Chrome, laptop and phone sizes
 | `src/features` | One folder per screen |
 | `src/lib` | Plain logic: the card schedule, topic scores, links, reading aloud, exports |
 | `src/data` | Browser storage and the sample vaults |
-| `api`, `server` | The four AI routes, their prompts and limits |
+| `src/lib/ai` | Every AI job, its prompt, and who runs it |
+| `api`, `server` | The AI routes and their limits |
 | `ai-server` | Gemma on Modal |
 
 [docs/decisions.md](docs/decisions.md) explains why things are built this way.
@@ -71,7 +75,9 @@ npm run e2e         # full run in Chrome, laptop and phone sizes
   the tests and the text and cards of both sample vaults.
 - **Inside the app:** Gemma 4, an open model we run on Modal, writes the notes,
   the flashcards and the simpler explanations. AI can be wrong, so every paragraph
-  shows the page it came from. "Read to me" uses the voices of the browser.
+  shows the page it came from.
+  In Settings a student can pick another AI. The small ones that run in the browser
+  are Qwen3.5 2B and 0.8B (Apache 2.0), through wllama. "Read to me" uses the voices of the browser.
 
 We looked at apps on Mobbin for layout ideas. The visual design is our own.
 

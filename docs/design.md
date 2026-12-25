@@ -63,8 +63,9 @@ A was chosen because judges can open a link and start immediately.
 | Hosting | Vercel | Hosts the site and the server functions together |
 | Tests | Vitest, plus one Playwright run of the main flow | |
 
-The AI sits behind one file, `server/ai.ts`, so the provider can be swapped with
-environment variables. Muse Spark through Meta's API is the backup. The Gemma
+Every AI feature calls one function, `runJob` in `src/lib/ai`. Settings decide who does
+the work: our server, a small model in the browser, Ollama or LM Studio, or the
+student's own server. Our server's provider is swapped with environment variables. Muse Spark through Meta's API is the backup. The Gemma
 server sleeps when idle to save credits, so the first build after a quiet period
 waits a few minutes; the app says so and keeps checking. A mock mode returns fixed answers for development and tests.
 
@@ -220,7 +221,8 @@ in the demo. If it isn't good enough, the demo uses English and Taglish.
 
 ## 10. Safety and privacy
 
-- The AI key exists only in server environment variables.
+- Our AI key exists only in server environment variables. A key a student types for
+  their own server stays in their browser and goes only to that server.
 - Server functions check input shape and size and limit requests per visitor.
   That limit is basic and can be bypassed, so there is also a switch that turns
   AI off. The sample vaults keep working when it is off.
@@ -228,6 +230,9 @@ in the demo. If it isn't good enough, the demo uses English and Taglish.
   tells students to check that they may upload their course materials.
 - Uploaded text is treated as material to summarize, never as instructions.
   AI output is shown as text, never as raw HTML.
+- To reach a student's own AI, the live site may connect to any https address and to
+  the student's computer. That makes the security policy looser than before, so AI
+  text is never shown as HTML.
 - Nursing content carries a note that it is a study aid, not clinical advice.
 - Sample vaults and the demo use only original or openly licensed material.
 
@@ -235,11 +240,12 @@ in the demo. If it isn't good enough, the demo uses English and Taglish.
 
 ```
 src/
-  features/   home, add-notes, note, review, map, export, reading
-  lib/        schedule.ts, score.ts, links.ts, extract/, export/
+  features/   home, add-notes, note, review, map, export, reading,
+              settings
+  lib/        ai/, schedule.ts, score.ts, links.ts, extract/, export/
   data/       database and sample vaults
-api/          outline.ts, note.ts, simplify.ts
-server/       ai.ts, prompts/, limits.ts
+api/          one file per AI job
+server/       ai.ts, handler.ts, limits.ts
 docs/         design.md, decisions.md
 ```
 

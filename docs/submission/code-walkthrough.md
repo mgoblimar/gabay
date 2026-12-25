@@ -36,12 +36,17 @@ The server keeps no notes. It passes text to the AI and returns the answer.
 
 ## 2. Asking the AI: `server/ai.ts`
 
-- The only file that talks to the AI. The answer must be JSON in a fixed shape.
+- The only file that talks to our AI. The answer must be JSON in a fixed shape.
 - The shape lists the labels of the pages we sent, so the AI can't cite a page that
   isn't there.
 - Our code checks the shape again. A wrong answer gets one more try, then a clear error.
 - `server/handler.ts` holds the checks every route shares: is the AI on, too many
   requests, is the request valid, is it too long.
+
+### Who runs a job: `src/lib/ai/runJob.ts`
+- Every AI feature calls `runJob`. It reads Settings and picks the provider.
+- Small jobs go to the browser model when it is on. Big jobs never do.
+- `askJson.ts` checks every answer the same way, whoever wrote it.
 
 ## 3. The card schedule: `src/lib/schedule.ts`
 
