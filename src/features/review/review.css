@@ -312,3 +312,53 @@
     border-top: 1px solid var(--rule);
   }
 }
+
+/* Set in from the card, like Explain simpler in a note. */
+.why-missed {
+  margin: 1.25rem 0 0.5rem;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--ink);
+}
+
+.why-missed label {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  font-weight: 650;
+}
+
+.why-missed input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  font-weight: 400;
+}
+
+/* Room for the buttons that stay at the bottom, when this scrolls into view. */
+.why-missed-result {
+  scroll-margin-bottom: 7rem;
+}
+
+.why-missed-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.why-missed p {
+  margin: 0.75rem 0 0;
+}
+
+.why-missed .why-missed-text {
+  font-size: 1.125em;
+}
+
+.why-missed .why-missed-notice {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

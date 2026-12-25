@@ -1,7 +1,8 @@
 import { useState, type Ref } from 'react'
 import { Link } from 'react-router'
 import { explainMiss } from '../../data/db'
-import type { MissReason } from '../../lib/types'
+import type { Card, MissReason } from '../../lib/types'
+import { WhyMissed } from './WhyMissed'
 
 const REASONS: { reason: MissReason; name: string; hint: string }[] = [
   { reason: 'misread', name: 'Misread', hint: 'I read it wrong' },
@@ -12,13 +13,16 @@ const REASONS: { reason: MissReason; name: string; hint: string }[] = [
 interface MissedCardProps {
   ref: Ref<HTMLDivElement>
   reviewId: string
+  card: Card
+  /** The wrong choice, for a card with choices. */
+  picked: string | undefined
   whereTo: string
   onNext: () => void
 }
 
 /** The reason decides what to do next: read the paragraph, or just carry on.
     Answering is optional, so both ways forward are always there. */
-export function MissedCard({ ref, reviewId, whereTo, onNext }: MissedCardProps) {
+export function MissedCard({ ref, reviewId, card, picked, whereTo, onNext }: MissedCardProps) {
   const [chosen, setChosen] = useState<MissReason>()
   const [hasProblem, setHasProblem] = useState(false)
   const isCareless = chosen === 'careless'
@@ -51,6 +55,7 @@ export function MissedCard({ ref, reviewId, whereTo, onNext }: MissedCardProps) 
           </p>
         )}
       </div>
+      <WhyMissed card={card} picked={picked} />
       <div className="review-actions">
         <Link className={isCareless ? 'button button-quiet' : 'button'} to={whereTo}>
           Show me where

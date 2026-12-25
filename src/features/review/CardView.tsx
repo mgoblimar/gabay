@@ -126,7 +126,7 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
       )}
 
       {missedReview && (
-        <MissedCard ref={stepName === 'missed' ? (step as Ref<HTMLDivElement>) : null} reviewId={missedReview} whereTo={whereTo} onNext={onNext} />
+        <MissedCard ref={stepName === 'missed' ? (step as Ref<HTMLDivElement>) : null} reviewId={missedReview} card={card} picked={picked} whereTo={whereTo} onNext={onNext} />
       )}
 
       {!missedReview && !isWrong && (
