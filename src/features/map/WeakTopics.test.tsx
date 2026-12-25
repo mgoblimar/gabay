@@ -26,19 +26,19 @@ beforeEach(async () => {
 
 test('shows the three weakest topics of all subjects, with percentage and subject', async () => {
   await db.reviews.bulkPut([
-    review('a', 'good'), review('a', 'again', 1), // 50%
-    review('b', 'again'), // 0%
+    review('a', 'good'), review('a', 'again', 1), review('a', 'good', 2), review('a', 'again', 3), // 50%
+    review('b', 'again'), review('b', 'again', 1), review('b', 'again', 2), // 0%
     review('c', 'good'), review('c', 'good', 1), review('c', 'again', 2), // 67%
     review('d', 'good'), review('d', 'good', 1), review('d', 'good', 2), review('d', 'again', 3), // 75%
-    review('e', 'good'), // strong
+    review('e', 'again'), review('e', 'again', 1), // too few answers to say
   ])
   renderAt('/', '/', page)
   await screen.findByRole('heading', { level: 2, name: 'Weakest topics' })
   const rows = screen.getAllByRole('listitem')
   expect(rows).toHaveLength(3)
-  expect(rows[0]).toHaveTextContent('Topic b0% weakAnatomy')
-  expect(rows[1]).toHaveTextContent('Topic a50% okayNetworks')
-  expect(rows[2]).toHaveTextContent('Topic c67% okay')
+  expect(rows[0]).toHaveTextContent('Topic bWeak: 0% GoodAnatomy')
+  expect(rows[1]).toHaveTextContent('Topic aOkay: 50% GoodNetworks')
+  expect(rows[2]).toHaveTextContent('Topic cOkay: 67% Good')
   expect(screen.getByRole('link', { name: 'Topic b' })).toHaveAttribute('href', '/note/b')
 })
 

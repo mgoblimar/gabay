@@ -54,18 +54,18 @@ const heading = (name: string) => screen.findByRole('heading', { level: 1, name 
 const rows = () => within(screen.getByRole('region', { name: 'Topics, weakest first' })).getAllByRole('listitem')
 
 test('the list shows topics weakest first, with the percentage and level in words', async () => {
-  await db.reviews.bulkPut([...reviews('n1', ['good']), ...reviews('n2', ['again', 'again', 'good'])])
+  await db.reviews.bulkPut([...reviews('n1', ['good', 'good', 'good']), ...reviews('n2', ['again', 'again', 'good']), ...reviews('n3', ['good'])])
   open()
   await heading('Map of Networks')
   expect(rows().map((row) => within(row).getAllByRole('link')[0]!.textContent)).toEqual(['Switching', 'Routing', 'Subnets'])
-  expect(rows()[0]).toHaveTextContent('33% weak')
-  expect(rows()[1]).toHaveTextContent('100% strong')
-  expect(rows()[2]).toHaveTextContent('No score yet')
+  expect(rows()[0]).toHaveTextContent('Weak: 33% Good')
+  expect(rows()[1]).toHaveTextContent('Strong: 100% Good')
+  expect(rows()[2]).toHaveTextContent('Score after 2 more answers')
   expect(rows()[1]).toHaveTextContent('Linked with Switching')
 })
 
 test('Review these opens the weakest topic that has cards today', async () => {
-  await db.reviews.bulkPut([...reviews('n1', ['again']), ...reviews('n2', ['good', 'again'])])
+  await db.reviews.bulkPut([...reviews('n1', ['again', 'again', 'again']), ...reviews('n2', ['good', 'again', 'again'])])
   await db.cards.bulkPut([
     card('a', 'n1', { startedOn: '2026-01-01', dueDate: addDays(today, 1) }),
     card('b', 'n2'),
@@ -78,7 +78,7 @@ test('Review these opens the weakest topic that has cards today', async () => {
 })
 
 test('when no weak topic has cards today, the button offers the note instead of an empty review', async () => {
-  await db.reviews.bulkPut(reviews('n1', ['again']))
+  await db.reviews.bulkPut(reviews('n1', ['again', 'again', 'again']))
   await db.cards.put(card('a', 'n1', { startedOn: '2026-01-01', dueDate: addDays(today, 3) }))
   open()
   expect(await screen.findByRole('link', { name: 'Read Routing' })).toHaveAttribute('href', '/note/n1')
@@ -94,9 +94,19 @@ test('before any review, the page says what will appear and points to the review
 })
 
 test('when every reviewed topic is strong, the page says so', async () => {
-  await db.reviews.bulkPut(reviews('n1', ['good']))
+  await db.reviews.bulkPut(reviews('n1', ['good', 'good', 'good']))
   open()
-  expect(await screen.findByText(/No weak topics right now/)).toBeInTheDocument()
+  expect(await screen.findByText(/No weak topics so far. 1 of 3 topics has a score, and it is Strong./)).toBeInTheDocument()
+})
+
+test('one answer is too early for a verdict, and the page says what is needed', async () => {
+  await db.reviews.bulkPut(reviews('n1', ['good']))
+  await db.cards.put(card('a', 'n2'))
+  open()
+  await heading('Map of Networks')
+  expect(screen.queryByText(/No weak topics/)).toBeNull()
+  expect(screen.getByText(/After 3 answers in a topic, you see if it is weak/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Start reviewing' })).toHaveAttribute('href', '/review/n2')
 })
 
 test('tapping a bubble opens its note, and the drawing adds nothing to the tab order', async () => {

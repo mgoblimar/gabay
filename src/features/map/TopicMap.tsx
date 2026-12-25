@@ -52,7 +52,7 @@ function TopicBubble({ bubble: { note, radius, x, y }, topic }: { bubble: Bubble
         </text>
       ))}
       <text x={x} y={firstLine + lines.length * LINE_HEIGHT}>
-        {topic?.score === undefined ? 'No score' : `${percentOf(topic.score)}%`}
+        {topic?.score === undefined ? 'No score' : `${percentOf(topic.score)}% Good`}
       </text>
     </Link>
   )
