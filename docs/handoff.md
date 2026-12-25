@@ -12,7 +12,7 @@ help a tired student the week before an exam?
 The owner's rules are in `CLAUDE.md`. Every screen, and how to reach it, is in `FEATURES.md`.
 
 ## State
-- Live: everything up to `bad4183`. Run `git log origin/main..` to see what is not pushed.
+- Live: everything up to `7335095`. Run `git log origin/main..` to see what is not pushed.
 - 656 unit tests and 44 browser tests passed after hole 2.
 - The hosted AI (Gemma 4 on Modal, `ai-server/gemma.py`) sleeps after 3 idle minutes and
   takes about 3 minutes to wake.
@@ -50,11 +50,11 @@ site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes
    notes, or Home). No card is planned for exam day or later, new cards are spread over
    the days left, and "Review this subject" is on Home and the map. After the exam its
    cards leave the daily review. See "The exam date bends the schedule" in `decisions.md`.
-3. **Notes can be lost, and can't move to another device.** Seen: everything is in one
-   browser. Export goes to Obsidian and Anki, but nothing comes back in. Safari can clear
-   a site's storage after 7 days without a visit.
-   *Done when:* "Download a backup" and "Restore a backup" work, including review dates.
-   Check the file with Zod, and never overwrite without asking.
+3. **Done (2026-12-26): backup and restore.** "Backup and export" saves everything in one
+   .json file and restores it, review dates included. A subject that differs is only replaced
+   if the student picks the backup. Home reminds after 7 days if something changed. Reviews
+   made on two devices are not merged. A change to what is stored also needs a change in
+   `src/lib/backup.ts`, or it is missing from backups.
 4. **Done (2026-12-25): the Add notes form survives moving between pages.** Files and
    pictures go on being read meanwhile. A refresh or a closed tab still empties it.
 5. **Done (2026-12-25): clearer scores.** A label says "Weak: 0% Good", a topic gets a score
@@ -118,7 +118,7 @@ More features don't raise the bar. Making these true does.
 ## Order of work
 The dates are proposed targets, not promises.
 1. **Trust:** holes 1, 4 and 5. Done.
-2. **The exam promise:** hole 2 is done. Next, holes 3 and 6. Aim to have 1 and 2 done by January 4.
+2. **The exam promise:** holes 2 and 3 are done. Next, hole 6. Aim to have 1 and 2 done by January 4.
 3. **Watch 2 or 3 classmates** use it with their own files. Fix what stops them first.
 4. **Better notes and a better first visit:** holes 7 to 17, ordered by what the
    classmates struggled with. Measure prompt changes before keeping them.

@@ -82,7 +82,16 @@ opens another page meanwhile, a line at the top says how it is going. If it fail
 ## The browser is asked to keep the notes
 Browsers may clear stored data when space runs low, and Safari can after seven days
 without a visit. After the first build Gabay asks for storage that stays. The browser
-can refuse, so exporting a copy still matters.
+can refuse, so Home reminds the student to download a backup.
+
+## A backup is restored by whole subjects
+A subject that is different here and in the file is either kept or replaced. Merging two
+review histories is easy to get subtly wrong, and a wrong review date is hard to notice.
+The side reviewed last is picked first, and nothing changes until Restore is pressed.
+
+The file is checked completely before any of it is used, and saved in one step, so a
+damaged file or a full disk changes nothing. Gabay also reads each backup back before
+handing it out. AI keys are left out, because students may share or upload the file.
 
 ## The live site may only load from a short list
 `vercel.json` tells browsers to run scripts and send data only to our own address and

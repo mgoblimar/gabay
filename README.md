@@ -29,6 +29,7 @@ Life".
   not match the note, next to the note's own line
 - Choose your AI: ours, a small one inside your browser, Ollama or LM Studio, your own
   server, or none
+- Back up everything in one file, and restore it on any device, review dates included
 - Take everything with you as an Obsidian vault or an Anki deck
 - Computer Science and Nursing modes, with a sample vault for each
 - Notes stay in your browser. No account needed

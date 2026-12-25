@@ -61,10 +61,14 @@ To try things without AI, use the samples: `/note/sample-cs-note-4`, `/map/sampl
   topic. A topic has no score until it has 3 answers.
 - **Files:** `map/MapPage.tsx`, `TopicMap.tsx`, `NextToReview.tsx`, `src/lib/score.ts`
 
-## Export * `/export`
-- **Reach:** sidebar > Export.
-- **Click:** What to export, then Download vault (Obsidian .zip) or Download deck (Anki .txt).
-- **Files:** `export/ExportPage.tsx`, `ExportChoice.tsx`, `src/lib/export/`
+## Backup and export * `/export`
+- **Reach:** sidebar > Backup and export, or the reminder on Home (7 days after the last backup,
+  if the student's own notes changed).
+- **Backup:** Download backup (.json). Choose a backup file shows what is in it. For a subject that
+  differs, pick Keep what's here or Use the backup, then Restore.
+- **Export:** What to export, then Download vault (Obsidian .zip) or Download deck (Anki .txt).
+- **Files:** `export/ExportPage.tsx`, `ExportChoice.tsx`, `RestorePart.tsx`, `RestorePlan.tsx`,
+  `src/lib/backup.ts` (file and checks), `src/data/backup.ts` (reading and saving), `src/lib/export/`
 
 ## Settings * `/settings`
 - **Reach:** sidebar > Settings.
@@ -75,4 +79,4 @@ To try things without AI, use the samples: `/note/sample-cs-note-4`, `/map/sampl
 ## On every screen
 - **Sidebar and phone menu:** `shell/Shell.tsx`, `Sidebar.tsx`. Page addresses: `src/App.tsx`.
 - **Display** (in the sidebar): Easier to read, Text size. `reading/DisplaySettings.tsx`
-- **Saved data:** all in this browser, through `src/data/db.ts`.
+- **Saved data:** all in this browser, through `src/data/`.
