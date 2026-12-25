@@ -11,7 +11,7 @@ export function apiPlugin(): Plugin {
         process.env[key] ??= value
       }
       server.middlewares.use(async (req, res, next) => {
-        const route = /^\/api\/(outline|note|cards|simplify)$/.exec(req.url ?? '')?.[1]
+        const route = /^\/api\/(outline|note|cards|simplify|missed|hello)$/.exec(req.url ?? '')?.[1]
         if (!route || req.method !== 'POST') return next()
         try {
           const { POST } = await server.ssrLoadModule(`/api/${route}.ts`)

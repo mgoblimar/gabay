@@ -1,15 +1,20 @@
 import type { z } from 'zod'
 import {
   CardsDraft,
+  HelloResult,
+  MissedDraft,
   NoteDraft,
   Outline,
   RewriteDraft,
   type CardsRequest,
+  type HelloRequest,
+  type MissedRequest,
   type NoteRequest,
   type OutlineRequest,
   type SimplifyRequest,
 } from '../schemas.js'
 import { cardsAnswer, cardsPrompt } from './prompts/cards.js'
+import { missedAnswer, missedPrompt } from './prompts/missed.js'
 import { notePrompt } from './prompts/note.js'
 import { outlinePrompt } from './prompts/outline.js'
 import { noteAnswer, outlineAnswer } from './prompts/pages.js'
@@ -22,6 +27,8 @@ export interface Job<In, Raw, Out> {
   name: string
   /** Small jobs can run in the browser. Big ones need a bigger model. */
   size: 'small' | 'big'
+  /** For jobs with a short answer. */
+  maxTokens?: number
   prompt: (input: In) => { system: string; user: string }
   /** The shape the model must fill in, and how to turn it into the result. */
   answer: (input: In) => { schema: z.ZodType<Raw>; toResult: (raw: Raw) => Out }
@@ -62,4 +69,24 @@ export const simplifyJob = defineJob({
   prompt: simplifyPrompt,
   answer: ({ text }: SimplifyRequest) => ({ schema: rewriteAnswer(text), toResult: (draft: RewriteDraft) => draft }),
   result: RewriteDraft,
+})
+
+/** "Why did I miss it?": one or two sentences about one missed card. */
+export const missedJob = defineJob({
+  name: 'missed',
+  size: 'small',
+  maxTokens: 250,
+  prompt: missedPrompt,
+  answer: (input: MissedRequest) => ({ schema: missedAnswer(input), toResult: (draft: MissedDraft) => draft }),
+  result: MissedDraft,
+})
+
+/** The smallest possible job, for "Test connection" in Settings. */
+export const helloJob = defineJob({
+  name: 'hello',
+  size: 'small',
+  maxTokens: 50,
+  prompt: ({ text }: HelloRequest) => ({ system: 'Answer with isReady set to true.', user: text }),
+  answer: () => ({ schema: HelloResult, toResult: (result: HelloResult) => result }),
+  result: HelloResult,
 })

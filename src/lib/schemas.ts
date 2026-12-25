@@ -115,3 +115,25 @@ export type SimplifyRequest = z.infer<typeof SimplifyRequest>
 
 export const RewriteDraft = z.object({ text: filledText })
 export type RewriteDraft = z.infer<typeof RewriteDraft>
+
+const cardText = filledText.max(2_000)
+
+/** One missed card, and the paragraph (`text`) that answers it. */
+export const MissedRequest = z.object({
+  question: cardText,
+  code: cardText.optional(),
+  answer: cardText,
+  /** The wrong choice the student picked, or what they typed. */
+  chosen: cardText,
+  text: filledText.max(MAX_PARAGRAPH_CHARS),
+})
+export type MissedRequest = z.infer<typeof MissedRequest>
+
+export const MissedDraft = z.object({ text: filledText })
+export type MissedDraft = z.infer<typeof MissedDraft>
+
+export const HelloRequest = z.object({ text: z.literal('Hello') })
+export type HelloRequest = z.infer<typeof HelloRequest>
+
+export const HelloResult = z.object({ isReady: z.literal(true) })
+export type HelloResult = z.infer<typeof HelloResult>

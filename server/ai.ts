@@ -27,7 +27,7 @@ const ChatReply = z.object({
 /** Runs one of Gabay's jobs with the hosted AI. */
 export async function runOnServer<In, Raw, Out>(job: Job<In, Raw, Out>, input: In): Promise<Out> {
   const { schema, toResult } = job.answer(input)
-  return toResult(await askModel({ name: job.name, schema, ...job.prompt(input) }))
+  return toResult(await askModel({ name: job.name, schema, maxTokens: job.maxTokens, ...job.prompt(input) }))
 }
 
 export async function askModel<T>(question: Question<T>): Promise<T> {

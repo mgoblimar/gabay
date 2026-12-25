@@ -1,4 +1,4 @@
-import type { CardsDraft, CardsRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest } from '../src/lib/schemas.js'
+import type { CardsDraft, CardsRequest, HelloResult, MissedDraft, MissedRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest } from '../src/lib/schemas.js'
 
 /** Fixed answers for development and tests. No AI call, no cost. */
 
@@ -29,6 +29,12 @@ const LANGUAGE_NAMES = { english: 'simple English', taglish: 'Taglish', bisaya: 
 
 export const mockRewrite = ({ language }: SimplifyRequest): RewriteDraft => ({
   text: `This made-up text stands in for the paragraph in ${LANGUAGE_NAMES[language]}.`,
+})
+
+export const mockHello = (): HelloResult => ({ isReady: true })
+
+export const mockMissed = ({ chosen }: MissedRequest): MissedDraft => ({
+  text: `This made-up text stands in for why "${chosen}" does not fit.`,
 })
 
 export function mockCards({ mode, title, chunks }: CardsRequest): CardsDraft {

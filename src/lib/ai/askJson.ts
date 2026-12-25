@@ -15,6 +15,8 @@ export interface Question<T> {
   schema: z.ZodType<T>
   system: string
   user: string
+  /** For short answers. A small model that rambles is then cut off early. */
+  maxTokens?: number
 }
 
 /** The OpenAI chat format, which every provider understands. */
@@ -37,10 +39,10 @@ export type Complete = (request: ChatRequest) => Promise<ChatAnswer>
 /** The AI answered twice, and neither answer was usable. The message is safe to show. */
 export class AnswerError extends Error {}
 
-export async function askJson<T>({ name, schema, system, user }: Question<T>, complete: Complete): Promise<T> {
+export async function askJson<T>({ name, schema, system, user, maxTokens = MAX_ANSWER_TOKENS }: Question<T>, complete: Complete): Promise<T> {
   const jsonSchema = z.toJSONSchema(schema)
   const request = {
-    max_tokens: MAX_ANSWER_TOKENS,
+    max_tokens: maxTokens,
     stop: [STUCK],
     messages: [
       // Providers enforce the schema but don't show it to the model, so we do.
