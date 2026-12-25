@@ -337,3 +337,12 @@ Tesseract scores each line. Lines under 75 out of 100 are dropped, and so is a p
 is mostly such lines. Without this, handwriting became nonsense. One 49-page lecture went
 from 24 readable pages to 47. All 18 handwritten pages in another were left out, as they
 should be. Numbers in tables can still be wrong, so the student is told to check them.
+
+## A mistake is fixed where the student sees it
+A paragraph, the summary, the key terms and a card can each be changed in place. One
+big "Edit note" page would take the student away from what they were reading. After a
+paragraph is corrected, Gabay shows the cards made from it, because they may repeat the
+mistake. Card buttons appear only once the answer is visible.
+An edited card keeps its review date. Deleting one also deletes its past answers, so a
+bad card doesn't lower the topic's score. If a student picked the right choice and the
+card was wrong, correcting the card takes the miss back.

@@ -49,6 +49,49 @@
   margin-block: -0.75rem;
 }
 
+.note-code-tools {
+  margin: -1.25rem 0 1.15em;
+}
+
+.note-code-tools .quiet-button {
+  margin-block: 0;
+}
+
+.note-summary .quiet-button {
+  margin-block: -0.75rem;
+}
+
+.note-head .edit-form {
+  margin-top: 1.25rem;
+}
+
+/* Set in from the note, like Explain simpler. */
+.cards-to-check {
+  margin: -0.25rem 0 1.75rem;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--ink);
+}
+
+.cards-to-check > p {
+  margin: 0;
+  font-weight: 650;
+}
+
+.note-side .edit-form {
+  padding: 0.75rem;
+}
+
+.edit-term {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.note-all-cards {
+  margin-top: 0.75rem;
+}
+
 .note-page-ref {
   display: flex;
   flex-wrap: wrap;

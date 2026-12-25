@@ -1,0 +1,66 @@
+.card-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+}
+
+.card-tools p {
+  flex-basis: 100%;
+  margin: 0.5rem 0 0;
+}
+
+.card-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Focused by code after a change, not a control. */
+.card-list:focus,
+.card-list > li:focus {
+  outline: none;
+}
+
+.card-list > li {
+  padding: 1rem 0 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.card-list > li p {
+  margin: 0 0 0.5rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.card-list .card-question {
+  font-weight: 650;
+}
+
+.choice-fields {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-fields legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.choice-fields > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.choice-fields input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--ink);
+}

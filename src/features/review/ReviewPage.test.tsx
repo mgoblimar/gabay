@@ -267,3 +267,77 @@ test('after a wrong choice, the text that takes focus also gives the right answe
   await screen.findByText('Not quite')
   expect(document.activeElement).toHaveTextContent('The right answer is: Answer a')
 })
+
+async function retype(name: string, text: string): Promise<void> {
+  const box = await screen.findByRole('textbox', { name })
+  await userEvent.clear(box)
+  await userEvent.type(box, text)
+}
+
+test('a wrong card can be corrected after its answer is shown, and still be rated', async () => {
+  await db.cards.bulkPut([card('a'), card('b')])
+  open()
+  await question('Question a?')
+  expect(screen.queryByRole('button', { name: 'Edit card' })).toBeNull() // it would show the answer
+  await click('Show answer')
+  await click('Edit card')
+  await retype('Answer', 'Better 123') // the digits are also the keys for rating
+  await click('Save')
+  await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+  expect(await screen.findByText('Better 123')).toBeInTheDocument()
+  expect(await db.reviews.count()).toBe(0)
+  await click(/^Good/)
+  await question('Question b?')
+  expect(await db.cards.get('a')).toMatchObject({ answer: 'Better 123', gapDays: 1 })
+})
+
+test('a wrong card can be deleted during review', async () => {
+  await db.cards.bulkPut([card('a'), card('b')])
+  open()
+  await click('Show answer')
+  await click('Delete card')
+  await click('Yes, delete')
+  await waitFor(async () => expect(await question('Question b?')).toHaveFocus())
+  expect(screen.queryByText('Answer b')).toBeNull()
+  expect(screen.getByText('1 left')).toBeInTheDocument()
+})
+
+test('correcting the right choice to the one that was picked takes the miss back', async () => {
+  await db.cards.put(nursing)
+  open()
+  await click('Wrong one')
+  await screen.findByText('Not quite')
+  await waitFor(async () => expect(await db.reviews.count()).toBe(1))
+  await click('Edit card')
+  await userEvent.click(screen.getByRole('radio', { name: 'Choice 1 is right' }))
+  await click('Save')
+  expect(await screen.findByText('Right')).toBeInTheDocument()
+  await waitFor(async () => expect(await db.reviews.count()).toBe(0))
+  expect(screen.queryByText('Why did you miss it?')).toBeNull()
+  await click('Next card')
+  await question('Question a?')
+  expect(screen.getByRole('button', { name: 'Wrong one' })).toBeInTheDocument()
+})
+
+test('changing the words of the picked choice keeps it picked', async () => {
+  await db.cards.put(nursing)
+  open()
+  await click('Answer a')
+  await click('Edit card')
+  await retype('Choice 2', 'Answer z')
+  await click('Save')
+  expect(await screen.findByText('Right answer')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Good/ })).toBeInTheDocument()
+  expect(await db.reviews.count()).toBe(0)
+})
+
+test('if the picked choice is no longer the right one, the card is asked again', async () => {
+  await db.cards.put(nursing)
+  open()
+  await click('Answer a')
+  await click('Edit card')
+  await userEvent.click(screen.getByRole('radio', { name: 'Choice 3 is right' }))
+  await click('Save')
+  expect(await screen.findByRole('button', { name: 'Wrong two' })).toBeInTheDocument()
+  expect(await db.reviews.count()).toBe(0)
+})

@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { forgetReview } from '../../data/db'
+import type { CardEdit } from '../../lib/cardDraft'
 import { countOf } from '../../lib/countOf'
 import { gapAfter } from '../../lib/schedule'
 import type { Card, Rating } from '../../lib/types'
+import { CardEditor } from '../cards/CardEditor'
+import { CardTools } from '../cards/CardTools'
 import { CardText } from './CardText'
 import { MissedCard } from './MissedCard'
 
@@ -25,6 +29,8 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
   const [isShown, setIsShown] = useState(false)
   const [picked, setPicked] = useState<string>()
   const [missedReview, setMissedReview] = useState<string>()
+  const [isTakenBack, setIsTakenBack] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const [problem, setProblem] = useState('')
   const step = useRef<HTMLElement>(null)
 
@@ -32,12 +38,12 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
   const isWrong = picked !== undefined && picked !== card.answer
   // Being right by choice still leaves two ratings: it may have been a guess.
   const ratings = picked === undefined ? RATINGS : RATINGS.filter(({ rating }) => rating !== 'again')
-  const canRate = isAnswered && !isWrong && !missedReview
+  const canRate = isAnswered && !isWrong && !missedReview && !isTakenBack
 
   // Each step takes over the keyboard and is read aloud by screen readers.
   // After a wrong choice, focus stays on the result, which comes first.
   const stepName = missedReview && !picked ? 'missed' : isAnswered ? 'answer' : 'question'
-  useEffect(() => step.current?.focus(), [stepName])
+  useEffect(() => step.current?.focus(), [stepName, isEditing])
 
   async function save(rating: Rating): Promise<void> {
     setProblem('')
@@ -59,6 +65,25 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
     if (choice !== card.answer) void save('again')
   }
 
+  /** The picked choice follows its new words. A choice that was wrong only
+      because the card was wrong doesn't count as a miss. */
+  function closeEditor(saved?: CardEdit): void {
+    setIsEditing(false)
+    if (!saved || picked === undefined) return
+    const newPick = saved.choices?.[card.choices?.indexOf(picked) ?? -1]
+    const isNowRight = newPick === saved.answer
+    if (missedReview && isNowRight) {
+      setMissedReview(undefined)
+      setIsTakenBack(true)
+      forgetReview(missedReview).catch((cause: unknown) => {
+        console.error('Could not take back the miss', cause)
+        setProblem('The card is corrected, but the miss still counts. Your browser may be out of space.')
+      })
+    }
+    // It was marked right, and no longer is: ask again instead of guessing.
+    setPicked(isNowRight || missedReview ? newPick : undefined)
+  }
+
   function onKeyDown(event: KeyboardEvent): void {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
     const isOnButton = event.target instanceof Element && event.target.closest('button, a') !== null
@@ -74,6 +99,13 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
     else if (canRate && rating && ratings.includes(rating)) void save(rating.rating)
   }
 
+  if (isEditing) {
+    return (
+      <div className="review-card">
+        <CardEditor card={card} onClose={closeEditor} />
+      </div>
+    )
+  }
   return (
     <div className="review-card" onKeyDown={onKeyDown}>
       <h1 ref={stepName === 'question' ? (step as Ref<HTMLHeadingElement>) : null} tabIndex={-1}>
@@ -99,6 +131,7 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
           {card.rationale && <p>{card.rationale}</p>}
         </div>
       )}
+      {isAnswered && <CardTools card={card} onEdit={() => setIsEditing(true)} />}
 
       {problem && (
         <p className="form-problem" role="alert">
@@ -129,7 +162,18 @@ export function CardView({ card, whereTo, onRate, onNext }: CardViewProps) {
         <MissedCard ref={stepName === 'missed' ? (step as Ref<HTMLDivElement>) : null} reviewId={missedReview} card={card} picked={picked} whereTo={whereTo} onNext={onNext} />
       )}
 
-      {!missedReview && !isWrong && (
+      {isTakenBack && (
+        <>
+          <div className="review-actions">
+            <button type="button" className="button" onClick={onNext}>
+              Next card
+            </button>
+          </div>
+          <p className="review-later">This no longer counts as a miss. The card comes back at the end.</p>
+        </>
+      )}
+
+      {!missedReview && !isWrong && !isTakenBack && (
         <p className="review-keys">
           {isAnswered ? `Keys: ${ratings.map((item) => `${RATINGS.indexOf(item) + 1} ${item.name}`).join(', ')}` : card.choices ? 'Keys: 1 to 4 choose' : 'Key: Space shows the answer'}
         </p>

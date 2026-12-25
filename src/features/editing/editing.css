@@ -1,0 +1,59 @@
+/* Changing a note or card in place. */
+.edit-form {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  font-size: 1rem;
+}
+
+.edit-field label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 650;
+}
+
+.edit-form textarea {
+  field-sizing: content; /* grows with the text; other browsers show a handle */
+  width: 100%;
+  min-height: 2.75rem;
+  max-height: 60dvh;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  font-weight: 400;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.edit-form .edit-code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9375rem;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.edit-form p {
+  margin: 0;
+}
+
+.edit-form .edit-hint {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.edit-form .form-problem {
+  padding: 0.5rem 0.75rem;
+  background: var(--mark-weak);
+}
+
+.edit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

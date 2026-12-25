@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useCardsOf, useNote, useNotes, useSources, useSubjects } from '../../data/db'
 import { linkedTitles } from '../../lib/links'
@@ -9,6 +9,7 @@ import { ReaderBar } from '../reading/ReaderBar'
 import { SpokenText } from '../reading/SpokenText'
 import { ReaderContext, useReader } from '../reading/useReader'
 import { CheckMemory } from './CheckMemory'
+import { EditKeyTerms, EditSummary } from './EditNoteParts'
 import { NoteCards } from './NoteCards'
 import { NoteRow } from './NoteRow'
 import './note.css'
@@ -58,9 +59,7 @@ function OpenNote({ note }: { note: Note }) {
           <h1>
             <SpokenText blockId="title" text={note.title} />
           </h1>
-          <p className="note-summary">
-            <SpokenText blockId="summary" text={note.summary} />
-          </p>
+          <Summary note={note} />
           {subject?.mode === 'nursing' && <p className="note-notice">Study aid only. Not clinical advice.</p>}
           <ReadToMe />
         </header>
@@ -84,7 +83,7 @@ function OpenNote({ note }: { note: Note }) {
         </div>
 
         <div className="note-side">
-          {note.keyTerms.length > 0 && <KeyTerms terms={note.keyTerms} />}
+          {note.keyTerms.length > 0 && <KeyTerms note={note} />}
           <LinkedFrom note={note} notes={notes} />
           <OriginalFiles note={note} sources={sources} />
         </div>
@@ -122,18 +121,53 @@ function PageReference({ source, page }: { source: Source | undefined; page: num
   )
 }
 
-function KeyTerms({ terms }: { terms: Note['keyTerms'] }) {
+/** Shows a part of the note or its editor. Focus returns to the button after. */
+function useEditing() {
+  const [isEditing, setIsEditing] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const wasEditing = useRef(false)
+  useEffect(() => {
+    if (wasEditing.current && !isEditing) button.current?.focus()
+    wasEditing.current = isEditing
+  }, [isEditing])
+  return { isEditing, button, open: () => setIsEditing(true), close: () => setIsEditing(false) }
+}
+
+function Summary({ note }: { note: Note }) {
+  const { isEditing, button, open, close } = useEditing()
+  if (isEditing) return <EditSummary note={note} onClose={close} />
+  return (
+    <p className="note-summary">
+      <SpokenText blockId="summary" text={note.summary} />{' '}
+      <button ref={button} type="button" className="quiet-button" aria-label="Edit summary" onClick={open}>
+        Edit
+      </button>
+    </p>
+  )
+}
+
+function KeyTerms({ note }: { note: Note }) {
+  const { isEditing, button, open, close } = useEditing()
   return (
     <section className="note-section" aria-labelledby="key-terms">
       <h2 id="key-terms">Key terms</h2>
-      <dl className="note-terms">
-        {terms.map(({ term, meaning }) => (
-          <div key={term}>
-            <dt>{term}</dt>
-            <dd>{meaning}</dd>
-          </div>
-        ))}
-      </dl>
+      {isEditing ? (
+        <EditKeyTerms note={note} onClose={close} />
+      ) : (
+        <>
+          <dl className="note-terms">
+            {note.keyTerms.map(({ term, meaning }, index) => (
+              <div key={index}>
+                <dt>{term}</dt>
+                <dd>{meaning}</dd>
+              </div>
+            ))}
+          </dl>
+          <button ref={button} type="button" className="quiet-button" aria-label="Edit key terms" onClick={open}>
+            Edit
+          </button>
+        </>
+      )}
     </section>
   )
 }

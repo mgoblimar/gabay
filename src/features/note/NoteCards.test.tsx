@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -49,4 +49,32 @@ test('says when cards are being made and why it failed', async () => {
   setCardMaking(note.id, { isMaking: false, error: 'The AI took too long.' })
   expect(await screen.findByRole('alert')).toHaveTextContent('The AI took too long.')
   expect(screen.getByRole('button', { name: 'Make cards' })).toBeInTheDocument()
+})
+
+test('all cards of a note can be seen, changed and deleted', async () => {
+  open()
+  const press = async (name: string, inside?: HTMLElement) => userEvent.click(await (inside ? within(inside) : screen).findByRole('button', { name }))
+  await screen.findByRole('link', { name: 'Review these 5 cards' })
+  expect(screen.queryByRole('list', { name: 'Cards' })).toBeNull() // the answers stay hidden at first
+  await press('See all 5 cards')
+  const list = screen.getByRole('list', { name: 'Cards' })
+  const [first] = within(list).getAllByRole('listitem')
+  await press('Edit card', first)
+  const answer = within(first!).getByRole('textbox', { name: 'Answer' })
+  await userEvent.clear(answer)
+  await press('Save', first)
+  expect(within(first!).getByRole('alert')).toHaveTextContent('Write an answer.')
+  await userEvent.type(answer, 'My own answer')
+  await press('Save', first)
+  await waitFor(() => expect(within(first!).queryByRole('textbox')).toBeNull())
+  expect(await within(first!).findByText('My own answer')).toBeInTheDocument()
+
+  await press('Delete card', first)
+  expect(first).toHaveTextContent("Delete this card? This can't be undone.")
+  await press('Keep it', first)
+  expect(await db.cards.where({ noteId: note.id }).count()).toBe(5)
+  await press('Delete card', first)
+  await press('Yes, delete', first)
+  await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(4))
+  expect(screen.queryByText('My own answer')).toBeNull()
 })

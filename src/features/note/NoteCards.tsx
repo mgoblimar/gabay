@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCardsOf } from '../../data/db'
 import { useAiStarting } from '../../lib/aiStatus'
@@ -7,6 +8,7 @@ import { localDay, nextReviewDay, reviewQueue } from '../../lib/schedule'
 import type { Card, Note } from '../../lib/types'
 import { useCardMaking } from '../add-notes/cardMaking'
 import { makeCards } from '../add-notes/makeCards'
+import { CardList } from '../cards/CardList'
 
 /** The end of a note: review its cards, or make them if it has none. */
 export function NoteCards({ note }: { note: Note }) {
@@ -15,8 +17,28 @@ export function NoteCards({ note }: { note: Note }) {
   return (
     <section className="note-cards" aria-labelledby="note-cards">
       <h2 id="note-cards">Cards</h2>
-      {cards.length > 0 ? <ReviewCards note={note} cards={cards} /> : <MakeCards note={note} />}
+      {cards.length > 0 ? (
+        <>
+          <ReviewCards note={note} cards={cards} />
+          <AllCards cards={cards} />
+        </>
+      ) : (
+        <MakeCards note={note} />
+      )}
     </section>
+  )
+}
+
+/** Closed at first, because it shows the answers. */
+function AllCards({ cards }: { cards: Card[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <div className="note-all-cards">
+      <button type="button" className="quiet-button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        {isOpen ? 'Hide the cards' : cards.length === 1 ? 'See the card' : `See all ${cards.length} cards`}
+      </button>
+      {isOpen && <CardList cards={cards} />}
+    </div>
   )
 }
 
