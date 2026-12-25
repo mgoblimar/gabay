@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, vi } from 'vitest'
 import { db, reviewCard } from '../../data/db'
-import { newCard } from '../../lib/schedule'
+import { formatDay } from '../../lib/formatDay'
+import { addDays, localDay, newCard } from '../../lib/schedule'
 import type { Card, Note } from '../../lib/types'
 import { NotePage } from '../note/NotePage'
 import { ReviewPage } from './ReviewPage'
@@ -36,6 +37,7 @@ function open(address = '/review') {
     </MemoryRouter>,
   )
 }
+const today = localDay(new Date())
 const question = (name: string) => screen.findByRole('heading', { level: 1, name })
 const click = async (name: string | RegExp) => userEvent.click(await screen.findByRole('button', { name }))
 
@@ -61,7 +63,7 @@ test('Good moves on to the next card and counts down', async () => {
   await waitFor(async () => expect(await question('Question b?')).toHaveFocus())
   expect(screen.getByText('1 left')).toBeInTheDocument()
   expect(screen.queryByText('Answer b')).toBeNull()
-  expect(await db.cards.get('a')).toMatchObject({ gapDays: 1 })
+  expect(await db.cards.get('a')).toMatchObject({ gapDays: 2 })
 })
 
 test('two quick taps on Good save one review and skip nothing', async () => {
@@ -152,7 +154,7 @@ test('nursing: the right choice shows the rationale and asks how sure you were',
   expect(screen.getByText('Because of a.')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Again/ })).toBeNull()
   await click(/^Good/)
-  await waitFor(async () => expect(await db.cards.get('a')).toMatchObject({ gapDays: 1 }))
+  await waitFor(async () => expect(await db.cards.get('a')).toMatchObject({ gapDays: 2 }))
 })
 
 test('nursing: a wrong choice names the right one and counts as a miss by itself', async () => {
@@ -203,7 +205,7 @@ test('the last page lists what was reviewed today and what was missed', async ()
   open()
   expect(await screen.findByRole('heading', { level: 1, name: 'Done for today' })).toBeInTheDocument()
   expect((await screen.findAllByRole('listitem')).map((item) => item.textContent)).toEqual(['Alpha1 card, 1 missed', 'Beta1 card'])
-  expect(screen.getByText('Your next review is tomorrow.')).toBeInTheDocument()
+  expect(screen.getByText(`Your next review is ${formatDay(addDays(today, 2), today)}.`)).toBeInTheDocument()
 })
 
 test('with nothing due it says when to come back', async () => {
@@ -288,7 +290,7 @@ test('a wrong card can be corrected after its answer is shown, and still be rate
   expect(await db.reviews.count()).toBe(0)
   await click(/^Good/)
   await question('Question b?')
-  expect(await db.cards.get('a')).toMatchObject({ answer: 'Better 123', gapDays: 1 })
+  expect(await db.cards.get('a')).toMatchObject({ answer: 'Better 123', gapDays: 2 })
 })
 
 test('a wrong card can be deleted during review', async () => {

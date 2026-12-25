@@ -90,7 +90,7 @@ test('a vault from before cards keeps its notes, and samples still in it get the
 test('a review saves the new due date and the rating together', async () => {
   await db.cards.put(card)
   const id = await reviewCard(card, 'good', noon)
-  expect(await db.cards.get('c1')).toMatchObject({ gapDays: 1, dueDate: '2026-12-29' })
+  expect(await db.cards.get('c1')).toMatchObject({ gapDays: 2, dueDate: '2026-12-30' })
   expect(await db.reviews.toArray()).toEqual([
     { id, cardId: 'c1', noteId: 'n1', subjectId: 's1', rating: 'good', reviewedAt: noon.getTime() },
   ])
@@ -101,7 +101,7 @@ test('a double tap counts once', async () => {
   const ids = await Promise.all([reviewCard(card, 'good', noon), reviewCard(card, 'good', new Date(noon.getTime() + 80))])
   expect(ids[1]).toBeUndefined()
   expect(await db.reviews.count()).toBe(1)
-  expect(await db.cards.get('c1')).toMatchObject({ gapDays: 1 })
+  expect(await db.cards.get('c1')).toMatchObject({ gapDays: 2 })
 })
 
 test('the reason for a miss is saved on its review', async () => {
@@ -118,7 +118,7 @@ test('cards are saved once per note, and not for a note that is gone', async () 
   await saveCards('n1', [card])
   await reviewCard(card, 'good', noon)
   await saveCards('n1', [card])
-  expect((await db.cards.toArray()).map((c) => c.gapDays)).toEqual([1])
+  expect((await db.cards.toArray()).map((c) => c.gapDays)).toEqual([2])
 })
 
 test('deleting a subject removes its cards and reviews', async () => {

@@ -1,7 +1,8 @@
 import { sortNotes } from './sortNotes.js'
 import type { Card, CardContent, Day, Note, Rating } from './types.js'
 
-/** When a card comes back. Good doubles the gap, Hard repeats it, Again starts over. */
+/** When a card comes back. Good doubles the gap, Hard repeats it, Again starts over.
+    A gap counts as at least one day, so Good is always later than Hard. */
 
 /** A big upload makes hundreds of cards. This keeps the first day doable. */
 export const NEW_CARDS_A_DAY = 20
@@ -29,8 +30,8 @@ export function newCard(content: CardContent, today: Day): Card {
 
 export function gapAfter(gapDays: number, rating: Rating): number {
   if (rating === 'again') return 0
-  if (rating === 'hard') return Math.max(1, gapDays)
-  return gapDays === 0 ? 1 : gapDays * 2
+  const gap = Math.max(1, gapDays)
+  return rating === 'hard' ? gap : gap * 2
 }
 
 export function rate(card: Card, rating: Rating, now: Date): Card {

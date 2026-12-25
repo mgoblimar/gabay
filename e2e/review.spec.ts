@@ -36,7 +36,7 @@ test('review one nursing note to the end, and find it done after a reload', asyn
   await expect(page.getByRole('heading', { name: 'Done with Vital Signs' })).toBeVisible()
   await page.reload()
   await expect(page.getByText('4 cards, 1 missed')).toBeVisible()
-  await expect(page.getByText('These cards come back tomorrow.')).toBeVisible()
+  await expect(page.getByText('These cards come back on')).toBeVisible()
 })
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {

@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { addSamplesOnce, db, reviewCard } from '../../data/db'
+import { formatDay } from '../../lib/formatDay'
+import { addDays, localDay } from '../../lib/schedule'
 import type { Note } from '../../lib/types'
 import { setCardMaking } from '../add-notes/cardMaking'
 import { makeCards } from '../add-notes/makeCards'
@@ -27,9 +29,10 @@ test('a note with due cards leads to reviewing them', async () => {
 })
 
 test('when nothing is due it says when the cards come back', async () => {
+  const today = localDay(new Date())
   for (const card of await db.cards.where({ noteId: note.id }).toArray()) await reviewCard(card, 'good', new Date())
   open()
-  expect(await screen.findByText('5 cards. The next review is tomorrow.')).toBeInTheDocument()
+  expect(await screen.findByText(`5 cards. The next review is ${formatDay(addDays(today, 2), today)}.`)).toBeInTheDocument()
   expect(screen.queryByRole('link')).toBeNull()
 })
 

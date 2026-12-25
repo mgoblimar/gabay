@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { Card, Note } from './types.js'
-import { addDays, localDay, newCard, nextReviewDay, rate, reviewQueue } from './schedule.js'
+import { addDays, gapAfter, localDay, newCard, nextReviewDay, rate, reviewQueue } from './schedule.js'
 
 const TODAY = '2026-12-28'
 const noon = new Date(2026, 11, 28, 12)
@@ -15,11 +15,19 @@ const note = (id: string, priority: 1 | 2 | 3): Note => ({ id, subjectId: 's', t
 const notes = [note('n1', 1), note('n2', 3)]
 const ids = (cards: Card[]) => cards.map((c) => c.id)
 
-test('Good three times gives gaps of 1, 2 and 4 days', () => {
+test('Good three times gives gaps of 2, 4 and 8 days', () => {
   const first = rate(card('a'), 'good', noon)
-  const second = rate(first, 'good', new Date(2026, 11, 29, 12))
-  const third = rate(second, 'good', new Date(2026, 11, 31, 12))
-  expect([first, second, third].map((c) => [c.gapDays, c.dueDate])).toEqual([[1, '2026-12-29'], [2, '2026-12-31'], [4, '2027-01-04']])
+  const second = rate(first, 'good', new Date(2026, 11, 30, 12))
+  const third = rate(second, 'good', new Date(2027, 0, 3, 12))
+  expect([first, second, third].map((c) => [c.gapDays, c.dueDate])).toEqual([[2, '2026-12-30'], [4, '2027-01-03'], [8, '2027-01-11']])
+})
+
+test('Again, Hard and Good always give three different days', () => {
+  for (const gap of [0, 1, 2, 4, 8]) {
+    const gaps = (['again', 'hard', 'good'] as const).map((rating) => gapAfter(gap, rating))
+    expect(gaps).toEqual(gaps.toSorted((a, b) => a - b))
+    expect(new Set(gaps).size).toBe(3)
+  }
 })
 
 test('Hard keeps the gap, at least one day; Again starts over today', () => {
