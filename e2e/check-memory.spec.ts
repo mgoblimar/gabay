@@ -6,7 +6,7 @@ test('a student checks what they remember against the note', async ({ page }) =>
   const section = page.getByRole('region', { name: 'Check what you remember' })
   await section.getByRole('textbox').fill('pop takes the top item\nthis one is wrong')
   await section.getByRole('button', { name: 'Check my facts' }).click()
-  await expect(section.getByRole('status')).toContainText('Checked 2 facts. 1 may not match your note.')
+  await expect(section.getByRole('status')).toContainText('Checked 2 facts. 1 may not match your note.', { timeout: 15_000 }) // the first request loads the API
   await expect(section.getByRole('listitem')).toHaveCount(2)
   await expect(section.getByText('This may not match your note')).toBeVisible()
   await expect(section.locator('mark')).toBeVisible()

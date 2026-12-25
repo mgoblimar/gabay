@@ -19,6 +19,8 @@ export function apiPlugin(): Plugin {
           res.writeHead(response.status, Object.fromEntries(response.headers))
           res.end(await response.text())
         } catch (error) {
+          // The page was closed. Vite would show the error over every other open page.
+          if (req.destroyed && !req.complete) return
           next(error)
         }
       })
