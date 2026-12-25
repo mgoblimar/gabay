@@ -8,6 +8,7 @@ import { ReadToMe } from '../reading/ReadButtons'
 import { ReaderBar } from '../reading/ReaderBar'
 import { SpokenText } from '../reading/SpokenText'
 import { ReaderContext, useReader } from '../reading/useReader'
+import { CheckMemory } from './CheckMemory'
 import { NoteCards } from './NoteCards'
 import { NoteRow } from './NoteRow'
 import './note.css'
@@ -88,6 +89,7 @@ function OpenNote({ note }: { note: Note }) {
           <OriginalFiles note={note} sources={sources} />
         </div>
 
+        <CheckMemory note={note} />
         <NoteCards note={note} />
 
         <NextTopic note={note} notes={notes} />

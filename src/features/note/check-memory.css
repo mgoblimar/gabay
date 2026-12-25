@@ -1,0 +1,65 @@
+.check-memory textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.625rem 0.75rem;
+}
+
+.check-memory label {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.check-memory-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.check-memory .check-memory-notice {
+  margin-bottom: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.check-memory-results {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check-memory-results li {
+  padding: 0.75rem 0 0.75rem 1rem;
+  border-top: 1px solid var(--rule);
+  border-left: 3px solid var(--rule);
+}
+
+/* The words carry the result. The heavier line only helps to find it. */
+.check-memory-results li[data-verdict='different'] {
+  border-left-color: var(--ink);
+}
+
+.check-memory .check-memory-results p {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.check-memory-said {
+  font-weight: 650;
+}
+
+.check-memory-label {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.check-memory-results li[data-verdict='different'] .check-memory-label {
+  color: inherit;
+  font-weight: 650;
+}
+
+.check-memory-results mark {
+  background: var(--mark-source);
+  color: inherit;
+}

@@ -1,4 +1,4 @@
-import type { CardsDraft, CardsRequest, HelloResult, MissedDraft, MissedRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest, TidyDraft, TidyRequest } from '../src/lib/schemas.js'
+import type { CardsDraft, CardsRequest, HelloResult, MissedDraft, MissedRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest, SpotDraft, SpotRequest, TidyDraft, TidyRequest } from '../src/lib/schemas.js'
 
 /** Fixed answers for development and tests. No AI call, no cost. */
 
@@ -39,6 +39,13 @@ export const mockMissed = ({ chosen }: MissedRequest): MissedDraft => ({
 
 /** Real enough to try the screen: one line per sentence. */
 export const mockTidy = ({ text }: TidyRequest): TidyDraft => ({ lines: text.split(/\n+|(?<=[.!?])\s+/).filter((line) => line.trim() !== '') })
+
+/** A line with the word "wrong" does not fit, so both results can be tried. */
+export const mockSpot = ({ text, said }: SpotRequest): SpotDraft => ({
+  verdict: /\bwrong\b/i.test(said) ? 'different' : 'same',
+  quote: text.split(/(?<=[.!?])\s/)[0]!,
+  compare: 'This made-up text stands in for the difference.',
+})
 
 export function mockCards({ mode, title, chunks }: CardsRequest): CardsDraft {
   const paragraph = chunks[0]!.n

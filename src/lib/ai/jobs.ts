@@ -7,6 +7,7 @@ import {
   NoteDraft,
   Outline,
   RewriteDraft,
+  SpotDraft,
   type CardsRequest,
   type HelloRequest,
   type MissedRequest,
@@ -14,6 +15,7 @@ import {
   type NoteRequest,
   type OutlineRequest,
   type SimplifyRequest,
+  type SpotRequest,
 } from '../schemas.js'
 import { cardsAnswer, cardsPrompt } from './prompts/cards.js'
 import { missedAnswer, missedPrompt } from './prompts/missed.js'
@@ -22,6 +24,7 @@ import { outlinePrompt } from './prompts/outline.js'
 import { noteAnswer, outlineAnswer } from './prompts/pages.js'
 import { capitalized, tidyAnswer, tidyPrompt } from './prompts/tidy.js'
 import { rewriteAnswer, simplifyPrompt } from './prompts/simplify.js'
+import { spotAnswer, spotPrompt } from './prompts/spot.js'
 
 /** Everything Gabay asks an AI to do. A provider only has to run a job; it
     doesn't know what a note or a card is. */
@@ -92,6 +95,17 @@ export const tidyJob = defineJob({
   prompt: tidyPrompt,
   answer: ({ text }: TidyRequest) => ({ schema: tidyAnswer(text), toResult: ({ lines }: TidyDraft) => ({ lines: lines.map(capitalized) }) }),
   result: TidyDraft,
+})
+
+/** "Check what you remember": one sentence against the note. It is big because the
+    browser model missed 7 of 18 mistakes and called 2 of 18 correct lines wrong. */
+export const spotJob = defineJob({
+  name: 'spot',
+  size: 'big',
+  maxTokens: 300,
+  prompt: spotPrompt,
+  answer: (input: SpotRequest) => spotAnswer(input),
+  result: SpotDraft,
 })
 
 /** The smallest possible job, for "Test connection" in Settings. */

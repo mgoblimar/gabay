@@ -141,6 +141,26 @@ export type TidyRequest = z.infer<typeof TidyRequest>
 export const TidyDraft = z.object({ lines: z.array(filledText).min(1).max(100) })
 export type TidyDraft = z.infer<typeof TidyDraft>
 
+export const MAX_CHECK_CHARS = 20_000
+export const MAX_SAID_CHARS = 300
+
+/** One sentence a student remembers (`said`), and the note's text. */
+export const SpotRequest = z.object({
+  text: filledText.max(MAX_CHECK_CHARS),
+  said: filledText.max(MAX_SAID_CHARS),
+  /** Asks in another way, to confirm a difference before the student sees it. */
+  isSecondLook: z.boolean(),
+})
+export type SpotRequest = z.infer<typeof SpotRequest>
+
+export const SpotDraft = z.object({
+  verdict: z.enum(['same', 'different', 'none']),
+  /** The note's own words, or empty if the AI's quote isn't in the note. */
+  quote: z.string(),
+  compare: z.string(),
+})
+export type SpotDraft = z.infer<typeof SpotDraft>
+
 export const HelloRequest = z.object({ text: z.literal('Hello') })
 export type HelloRequest = z.infer<typeof HelloRequest>
 

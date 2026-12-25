@@ -270,6 +270,10 @@ The download can be cancelled and carries on later. If the browser clears the fi
 Gabay asks before it downloads again. Safari would need code from another site, so
 the browser model is not offered a way to run there.
 
+Every answer leaves 20 to 40 MB behind in the tab, and only a restart gives it back.
+Chrome closed the page during long tests. So the model restarts after every 8 answers,
+which takes a few seconds.
+
 ## A header that allows more threads
 Chrome only gives a page several threads when it is isolated. The usual headers for
 that break Google's sign-in window. `Document-Isolation-Policy` does not, but only
@@ -289,3 +293,22 @@ An answer is refused if a number, a "not" or a longer word is missing, or if too
 new. That part then stays as the student wrote it. Text that looks like code never goes
 to the AI. The check can't see two swapped facts or a lost short word, so the student
 sees both versions and adds the text themselves.
+
+## "Check what you remember" is only for the bigger AI
+We tested 40 sentences about the sample notes: 18 wrong, 18 right, and 4 about things
+the note does not mention.
+
+| Model | Mistakes found | Right sentences called wrong |
+|---|---|---|
+| Gemma 4 26B, our server | 18 of 18 | 0 of 18 |
+| Gemma 3 4B, Ollama, two looks | 13 of 18 | 1 of 18 |
+| Qwen3.5 2B, in the browser | 11 of 18 | 2 of 18 |
+
+Only the 4B row was measured with the finished feature. The other two used the same
+questions before they were built in. We wrote the sentences ourselves, in English, so
+real notes may score lower.
+
+Telling a student that a right answer is wrong does the most harm. So the AI checks one
+fact at a time and must quote the note. Plain code looks for that quote in the note. If
+it is there, a second, differently worded question must agree. Otherwise the app says
+that the AI is not sure. It never says "correct", only "No difference found".

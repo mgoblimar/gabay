@@ -23,6 +23,8 @@ Life".
 - Explain simpler: any paragraph of text in simple English, Taglish or Bisaya
 - Tidy my notes: rough pasted notes become clear lines before you add them
 - Explain my mistake: the AI compares your wrong answer with the note
+- Check what you remember: write facts from memory, and the AI shows which ones may
+  not match the note, next to the note's own line
 - Choose your AI: ours, a small one inside your browser, Ollama or LM Studio, your own
   server, or none
 - Take everything with you as an Obsidian vault or an Anki deck

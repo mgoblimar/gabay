@@ -1,6 +1,6 @@
-import { cardsJob, missedJob, noteJob, outlineJob, simplifyJob, tidyJob } from './ai/jobs.js'
+import { cardsJob, missedJob, noteJob, outlineJob, simplifyJob, spotJob, tidyJob } from './ai/jobs.js'
 import { runJob, type RunOptions } from './ai/runJob.js'
-import type { CardsDraft, CardsRequest, MissedDraft, MissedRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest, TidyDraft, TidyRequest } from './schemas.js'
+import type { CardsDraft, CardsRequest, MissedDraft, MissedRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest, SpotDraft, SpotRequest, TidyDraft, TidyRequest } from './schemas.js'
 
 /** What the features ask the AI for, by name. */
 
@@ -15,3 +15,5 @@ export const requestRewrite = (body: SimplifyRequest): Promise<RewriteDraft> => 
 export const requestWhyMissed = (body: MissedRequest, options?: RunOptions): Promise<MissedDraft> => runJob(missedJob, body, options)
 
 export const requestTidy = (body: TidyRequest, options?: RunOptions): Promise<TidyDraft> => runJob(tidyJob, body, options)
+
+export const requestSpot = (body: SpotRequest, options?: RunOptions): Promise<SpotDraft> => runJob(spotJob, body, options)
