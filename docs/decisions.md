@@ -165,6 +165,17 @@ A 90-page upload makes over 200 cards. Seeing "Review 276 cards" on the first da
 makes people quit. Reviewing from inside a note ignores the limit, because there the
 student asked for exactly those cards.
 
+## The exam date bends the schedule, but is never saved into it
+Doubling gaps can put a card's next review after the exam. With an exam date, such a card
+comes back once in the last 3 days before it instead, spread over those days so they
+don't all land on the last night. This is worked out from the card's saved dates each
+time, so moving or removing the exam date loses nothing.
+
+New cards are spread evenly and end 2 days before the exam. This number replaces the
+limit of 20, and may be higher: a late start means big days, and we show the real number
+instead of hiding cards. After the exam the subject leaves the daily review until it
+gets a new date, because the next exam's cards matter more.
+
 ## Gaps are calendar days
 A card due "tomorrow" is due when the date changes where the student is, not 24 hours
 later. Studying at 11 PM and again at 8 AM works, and clock changes don't matter.

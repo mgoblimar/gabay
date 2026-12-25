@@ -13,7 +13,7 @@ The owner's rules are in `CLAUDE.md`. Every screen, and how to reach it, is in `
 
 ## State
 - Live: everything up to `bad4183`. Run `git log origin/main..` to see what is not pushed.
-- 627 unit tests and 42 browser tests passed after hole 5.
+- 656 unit tests and 44 browser tests passed after hole 2.
 - The hosted AI (Gemma 4 on Modal, `ai-server/gemma.py`) sleeps after 3 idle minutes and
   takes about 3 minutes to wake.
 - Demo file: `private/demo/Searching and Sorting.pdf` (`private/` is not in git).
@@ -46,12 +46,10 @@ site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes
 1. **Done (2026-12-25): a wrong note or card can be corrected.** Paragraphs, the summary, key
    terms and cards can be edited, and cards deleted, from the note and during review.
    Exports use the new text. A card deleted here stays in Anki if it was imported before.
-2. **Gabay doesn't know when the exam is.** Seen: `examFormat` is stored, a date is not.
-   After three Good answers the next review is 8 days away, which may be after the exam.
-   New cards stop at 20 a day across all subjects, and there is no way to review one
-   whole subject. This is the exact case the demo opens with.
-   *Done when:* a subject can have an exam date, no card is scheduled past it, the daily
-   number of new cards spreads over the days left, and "Review this subject" exists.
+2. **Done (2026-12-26): Gabay plans around the exam.** A subject can have an exam date (Add
+   notes, or Home). No card is planned for exam day or later, new cards are spread over
+   the days left, and "Review this subject" is on Home and the map. After the exam its
+   cards leave the daily review. See "The exam date bends the schedule" in `decisions.md`.
 3. **Notes can be lost, and can't move to another device.** Seen: everything is in one
    browser. Export goes to Obsidian and Anki, but nothing comes back in. Safari can clear
    a site's storage after 7 days without a visit.
@@ -120,7 +118,7 @@ More features don't raise the bar. Making these true does.
 ## Order of work
 The dates are proposed targets, not promises.
 1. **Trust:** holes 1, 4 and 5. Done.
-2. **The exam promise:** hole 2, then holes 3 and 6. Aim to have 1 and 2 done by January 4.
+2. **The exam promise:** hole 2 is done. Next, holes 3 and 6. Aim to have 1 and 2 done by January 4.
 3. **Watch 2 or 3 classmates** use it with their own files. Fix what stops them first.
 4. **Better notes and a better first visit:** holes 7 to 17, ordered by what the
    classmates struggled with. Measure prompt changes before keeping them.

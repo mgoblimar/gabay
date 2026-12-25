@@ -16,6 +16,8 @@ Life".
 - Turn a PDF, a .pptx or pasted text into linked notes, one per topic
 - Every note shows the file and page it came from
 - Every note gets flashcards. Good brings a card back after 2, 4, then 8 days
+- Give a subject its exam date, and every card comes back before it, with a daily number
+  of new cards that fits the days left
 - Miss a card and Gabay asks why, then shows the paragraph that answers it
 - A map shows your weak topics, and one button reviews the weakest one
 - Read to me: a note is read aloud and the current sentence is marked

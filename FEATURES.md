@@ -11,14 +11,14 @@ To try things without AI, use the samples: `/note/sample-cs-note-4`, `/map/sampl
 ## Home * `/`
 - **Reach:** open the site, or sidebar > Your vault. Unknown addresses land here too.
 - **Click:** Review N cards, Add notes, Start with (first topic), any topic title,
-  Finish N topics (if a build stopped), Delete subject > Yes, delete.
+  Review this subject, Add (or Change) exam date, Finish N topics (if a build stopped), Delete subject > Yes, delete.
 - **Shows:** weakest topics, then each subject's topics in study order.
-- **Files:** `home/HomePage.tsx`, `map/WeakTopics.tsx`
+- **Files:** `home/HomePage.tsx`, `home/ExamDate.tsx`, `map/WeakTopics.tsx`
 
 ## Add notes * `/add`
 - **Reach:** sidebar > Add notes, or the button on Home.
 - **Click:** Choose files or drop them (PDF, .pptx), or Paste text instead > Tidy my notes >
-  Add this text. Pages that are pictures offer to be read. Then pick a subject and Course,
+  Add this text. Pages that are pictures offer to be read. Then pick a subject and Course, set the exam date if wanted,
   tick the permission box, and press Build my vault.
 - **Notes:** what was typed stays while visiting other pages, but not after a refresh.
   Pick from Google Drive is hidden until its keys are set.
@@ -42,15 +42,18 @@ To try things without AI, use the samples: `/note/sample-cs-note-4`, `/map/sampl
   - Next topic
 - **Files:** `note/NotePage.tsx`, `NoteRow.tsx`, `NoteText.tsx`
 
-## Review * `/review`, or `/review/:noteId` for one note
-- **Reach:** sidebar > Review, Review N cards on Home, or Review these on a note or the map.
+## Review * `/review`, or `/review/:noteId` for one note, `/review/subject/:subjectId` for one subject
+- **Reach:** sidebar > Review, Review N cards on Home, Review these on a note or
+  the map, or Review this subject on Home or the map.
 - **Click:** Show answer (Space), then Again, Hard or Good. A card with choices is answered
   by picking one (1 to 4).
 - **After a miss:** pick why, then Show me where opens the note at the answering paragraph
   * (`/note/:noteId?card=…`), and Back to review returns. Explain my mistake asks the AI.
+- **With an exam date:** the ratings show the real gap, and "done" if the card won't come back
+  before the exam.
 - **At the end:** what was reviewed, and when cards come back.
 - **Files:** `review/ReviewPage.tsx`, `CardView.tsx`, `WhyMissed.tsx`, `ReviewDone.tsx`,
-  `note/AnswerParagraph.tsx`, `src/lib/schedule.ts` (dates)
+  `note/AnswerParagraph.tsx`, `src/lib/schedule.ts` (dates and exam plan)
 
 ## Map * `/map`, or `/map/:subjectId`
 - **Reach:** sidebar > Map.
