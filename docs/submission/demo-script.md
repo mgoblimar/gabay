@@ -1,13 +1,13 @@
 # Demo video script (about 2 minutes 40 seconds)
 
-Record at 1440 x 900 on the live site. Use the sample vaults and your own typed
-notes only. Never show a professor's slides. Check the Devpost page for the video
+Record at 1440 x 900 on the live site. Use the sample vaults and
+`Searching and Sorting.pdf` (in `private/demo`) only. Never show a professor's slides. Check the Devpost page for the video
 length limit before recording.
 
 | Time | On screen | Say |
 |---|---|---|
 | 0:00 | Home, both sample vaults | "The night before an exam I have slides, notes and no idea where to start. Gabay is a study guide that reads with you." |
-| 0:12 | Add notes: choose a file, pick Computer Science, Build | "I give it my own notes. It finds the topics and writes one linked note for each." |
+| 0:12 | Add notes: choose Searching and Sorting.pdf, name it Algorithms, pick Computer Science, tick the box, Build | "I give it a PDF of notes. It finds the topics and writes one linked note for each." |
 | 0:27 | Open a finished note, point at the source label and a link | "Every paragraph shows the page it came from. Related topics link to each other, like in Obsidian." |
 | 0:40 | Stacks sample note: Check what you remember, with the two facts below | "Then I write what I remember, even in Taglish. Gabay checks each fact and shows me the line in my note that disagrees." |
 | 1:02 | Review the Vital Signs sample note: miss the card about the monitor | "Each note has flashcards. Cards I know come back after 1, 2, then 4 days." |
