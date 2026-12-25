@@ -58,7 +58,7 @@ test('Good moves on to the next card and counts down', async () => {
   expect(screen.getByText('2 left')).toBeInTheDocument()
   await click('Show answer')
   await click(/^Good/)
-  expect(await question('Question b?')).toHaveFocus()
+  await waitFor(async () => expect(await question('Question b?')).toHaveFocus())
   expect(screen.getByText('1 left')).toBeInTheDocument()
   expect(screen.queryByText('Answer b')).toBeNull()
   expect(await db.cards.get('a')).toMatchObject({ gapDays: 1 })
@@ -186,7 +186,8 @@ test('works with the keyboard alone', async () => {
 test('number keys do nothing while focus is outside the card', async () => {
   await db.cards.put(nursing)
   open()
-  await question('Question a?')
+  const heading = await question('Question a?')
+  await waitFor(() => expect(heading).toHaveFocus()) // a new card takes the focus a moment after it appears
   screen.getByRole('link', { name: 'Stop' }).focus()
   await userEvent.keyboard('1')
   expect(await db.reviews.count()).toBe(0)
