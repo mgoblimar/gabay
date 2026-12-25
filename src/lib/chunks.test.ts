@@ -19,3 +19,8 @@ test('a long file is split into parts without losing or cutting a page', () => {
   expect(inParts(chunks.slice(0, 1))).toHaveLength(1)
   expect(inParts([])).toEqual([])
 })
+
+test('a page that starts with indented code keeps those spaces', () => {
+  const source = { ...sourceA, pages: [{ page: 1, text: '\n    return 1\nprint(2)\n' }] }
+  expect(toChunks([source])[0]!.text).toBe('    return 1\nprint(2)')
+})

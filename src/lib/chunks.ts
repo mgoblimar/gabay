@@ -1,3 +1,4 @@
+import { trimEnds } from './extract/pdfText.js'
 import type { Source } from './types.js'
 
 /** One page from any source. Pages are numbered across all sources, so the AI
@@ -14,7 +15,7 @@ export const MAX_BUILD_CHARS = 150_000
 
 export function toChunks(sources: Source[]): Chunk[] {
   return sources
-    .flatMap((source) => source.pages.map(({ page, text }) => ({ sourceId: source.id, page, text: text.trim() })))
+    .flatMap((source) => source.pages.map(({ page, text }) => ({ sourceId: source.id, page, text: trimEnds(text) })))
     .filter((chunk) => chunk.text !== '')
     .map((chunk, index) => ({ n: index + 1, ...chunk }))
 }

@@ -19,6 +19,23 @@ test('reads PDF pages in order and keeps lines apart', async () => {
   ])
 })
 
+const CODE = 'def find(items):\n    for item in items:\n        if item:\n            return item\n    return None'
+
+test('keeps the indentation of code in a PDF', async () => {
+  const [page] = await extractFile(makePdf('code.pdf', [CODE], { font: 'Courier' }))
+  expect(page!.text).toBe(CODE)
+})
+
+test('code that carries on from the page before keeps its first spaces', async () => {
+  const [page] = await extractFile(makePdf('code.pdf', ['        return item\n    return None\nfind([1])'], { font: 'Courier' }))
+  expect(page!.text).toBe('        return item\n    return None\nfind([1])')
+})
+
+test('ordinary text gets no extra spaces when it is set in from the side', async () => {
+  const [page] = await extractFile(makePdf('text.pdf', ['Stacks\n    Last in, first out\n        Push and pop']))
+  expect(page!.text).toBe('Stacks\nLast in, first out\nPush and pop')
+})
+
 test('reads slides in number order, not text order', async () => {
   const pages = await extractFile(await makePptx('deck.pptx', { 10: [['Ten']], 2: [['Two']], 1: [['One']] }))
   expect(pages).toEqual([

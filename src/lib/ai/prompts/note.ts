@@ -20,7 +20,7 @@ ${COURSE_RULES[mode]}
 - Write only about the topic named below. Leave out everything on the pages that belongs to another topic; it has its own note.
 - Use only what the pages say. If they say little about this topic, write fewer paragraphs.
 - chunk: the id of the one page each paragraph comes from, like c4. Never write ids or page numbers in the text.
-- isCode: true only for a paragraph that is entirely code. Keep its line breaks, with no Markdown fences.
+- isCode: true only for a paragraph that is entirely code. Copy its line breaks and the spaces at the start of each line exactly, with no Markdown fences.
 ${linkRule}- Use no other Markdown, except that code inside a sentence goes between single backticks, like \`x[0]\`.
 - keyTerms: 3 to 8 terms a student must be able to define, each with a one-sentence meaning.`
 

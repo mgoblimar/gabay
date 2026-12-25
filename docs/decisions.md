@@ -313,3 +313,10 @@ Telling a student that a right answer is wrong does the most harm. So the AI che
 fact at a time and must quote the note. Plain code looks for that quote in the note. If
 it is there, a second, differently worded question must agree. Otherwise the app says
 that the AI is not sure. It never says "correct", only "No difference found".
+
+## Code in a PDF gets its spaces back
+A PDF stores where a line of code starts on the page, not the spaces in front of it. Our
+first reader lost them, and Python code without them does not run. Now we divide the
+distance from the left edge of the code by the width of one letter. This is only done for
+fonts whose letters are all equally wide. Word doesn't mark those fonts, so we measure
+them. Tested with PDFs from Chrome, Word and PowerPoint.

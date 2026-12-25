@@ -1,5 +1,6 @@
 import type { SourcePage } from '../types.js'
 import { ExtractError, UNREADABLE } from './errors.js'
+import { textOfPage } from './pdfText.js'
 
 export async function extractPdf(data: ArrayBuffer): Promise<SourcePage[]> {
   const { getDocument } = await loadPdfJs()
@@ -8,9 +9,8 @@ export async function extractPdf(data: ArrayBuffer): Promise<SourcePage[]> {
     const pdf = await task.promise
     const pages: SourcePage[] = []
     for (let page = 1; page <= pdf.numPages; page++) {
-      const { items } = await (await pdf.getPage(page)).getTextContent()
-      const text = items.map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : '') : '')).join('')
-      pages.push({ page, text: text.trim() })
+      const { items, styles } = await (await pdf.getPage(page)).getTextContent()
+      pages.push({ page, text: textOfPage(items.filter((item) => 'str' in item), styles) })
     }
     return pages
   } catch (cause) {

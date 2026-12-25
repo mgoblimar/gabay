@@ -2,20 +2,30 @@ import JSZip from 'jszip'
 
 /** Builds small test files in code, so the repo holds no mystery binaries. */
 
+/** Every letter in Courier is this wide, at size 1. */
+const COURIER_LETTER = 0.6
+
 interface PdfOptions {
   /** Adds an encryption entry that no empty password can open. */
   isLocked?: boolean
+  /** Courier writes every letter equally wide, like code. */
+  font?: 'Helvetica' | 'Courier'
 }
 
-export function makePdf(name: string, pages: string[], { isLocked = false }: PdfOptions = {}): File {
+export function makePdf(name: string, pages: string[], { isLocked = false, font = 'Helvetica' }: PdfOptions = {}): File {
   const FIRST_PAGE = 4
   const pageIds = pages.map((_, i) => FIRST_PAGE + i * 2)
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     `<< /Type /Pages /Count ${pages.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] >>`,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Type /Font /Subtype /Type1 /BaseFont /${font} >>`,
     ...pages.flatMap((text, i) => {
-      const lines = text.split('\n').map((line, row) => `BT /F1 12 Tf 72 ${700 - row * 20} Td (${line}) Tj ET`)
+      // Like real programs, it moves an indented line to the right and writes no spaces.
+      const lines = text.split('\n').map((line, row) => {
+        const shown = line.trimStart()
+        const x = 72 + (line.length - shown.length) * COURIER_LETTER * 12
+        return `BT /F1 12 Tf ${x} ${700 - row * 20} Td (${shown.replace(/[()\\]/g, '\\$&')}) Tj ET`
+      })
       const drawing = text ? lines.join('\n') : ''
       return [
         `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${pageIds[i]! + 1} 0 R >>`,
