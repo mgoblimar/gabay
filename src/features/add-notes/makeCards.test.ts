@@ -89,3 +89,11 @@ test('a question about code that came without its code is dropped', async () => 
   await makeCards(note)
   expect((await db.cards.toArray()).map((card) => card.question)).toEqual(['One?'])
 })
+
+test('a card that asks what code prints is dropped when the code prints nothing', async () => {
+  const output = (code: string) => draft('What does this print?', { kind: 'output', code })
+  const bug = draft('Why does this print nothing?', { kind: 'bug', code: 'x = 1' })
+  cardsMock.mockResolvedValue({ cards: [output('mid = 4 // 2\n# mid is 2'), output('print(4 // 2)'), bug] })
+  await makeCards(note)
+  expect((await db.cards.toArray()).map((card) => card.code)).toEqual(['print(4 // 2)', 'x = 1'])
+})

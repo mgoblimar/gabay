@@ -5,6 +5,7 @@ import { localDay, newCard } from '../../lib/schedule'
 import { MAX_PARAGRAPHS, type CardKind, type CardsDraft } from '../../lib/schemas'
 import type { CardContent, Note } from '../../lib/types'
 import { getCardMaking, setCardMaking } from './cardMaking'
+import { printsNothing } from './printsNothing'
 
 const NO_CARDS = 'Gabay could not make cards for this note. Please try again.'
 const NOT_SAVED = 'Your browser could not save these cards. Free up space, then try again.'
@@ -40,16 +41,18 @@ export async function makeCards(note: Note): Promise<void> {
 const NEEDS_CODE: CardKind[] = ['output', 'bug']
 
 /** Checks the AI's work: each card needs its own question, a real paragraph, the
-    code it asks about and choices that differ. A card that fails is dropped. */
+    code it asks about, code that prints if it asks what is printed, and choices
+    that differ. A card that fails is dropped. */
 function toContents({ cards }: CardsDraft, note: Note): CardContent[] {
   const asked = new Set<string>()
   return cards.flatMap(({ paragraph, wrongChoices, ...card }, index) => {
     const cited = note.paragraphs[paragraph - 1]
     const question = simplified(`${card.question}\n${card.code ?? ''}`)
     const lacksCode = NEEDS_CODE.includes(card.kind) && !card.code
+    const hasNoOutput = card.kind === 'output' && printsNothing(card.question, card.code ?? '')
     const choices = wrongChoices && [card.answer, ...wrongChoices]
     const hasSameChoices = choices && new Set(choices.map(simplified)).size < choices.length
-    if (!cited || lacksCode || hasSameChoices || asked.has(question)) return []
+    if (!cited || lacksCode || hasNoOutput || hasSameChoices || asked.has(question)) return []
     asked.add(question)
     return {
       ...card,
