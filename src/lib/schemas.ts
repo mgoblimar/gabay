@@ -132,6 +132,15 @@ export type MissedRequest = z.infer<typeof MissedRequest>
 export const MissedDraft = z.object({ text: filledText })
 export type MissedDraft = z.infer<typeof MissedDraft>
 
+export const MAX_TIDY_CHARS = 600
+
+/** One part of a student's pasted notes. */
+export const TidyRequest = z.object({ text: filledText.max(MAX_TIDY_CHARS) })
+export type TidyRequest = z.infer<typeof TidyRequest>
+
+export const TidyDraft = z.object({ lines: z.array(filledText).min(1).max(100) })
+export type TidyDraft = z.infer<typeof TidyDraft>
+
 export const HelloRequest = z.object({ text: z.literal('Hello') })
 export type HelloRequest = z.infer<typeof HelloRequest>
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ExtractError, extractFile, extractPaste } from '../../lib/extract'
 import { downloadFromDrive, isDriveReady, loadGoogle, pickFromDrive } from './drive'
 import { newDraft, type DraftSource } from './draftSource'
+import { PasteBox } from './PasteBox'
 
 interface Problem {
   id: string
@@ -120,38 +121,5 @@ export function SourcePicker({ onAdd, onReading }: SourcePickerProps) {
         </button>
       )}
     </>
-  )
-}
-
-function PasteBox({ onAdd, onClose }: { onAdd: (name: string, text: string) => void; onClose: () => void }) {
-  const [name, setName] = useState('')
-  const [text, setText] = useState('')
-  return (
-    <div className="paste-box">
-      <label>
-        Name for this text
-        <input value={name} placeholder="Pasted notes" autoFocus onChange={(event) => setName(event.target.value)} />
-      </label>
-      <label>
-        Text
-        <textarea rows={8} value={text} onChange={(event) => setText(event.target.value)} />
-      </label>
-      <div className="form-row">
-        <button
-          type="button"
-          className="button button-quiet"
-          disabled={text.trim() === ''}
-          onClick={() => {
-            onAdd(name.trim() || 'Pasted notes', text)
-            onClose()
-          }}
-        >
-          Add this text
-        </button>
-        <button type="button" className="quiet-button" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
-    </div>
   )
 }

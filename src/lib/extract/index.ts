@@ -4,7 +4,7 @@ import { extractPdf } from './pdf.js'
 import { extractPptx } from './pptx.js'
 
 export { ExtractError } from './errors.js'
-export { extractPaste } from './paste.js'
+export { extractPaste, splitText } from './paste.js'
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024
 

@@ -1,4 +1,4 @@
-import type { CardsDraft, CardsRequest, HelloResult, MissedDraft, MissedRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest } from '../src/lib/schemas.js'
+import type { CardsDraft, CardsRequest, HelloResult, MissedDraft, MissedRequest, NoteDraft, NoteRequest, Outline, OutlineRequest, RewriteDraft, SimplifyRequest, TidyDraft, TidyRequest } from '../src/lib/schemas.js'
 
 /** Fixed answers for development and tests. No AI call, no cost. */
 
@@ -36,6 +36,9 @@ export const mockHello = (): HelloResult => ({ isReady: true })
 export const mockMissed = ({ chosen }: MissedRequest): MissedDraft => ({
   text: `This made-up text stands in for why "${chosen}" does not fit.`,
 })
+
+/** Real enough to try the screen: one line per sentence. */
+export const mockTidy = ({ text }: TidyRequest): TidyDraft => ({ lines: text.split(/\n+|(?<=[.!?])\s+/).filter((line) => line.trim() !== '') })
 
 export function mockCards({ mode, title, chunks }: CardsRequest): CardsDraft {
   const paragraph = chunks[0]!.n

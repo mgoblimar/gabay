@@ -1,5 +1,6 @@
 import { whileStarting } from '../aiStatus.js'
 import type { ApiResult } from '../apiResult.js'
+import { AnswerError } from './askJson.js'
 import type { Job } from './jobs.js'
 import type { RunOptions } from './runJob.js'
 
@@ -18,6 +19,7 @@ export async function runHosted<In, Raw, Out>(job: Job<In, Raw, Out>, input: In,
       if (checked.success) return checked.data
     }
     if (!result || result.success) throw new Error('The server gave an answer Gabay could not read. Please try again.')
+    if (result.code === 'unusable') throw new AnswerError(result.error)
     if (result.code !== 'starting') throw new Error(result.error)
     await whileStarting(pause(WAIT_MS, signal))
   }

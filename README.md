@@ -21,6 +21,7 @@ Life".
 - Read to me: a note is read aloud and the current sentence is marked
 - Easier to read: cream page, wider spacing and bigger text on every page
 - Explain simpler: any paragraph of text in simple English, Taglish or Bisaya
+- Tidy my notes: rough pasted notes become clear lines before you add them
 - Explain my mistake: the AI compares your wrong answer with the note
 - Choose your AI: ours, a small one inside your browser, Ollama or LM Studio, your own
   server, or none

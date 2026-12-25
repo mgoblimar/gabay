@@ -44,7 +44,7 @@ export function BrowserAi() {
     <section className="settings-part" aria-labelledby="browser-ai">
       <h2 id="browser-ai">Small AI on this device</h2>
       <p>
-        Explains why you missed a card. It runs inside your browser, so that text never leaves your device. You download it once, so
+        Explains why you missed a card and tidies notes you paste. It runs inside your browser, so that text never leaves your device. You download it once, so
         use Wi-Fi.
       </p>
       {!window.crossOriginIsolated && (

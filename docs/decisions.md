@@ -250,8 +250,8 @@ It must be known before the first page is drawn, and the database answers too la
 So it is in localStorage, a small storage the browser can read at once.
 
 ## One function for every AI job
-Each job has a prompt, a shape for the answer, and a size. "Explain my mistake" is
-small. Notes, cards and Taglish are big. Small jobs run in the browser when that model
+Each job has a prompt, a shape for the answer, and a size. "Explain my mistake"
+and "Tidy my notes" are small. Notes, cards and Taglish are big. Small jobs run in the browser when that model
 is on. Big ones go to the bigger AI in Settings, and the app says so if there is none.
 
 ## Two browser models, and the bigger one is the default
@@ -279,3 +279,13 @@ Chrome and Edge know it. Other browsers use one thread, which is about 3 times s
 Without it, the small model only repeated the right answer. So a card without choices
 asks what the student answered. The explanation may not contain a number that is not on
 the card or in the note.
+
+## "Tidy my notes" asks the AI for little
+When we asked the 2B model for nice full sentences, it added facts, turned Taglish into
+English and changed the meaning of a nursing note. So it only fixes typos and puts each
+fact on its own line. Plain code writes out sure shorthand, such as "w/" and "b4".
+
+An answer is refused if a number, a "not" or a longer word is missing, or if too much is
+new. That part then stays as the student wrote it. Text that looks like code never goes
+to the AI. The check can't see two swapped facts or a lost short word, so the student
+sees both versions and adds the text themselves.

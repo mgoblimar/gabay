@@ -34,7 +34,7 @@ export async function askModel<T>(question: Question<T>): Promise<T> {
   try {
     return await askJson(question, requestAnswer)
   } catch (error) {
-    throw error instanceof AnswerError ? new AiError(502, error.message) : error
+    throw error instanceof AnswerError ? new AiError(502, error.message, 'unusable') : error
   }
 }
 

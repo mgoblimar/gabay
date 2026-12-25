@@ -3,12 +3,14 @@ import {
   CardsDraft,
   HelloResult,
   MissedDraft,
+  TidyDraft,
   NoteDraft,
   Outline,
   RewriteDraft,
   type CardsRequest,
   type HelloRequest,
   type MissedRequest,
+  type TidyRequest,
   type NoteRequest,
   type OutlineRequest,
   type SimplifyRequest,
@@ -18,6 +20,7 @@ import { missedAnswer, missedPrompt } from './prompts/missed.js'
 import { notePrompt } from './prompts/note.js'
 import { outlinePrompt } from './prompts/outline.js'
 import { noteAnswer, outlineAnswer } from './prompts/pages.js'
+import { capitalized, tidyAnswer, tidyPrompt } from './prompts/tidy.js'
 import { rewriteAnswer, simplifyPrompt } from './prompts/simplify.js'
 
 /** Everything Gabay asks an AI to do. A provider only has to run a job; it
@@ -79,6 +82,16 @@ export const missedJob = defineJob({
   prompt: missedPrompt,
   answer: (input: MissedRequest) => ({ schema: missedAnswer(input), toResult: (draft: MissedDraft) => draft }),
   result: MissedDraft,
+})
+
+/** "Tidy my notes": rough notes as clear lines, with nothing added or lost. */
+export const tidyJob = defineJob({
+  name: 'tidy',
+  size: 'small',
+  maxTokens: 400,
+  prompt: tidyPrompt,
+  answer: ({ text }: TidyRequest) => ({ schema: tidyAnswer(text), toResult: ({ lines }: TidyDraft) => ({ lines: lines.map(capitalized) }) }),
+  result: TidyDraft,
 })
 
 /** The smallest possible job, for "Test connection" in Settings. */

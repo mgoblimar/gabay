@@ -51,3 +51,17 @@ test('build a vault from pasted text with the keyboard, and keep it after a relo
   await expect(page.getByText('This made-up note stands in for')).toBeVisible()
   await expect(page.getByText('Pasted notes')).toBeVisible()
 })
+
+test('tidy pasted notes, compare them, and put the original back', async ({ page }) => {
+  await page.goto('/#/add')
+  await page.getByRole('button', { name: 'Paste text instead' }).click()
+  const text = page.locator('.paste-box textarea')
+  await text.fill('Stack is LIFO. Push adds to the top.')
+  await page.getByRole('button', { name: 'Tidy my notes' }).click()
+  await expect(text).toHaveValue('Stack is LIFO.\nPush adds to the top.')
+  await page.getByText('Compare with what you pasted').click()
+  await expect(page.getByText('Stack is LIFO. Push adds to the top.').last()).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Put my text back' }).click()
+  await expect(text).toHaveValue('Stack is LIFO. Push adds to the top.')
+})
