@@ -80,7 +80,7 @@ site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes
    Science or Nursing, which changes the cards they get.
    *Done when:* there is an "Other" course with general cards. Test its prompt on real text.
 
-### Fix if there is time
+### Fix after those
 7. **Pages with a title and a picture are not flagged.** Only pages with no text at all
    are. Two of the real decks tested had 5 and 26 pages with under 60 characters.
 8. **Code read from a picture loses its indentation**, so Python breaks. `pdfText.ts`
@@ -119,12 +119,27 @@ site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes
 - Making notes from picture text with the hosted AI. Only the reading was tested.
 - Google Drive sign-in, "My own server", and Adaption as the host.
 
-## Suggested order
-1. Holes 1, 4 and 5: they decide whether a student can trust Gabay.
-2. Hole 2: it is the promise the video makes.
-3. Holes 3 and 6.
-4. Watch classmates use it, then choose from the rest based on what they struggle with.
-5. Freeze features about a week before the deadline. Then video, Devpost, submit early.
+## The bar
+The owner does not want the bare minimum. "It works in the demo" is not enough. Gabay is
+ready when a student could rely on it for a real exam week:
+- They can fix anything the AI got wrong.
+- They never lose files, notes or review dates.
+- It plans reviews around their exam date.
+- Every score and message means what it seems to mean.
+- Classmates finish the whole path, from file to first review, without help.
+- It has been used on a real phone and in Safari and Firefox.
+
+More features don't raise the bar. Making these true does.
+
+## Order of work
+The dates are proposed targets, not promises.
+1. **Trust:** holes 1, 4 and 5.
+2. **The exam promise:** hole 2, then holes 3 and 6. Aim to have 1 and 2 done by January 4.
+3. **Watch 2 or 3 classmates** use it with their own files. Fix what stops them first.
+4. **Better notes and a better first visit:** holes 7 to 17, ordered by what the
+   classmates struggled with. Measure prompt changes before keeping them.
+5. **Stop adding features on January 12.** Then test phones and browsers, record the
+   video, finish Devpost, and submit by January 17, two days early.
 
 For each hole: agree on the behaviour with the owner, write a failing test, fix it, look
 at it at 375 px and 1440 px, run every test, and commit. Then ask before pushing.
