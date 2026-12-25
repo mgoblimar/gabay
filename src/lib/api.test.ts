@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, vi } from 'vitest'
 import { isAiStarting } from './aiStatus.js'
-import { requestOutline, WAIT_MS } from './api.js'
+import { WAIT_MS } from './ai/hosted.js'
+import { requestOutline } from './api.js'
 
 const fetchMock = vi.fn<typeof fetch>()
 const body = { mode: 'cs' as const, examFormat: '', existingTitles: [], chunks: [{ n: 1, text: 'x' }] }
