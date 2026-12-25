@@ -295,3 +295,20 @@
   width: fit-content;
   margin: 0 0 0.75rem;
 }
+
+.build-list strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.unused-pages {
+  margin-top: 3rem;
+}
+
+.unused-pages h2 {
+  font-size: 1.5rem;
+}
+
+.unused-pages p {
+  margin: 0.75rem 0 0;
+}

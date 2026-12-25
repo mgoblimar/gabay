@@ -8,6 +8,7 @@ import type { Note, PendingTopic } from '../../lib/types'
 import { useBuildState } from './buildState'
 import { runPending } from './buildVault'
 import { useCardMaking } from './cardMaking'
+import { UnusedPagesList } from './UnusedPagesList'
 import './add-notes.css'
 
 /** Shows a build as it happens. It reads from storage, so the student can
@@ -74,6 +75,7 @@ export function BuildPage() {
           <ReadyRow key={note.id} note={note} />
         ))}
       </ul>
+      {pending.length === 0 && ready.length > 0 && <UnusedPagesList subjectId={subjectId} notes={ready} />}
     </div>
   )
 }

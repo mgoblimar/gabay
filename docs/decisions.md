@@ -320,3 +320,10 @@ first reader lost them, and Python code without them does not run. Now we divide
 distance from the left edge of the code by the width of one letter. This is only done for
 fonts whose letters are all equally wide. Word doesn't mark those fonts, so we measure
 them. Tested with PDFs from Chrome, Word and PowerPoint.
+
+## Pages without a note are listed
+The AI can skip a page. We ask it again only when the skipped pages hold about two full
+pages of text, so a short page could disappear without a word. The finished build screen
+now lists every page that no note cites. It compares the saved notes with the saved
+files, so it needs no AI. Title pages show up too, because we can't tell which pages
+matter to the student.

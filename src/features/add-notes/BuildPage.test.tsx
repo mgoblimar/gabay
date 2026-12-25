@@ -90,3 +90,37 @@ test('a note whose cards failed does not claim to be complete', async () => {
   expect(await screen.findByText('No cards yet. Open the note to make them.')).toBeInTheDocument()
   expect(screen.queryByText('Ready')).toBeNull()
 })
+
+const source = (id: string, count: number) => ({
+  id, subjectId: 's1', name: `${id}.pdf`, pages: Array.from({ length: count }, (_, i) => ({ page: i + 1, text: 'x' })),
+})
+const citing = (sourceId: string, page: number): Note => ({ ...note, paragraphs: [{ id: 'p', text: 'x', isCode: false, sourceId, page }] })
+
+test('a finished build lists the pages that are not in any note', async () => {
+  await db.subjects.put(subject)
+  await db.sources.bulkPut([source('week1', 4), source('week2', 1)])
+  await db.notes.put(citing('week1', 1))
+  open()
+  const section = await screen.findByRole('region', { name: '4 pages are not in any note' })
+  const rows = within(section).getAllByRole('listitem').map((row) => row.textContent)
+  expect(rows).toEqual(['week1.pdfp. 2–4', 'week2.pdfp. 1'])
+  expect(within(section).getByRole('link', { name: 'Add notes' })).toHaveAttribute('href', '/add')
+})
+
+test('pages are not called unused while topics are still waiting', async () => {
+  await saveNewBuild({ subject, sources: [source('week1', 2)], pending: [pending('DNS')] })
+  await db.notes.put(citing('week1', 1))
+  open()
+  await screen.findByRole('link', { name: 'DNS' })
+  expect(screen.queryByText(/not in any note/)).toBeNull()
+})
+
+test('nothing is said when every page is in a note', async () => {
+  await db.subjects.put(subject)
+  await db.sources.put(source('week1', 1))
+  await db.notes.put(citing('week1', 1))
+  open()
+  await screen.findByRole('link', { name: 'Start with DNS' })
+  await act(() => new Promise((done) => setTimeout(done, 50))) // the files load after the notes
+  expect(screen.queryByText(/not in any note/)).toBeNull()
+})
