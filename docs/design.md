@@ -132,11 +132,11 @@ the student reviews one note.
 
 | Rating | New gap | Due |
 |---|---|---|
-| Good | 1 day if the gap was 0, otherwise double | today + gap |
+| Good | double the gap, counting it as at least 1 day | today + gap |
 | Hard | same gap, at least 1 day | today + gap |
 | Again | 0 | today, at the end of this session |
 
-Good three times in a row gives gaps of 1, 2 and 4 days. Dates use the
+Good three times in a row gives gaps of 2, 4 and 8 days. Good is always later than Hard. Dates use the
 student's local calendar day.
 
 ### Why you missed it
@@ -151,9 +151,10 @@ student's local calendar day.
 
 The share of Good answers over the topic's last 10 counted reviews. Misread and
 careless misses are not counted, because they don't mean the topic is unknown.
+A topic gets its score with its third counted answer.
 
-Under 50% is red, 50 to 79% amber, 80% and up green, no counted reviews grey.
-Color is never the only signal: each bubble also shows its percentage.
+Under 50% is red, 50 to 79% amber, 80% and up green, no score yet grey.
+Color is never the only signal: each bubble also shows its percentage, as "67% Good".
 
 ## 7. Screens
 
@@ -258,7 +259,7 @@ might ask about.
 | Phase | Dates | Done when |
 |---|---|---|
 | 1. Vault | Dec 24-28 | The site is online; both sample vaults open; an upload becomes linked notes that survive a refresh |
-| 2. Cards | Dec 29-Jan 3 | Good moves a card 1, 2, 4 days; a missed card opens its exact paragraph |
+| 2. Cards | Dec 29-Jan 3 | Good moves a card 2, 4, 8 days; a missed card opens its exact paragraph |
 | 3. Map, export, Drive | Jan 4-8 | The map is readable with 20 topics; the files open in real Obsidian and Anki; a file picked from Drive becomes notes |
 | 4. Reading | Jan 9-12 | Read to me works in Chrome on laptop and phone; Bisaya is checked by a speaker |
 | 5. Finish | Jan 13-18 | README, code walkthrough, video, submission |

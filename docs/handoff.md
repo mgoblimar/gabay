@@ -22,8 +22,8 @@ help a tired student the week before an exam?
 ## State
 - Live: everything up to `fb8a8eb`.
 - **Committed but not pushed:** the demo script edit, the page warning and picture
-  reading, and this file. Run `git log origin/main..` to see them.
-- 590 unit tests and 36 browser tests passed on the picture reading commit.
+  reading, holes 1, 4 and 5, and this file. Run `git log origin/main..` to see them.
+- 627 unit tests and 42 browser tests passed after hole 5.
 - The hosted AI (Gemma 4 on Modal, `ai-server/gemma.py`) sleeps after 3 idle minutes and
   takes about 3 minutes to wake.
 - Demo file: `private/demo/Searching and Sorting.pdf` (`private/` is not in git).
@@ -46,19 +46,19 @@ site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes
 | Add notes and build | `src/features/add-notes/` (`buildVault.ts`, `makeCards.ts`, `PicturePages.tsx`) |
 | AI jobs and prompts | `src/lib/ai/` (`jobs.ts`, `prompts/`) |
 | Storage | `src/data/db.ts` (all reads and writes) |
+| Corrections | `src/features/editing/`, `src/features/cards/`, `src/lib/cardDraft.ts` |
+| The kept form | `src/features/add-notes/formStore.ts`, `picturesBeingRead.ts` |
 | Review dates and scores | `src/lib/schedule.ts`, `src/lib/score.ts` |
 
 ## Holes, most important first
 "Seen" means it was checked in the running app or the code on 2026-12-25.
 
 ### Fix before submitting
-1. **A wrong note or card can't be corrected.** Seen: the only delete in the app is for a
-   whole subject. The AI does make mistakes. In the demo build it called insertion sort a
-   "linear method". The student would keep memorizing it.
-   *Done when:* a paragraph can be edited, and a card can be edited or deleted, from the
-   note and during review. Export uses the edited text.
+1. **Done (2026-12-25): a wrong note or card can be corrected.** Paragraphs, the summary, key
+   terms and cards can be edited, and cards deleted, from the note and during review.
+   Exports use the new text. A card deleted here stays in Anki if it was imported before.
 2. **Gabay doesn't know when the exam is.** Seen: `examFormat` is stored, a date is not.
-   After three Good answers the next review is 4 days away, which may be after the exam.
+   After three Good answers the next review is 8 days away, which may be after the exam.
    New cards stop at 20 a day across all subjects, and there is no way to review one
    whole subject. This is the exact case the demo opens with.
    *Done when:* a subject can have an exam date, no card is scheduled past it, the daily
@@ -68,14 +68,11 @@ site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes
    a site's storage after 7 days without a visit.
    *Done when:* "Download a backup" and "Restore a backup" work, including review dates.
    Check the file with Zod, and never overwrite without asking.
-4. **Leaving Add notes loses the files.** Seen: choose a PDF, open Settings, go back, and
-   the form is empty. Text read from pictures is lost too.
-   *Done when:* the form survives moving between pages in the same tab.
-5. **The scores confuse.** Seen: a topic with nothing right shows "0% weak", which reads as
-   "not weak". One Good answer gives "100% strong" and "No weak topics right now". On a
-   new card, Hard and Good both say "1 day".
-   *Done when:* the wording can't be misread ("0% right"), a topic needs about 3 answers
-   before it gets a verdict, and Hard differs from Good on a new card.
+4. **Done (2026-12-25): the Add notes form survives moving between pages.** Files and
+   pictures go on being read meanwhile. A refresh or a closed tab still empties it.
+5. **Done (2026-12-25): clearer scores.** A label says "Weak: 0% Good", a topic gets a score
+   after 3 answers, and on a new card Hard means 1 day and Good 2 days (then 4, 8).
+   The demo needs 3 answers in a topic before the map shows it.
 6. **Only two courses.** Seen: a statistics or biology student must choose Computer
    Science or Nursing, which changes the cards they get.
    *Done when:* there is an "Other" course with general cards. Test its prompt on real text.
@@ -133,7 +130,7 @@ More features don't raise the bar. Making these true does.
 
 ## Order of work
 The dates are proposed targets, not promises.
-1. **Trust:** holes 1, 4 and 5.
+1. **Trust:** holes 1, 4 and 5. Done.
 2. **The exam promise:** hole 2, then holes 3 and 6. Aim to have 1 and 2 done by January 4.
 3. **Watch 2 or 3 classmates** use it with their own files. Fix what stops them first.
 4. **Better notes and a better first visit:** holes 7 to 17, ordered by what the

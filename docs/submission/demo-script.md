@@ -10,7 +10,7 @@ length limit before recording.
 | 0:12 | Add notes: choose Searching and Sorting.pdf, name it Algorithms, pick Computer Science, tick the box, Build | "I give it a PDF of notes. It finds the topics and writes one linked note for each." |
 | 0:27 | Open a finished note, point at the source label and a link | "Every paragraph shows the page it came from. Related topics link to each other, like in Obsidian." |
 | 0:40 | Stacks sample note: Check what you remember, with the two facts below | "Then I write what I remember, even in Taglish. Gabay checks each fact and shows me the line in my note that disagrees." |
-| 1:02 | Review the Vital Signs sample note: miss the card about the monitor | "Each note has flashcards. Cards I know come back after 1, 2, then 4 days." |
+| 1:02 | Review the Vital Signs sample note: miss the card about the monitor | "Each note has flashcards. Cards I know come back after 2, 4, then 8 days." |
 | 1:14 | Explain my mistake, then Show me where | "When I miss one, it compares my answer with the note. Then it takes me to the exact paragraph that answers it." |
 | 1:32 | The weak topics map, then Review these | "The map shows what I keep missing, so I know what to study tonight." |
 | 1:45 | Read to me, then Explain simpler, Taglish | "It can read a note aloud. And if a paragraph is too hard, it explains it in simple English, Taglish or Bisaya." |
@@ -30,6 +30,7 @@ pop takes the newest item
   about 3 minutes, and the AI sleeps again after 3 quiet minutes. If you pause for longer,
   wake it again.
 - Build one vault first, and cut to the finished one in the video.
-- Miss a few cards in two topics so the map has something to show.
+- Answer at least 3 cards in each of two topics, and miss some. A topic has no score
+  before its third answer. For Vital Signs, do this before the recording.
 - In Settings, choose "Gabay's AI" and leave the browser model off. Never open "My own
   server" on screen if you saved a key there.

@@ -17,7 +17,7 @@ Gabay does the preparing. [One sentence about a real exam week.]
 
 - Turns a PDF, a PowerPoint file or pasted text into linked notes, one per topic
 - Shows the page each paragraph came from
-- Makes flashcards for every note and brings them back after 1, 2, then 4 days
+- Makes flashcards for every note and brings them back after 2, 4, then 8 days
 - Asks why you missed a card, then shows the paragraph that answers it
 - Explains your mistake by comparing your wrong answer with your note
 - Checks what you remember: write facts from memory, even in Taglish, and Gabay shows the

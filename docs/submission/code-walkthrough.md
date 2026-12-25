@@ -52,7 +52,7 @@ The server keeps no notes. It passes text to the AI and returns the answer.
 
 | Answer | Days until the card returns |
 |---|---|
-| Good | 1, then 2, 4, 8 and so on |
+| Good | 2, then 4, 8 and so on |
 | Hard | The same gap again, at least 1 |
 | Again | 0, so it returns today |
 
@@ -66,7 +66,7 @@ always exists. The button opens the note at that paragraph and marks it.
 
 ## 5. The weak topics map: `src/lib/score.ts`
 
-- A score is the share of Good answers in a topic's last 10 reviews. Misread and careless
+- A score is the share of Good answers in a topic's last 10 reviews. It appears after 3 answers. Misread and careless
   misses don't count, because they don't mean the topic is unknown.
 - Scores are never stored. They are worked out from the reviews each time, so they can't
   go out of date.

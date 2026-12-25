@@ -353,3 +353,11 @@ visit to Settings loses nothing, and files go on being read meanwhile. It is not
 the database: a refresh or a closed tab empties it. Once a build starts, the form is
 empty again, so the same files aren't built twice. The permission tick belongs to one AI.
 If the student chooses another in Settings, Gabay asks again.
+
+## A score says its verdict first, and waits for three answers
+"0% weak" could be read as "not weak". Now it says "Weak: 0% Good". Good is the name of
+the button, so the number means what it says. "0% right" would be untrue for a student
+who answered Hard. One or two answers say more about luck than about the topic, so a
+topic shows "Score after 2 more answers" until the third.
+On a new card, Hard and Good both meant tomorrow. Now Good on a new card means 2 days, so
+the three buttons always give three different days.
