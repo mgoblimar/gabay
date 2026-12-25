@@ -52,8 +52,8 @@ It starts in mock mode, which uses fixed answers and needs no AI. To use the rea
 AI, deploy `ai-server/gemma.py` to your own Modal account and fill in `.env`.
 
 ```sh
-npm test            # unit tests
-npm run typecheck
+npm run check       # typecheck, lint and unit tests
+npm run look        # clicks through the app and saves screenshots in look/
 npm run e2e         # full run in Chrome, laptop and phone sizes
 ```
 

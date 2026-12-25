@@ -9,20 +9,10 @@ topics. It is a solo entry for Cosmo Hacks (Devpost, College division).
 **Due January 19, 2027, 6 AM Manila time.** Judge every change by one question: does it
 help a tired student the week before an exam?
 
-## Rules from the owner
-- Ask before every push. A push to `main` goes live on https://gabay-theta.vercel.app.
-- Never put the hosted key in browser code. Hosted calls go through `api/`. Keys for
-  "My own server" stay in the browser. Never print or commit `.env`.
-- Ask before using hosted AI credits, and before installing anything outside the project.
-- The samples, reviews, map and exports must work with no AI at all.
-- Never show or commit a professor's slides. Use original text.
-- Write tests first. Small commits (`feat:`, `fix:`, `docs:`), no attribution lines.
-- Plain words in the app and in reports. Say what was not tested.
+The owner's rules are in `CLAUDE.md`. Every screen, and how to reach it, is in `FEATURES.md`.
 
 ## State
-- Live: everything up to `fb8a8eb`.
-- **Committed but not pushed:** the demo script edit, the page warning and picture
-  reading, holes 1, 4 and 5, and this file. Run `git log origin/main..` to see them.
+- Live: everything up to `bad4183`. Run `git log origin/main..` to see what is not pushed.
 - 627 unit tests and 42 browser tests passed after hole 5.
 - The hosted AI (Gemma 4 on Modal, `ai-server/gemma.py`) sleeps after 3 idle minutes and
   takes about 3 minutes to wake.
@@ -30,12 +20,11 @@ help a tired student the week before an exam?
 
 ## Commands
 ```
-npm test
-npm run typecheck
+npm run check      # typecheck, lint and unit tests side by side
+npm run look       # clicks through the app and saves pictures in look/
 npm run e2e        # also builds, and tests with the live site's security headers
 npm run dev
 ```
-To go faster, run `npx vitest run --shard=1/3` (2/3, 3/3) side by side, then the e2e.
 Useful scripts in `private/bench/`: `build-demo.mjs` (builds the demo PDF on the live
 site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes.mjs`.
 
