@@ -18,6 +18,8 @@ export function useReader(note: Note): ReadingPlayer | undefined {
     return speech && new ReadingPlayer(readingScript(note), speech, lastChoice)
   })
 
+  useEffect(() => player?.setScript(readingScript(note)), [player, note])
+
   useEffect(() => {
     if (!player) return
     const stop = () => player.stop()

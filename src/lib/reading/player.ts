@@ -42,7 +42,7 @@ export class ReadingPlayer {
   state: ReadingState
   private turn = 0
   private readonly listeners = new Set<() => void>()
-  private readonly script: ReadingItem[]
+  private script: ReadingItem[]
   private readonly engine: SpeechEngine
 
   constructor(script: ReadingItem[], engine: SpeechEngine, choice: VoiceChoice) {
@@ -55,6 +55,13 @@ export class ReadingPlayer {
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
+  }
+
+  /** After an edit. The places of the old sentences no longer fit, so reading stops. */
+  setScript(script: ReadingItem[]): void {
+    if (JSON.stringify(script) === JSON.stringify(this.script)) return
+    this.stop()
+    this.script = script
   }
 
   /** From the title, or from the first sentence of one paragraph. */

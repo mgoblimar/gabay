@@ -4,7 +4,7 @@ import Dexie from 'dexie'
 import { beforeEach } from 'vitest'
 import { newCard } from '../lib/schedule.js'
 import type { Card, Note, PendingTopic, Source, Subject } from '../lib/types.js'
-import { addSamplesOnce, db, deleteSubject, explainMiss, failTopic, finishTopic, reviewCard, saveCards, saveNewBuild, saveRewrite } from './db.js'
+import { addSamplesOnce, db, deleteCard, deleteSubject, editCard, editNote, editParagraph, explainMiss, failTopic, finishTopic, forgetReview, reviewCard, saveCards, saveNewBuild, saveRewrite } from './db.js'
 import { sampleVaults } from './samples/index.js'
 
 const subject: Subject = { id: 's1', name: 'Networks', mode: 'cs', examFormat: '' }
@@ -136,12 +136,12 @@ test('a simpler version is kept, and goes away with its subject', async () => {
   await addSamplesOnce()
   const [note] = await db.notes.toArray()
   const rewrite = { paragraphId: note!.paragraphs[0]!.id, language: 'taglish' as const, subjectId: note!.subjectId, noteId: note!.id, text: 'Mas simple.' }
-  await saveRewrite(rewrite)
-  await saveRewrite({ ...rewrite, text: 'Mas simple pa.' })
+  await saveRewrite(rewrite, note!.paragraphs[0]!.text)
+  await saveRewrite({ ...rewrite, text: 'Mas simple pa.' }, note!.paragraphs[0]!.text)
   expect(await db.rewrites.toArray()).toEqual([{ ...rewrite, text: 'Mas simple pa.' }])
   await deleteSubject(note!.subjectId)
   expect(await db.rewrites.count()).toBe(0)
-  await saveRewrite(rewrite) // an answer that arrives after the subject was deleted
+  await saveRewrite(rewrite, note!.paragraphs[0]!.text) // an answer that arrives after the subject was deleted
   expect(await db.rewrites.count()).toBe(0)
 })
 
@@ -157,4 +157,83 @@ test('a vault from before Explain simpler keeps its cards and reviews', async ()
   await db.open()
   expect(await db.cards.toArray()).toEqual([card])
   expect(await db.rewrites.count()).toBe(0)
+})
+
+describe('correcting what the AI wrote', () => {
+  const paragraph = (id: string, text: string, isCode = false) => ({ id, text, isCode, sourceId: 'src1', page: 1 })
+  const written: Note = { ...note, paragraphs: [paragraph('p1', 'TCP is fast.'), paragraph('p2', 'if x:\n    y()', true)] }
+  const rewrite = (paragraphId: string) => ({ paragraphId, language: 'taglish' as const, subjectId: 's1', noteId: 'n1', text: 'Simple.' })
+
+  test('an edited paragraph keeps its id and page, and the others stay as they were', async () => {
+    await db.notes.put(written)
+    await editParagraph('n1', 'p1', '  TCP is reliable. ')
+    expect((await db.notes.get('n1'))!.paragraphs).toEqual([paragraph('p1', 'TCP is reliable.'), written.paragraphs[1]])
+  })
+
+  test('code keeps the spaces at the start', async () => {
+    await db.notes.put(written)
+    await editParagraph('n1', 'p2', '    y()\n    z()\n')
+    expect((await db.notes.get('n1'))!.paragraphs[1]!.text).toBe('    y()\n    z()')
+  })
+
+  test('a typed link works for a written or waiting topic, and is plain words otherwise', async () => {
+    await db.notes.bulkPut([written, { ...note, id: 'n2', title: 'UDP' }])
+    await db.pending.put(pending('Sockets'))
+    await editParagraph('n1', 'p1', 'See [[udp]], [[Sockets]], [[Nothing]] and [[TCP]].')
+    expect((await db.notes.get('n1'))!.paragraphs[0]!.text).toBe('See [[UDP|udp]], [[Sockets]], Nothing and TCP.')
+  })
+
+  test('an edit removes the simpler versions of that paragraph only', async () => {
+    await db.notes.put(written)
+    await saveRewrite(rewrite('p1'), 'TCP is fast.')
+    await saveRewrite(rewrite('p2'), written.paragraphs[1]!.text)
+    await editParagraph('n1', 'p1', 'TCP is reliable.')
+    expect((await db.rewrites.toArray()).map(({ paragraphId }) => paragraphId)).toEqual(['p2'])
+  })
+
+  test('a simpler version of the old text that arrives after the edit is not kept', async () => {
+    await db.notes.put(written)
+    await editParagraph('n1', 'p1', 'TCP is reliable.')
+    await saveRewrite(rewrite('p1'), 'TCP is fast.')
+    expect(await db.rewrites.count()).toBe(0)
+  })
+
+  test('the summary and key terms can be changed without touching the rest', async () => {
+    await db.notes.put(written)
+    await editNote('n1', { summary: 'New.' })
+    await editNote('n1', { keyTerms: [{ term: 'ACK', meaning: 'A reply.' }] })
+    expect(await db.notes.get('n1')).toEqual({ ...written, summary: 'New.', keyTerms: [{ term: 'ACK', meaning: 'A reply.' }] })
+  })
+
+  test('an edited card keeps its review date and its past answers', async () => {
+    await db.cards.put(card)
+    await reviewCard(card, 'good', noon)
+    const before = (await db.cards.get('c1'))!
+    await editCard('c1', { question: 'New?', answer: 'Yes', code: undefined, choices: undefined, rationale: 'Because.' })
+    expect(await db.cards.get('c1')).toEqual({ ...before, question: 'New?', answer: 'Yes', rationale: 'Because.' })
+    expect(await db.reviews.count()).toBe(1)
+  })
+
+  test('deleting a card removes its answers and no others', async () => {
+    const other = { ...card, id: 'c2' }
+    await db.cards.bulkPut([card, other])
+    await reviewCard(card, 'again', noon)
+    await reviewCard(other, 'good', noon)
+    await deleteCard('c1')
+    expect((await db.cards.toArray()).map(({ id }) => id)).toEqual(['c2'])
+    expect((await db.reviews.toArray()).map(({ cardId }) => cardId)).toEqual(['c2'])
+  })
+
+  test('one answer can be taken back', async () => {
+    await db.cards.put(card)
+    const id = (await reviewCard(card, 'again', noon))!
+    await forgetReview(id)
+    expect(await db.reviews.count()).toBe(0)
+  })
+
+  test('an edit to something that is gone fails, so the screen can say so', async () => {
+    await expect(editNote('gone', { summary: 'x' })).rejects.toThrow()
+    await expect(editParagraph('gone', 'p1', 'x')).rejects.toThrow()
+    await expect(editCard('gone', { question: 'q', answer: 'a' })).rejects.toThrow()
+  })
 })

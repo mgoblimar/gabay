@@ -143,3 +143,14 @@ test('tells its listeners until they leave', () => {
   player.stop()
   expect(calls).toBe(1)
 })
+
+test('an edit stops the reading and the new words are read next time', () => {
+  const { player, words } = setUp()
+  player.play('p1')
+  player.setScript([...script]) // the same words: nothing happens
+  expect(player.state.status).toBe('playing')
+  player.setScript([item('title', 'Stacks'), item('p1', 'New words.')])
+  expect(player.state.status).toBe('stopped')
+  player.play('p1')
+  expect(words()).toEqual(['One two.', 'New words.'])
+})

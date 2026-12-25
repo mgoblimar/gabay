@@ -1,5 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
+import type { CardEdit } from '../lib/cardDraft.js'
+import { cleanLinks } from '../lib/links.js'
 import { localDay, newCard, rate, startOf } from '../lib/schedule.js'
 import { makeTitlesUnique } from '../lib/titles.js'
 import type { Card, Day, MissReason, Note, PendingTopic, Rating, Review, Rewrite, Source, Subject } from '../lib/types.js'
@@ -151,10 +153,66 @@ export async function explainMiss(reviewId: string, reason: MissReason): Promise
   await db.reviews.update(reviewId, { reason })
 }
 
-export function saveRewrite(rewrite: Rewrite): Promise<void> {
+/** Takes back one answer, for when the card was wrong and not the student. */
+export async function forgetReview(reviewId: string): Promise<void> {
+  await db.reviews.delete(reviewId)
+}
+
+/** `madeFrom` is the paragraph's text when the AI was asked. If the student has
+    changed it since, the answer explains the old text and is dropped. */
+export function saveRewrite(rewrite: Rewrite, madeFrom: string): Promise<void> {
   return db.transaction('rw', db.notes, db.rewrites, async () => {
-    if (await db.notes.get(rewrite.noteId)) await db.rewrites.put(rewrite)
+    const note = await db.notes.get(rewrite.noteId)
+    const isCurrent = note?.paragraphs.some(({ id, text }) => id === rewrite.paragraphId && text === madeFrom)
+    if (isCurrent) await db.rewrites.put(rewrite)
   })
+}
+
+/* Corrections. They fail when the note or card is gone, so the screen can say so. */
+
+export function editNote(noteId: string, changes: Partial<Pick<Note, 'summary' | 'keyTerms'>>): Promise<void> {
+  return db.transaction('rw', db.notes, async () => {
+    await db.notes.put({ ...(await found(db.notes.get(noteId))), ...changes })
+  })
+}
+
+/** Links are checked like the AI's are. The paragraph's simpler versions
+    explain its old text, so they go. */
+export function editParagraph(noteId: string, paragraphId: string, typed: string): Promise<void> {
+  return db.transaction('rw', db.notes, db.pending, db.rewrites, async () => {
+    const note = await found(db.notes.get(noteId))
+    const titles = (await titlesIn(note.subjectId)).filter((title) => title !== note.title)
+    const paragraphs = note.paragraphs.map((paragraph) => {
+      if (paragraph.id !== paragraphId) return paragraph
+      const text = paragraph.isCode ? typed.trimEnd() : typed.trim() // spaces at the start matter in code
+      return cleanLinks([{ ...paragraph, text }], titles)[0]!
+    })
+    await db.notes.put({ ...note, paragraphs })
+    await db.rewrites.where({ noteId }).and((rewrite) => rewrite.paragraphId === paragraphId).delete()
+  })
+}
+
+/** The review date stays: the student still knows the card as well as before. */
+export function editCard(cardId: string, edit: CardEdit): Promise<void> {
+  return db.transaction('rw', db.cards, async () => {
+    await db.cards.put({ ...(await found(db.cards.get(cardId))), ...edit })
+  })
+}
+
+/** Its answers go too, so a bad card no longer counts against the topic. */
+export function deleteCard(cardId: string): Promise<void> {
+  return db.transaction('rw', db.cards, db.reviews, async () => {
+    const card = await db.cards.get(cardId)
+    if (!card) return // already deleted, perhaps in another tab
+    await db.cards.delete(cardId)
+    await db.reviews.where({ subjectId: card.subjectId }).and((review) => review.cardId === cardId).delete()
+  })
+}
+
+async function found<T>(item: PromiseLike<T | undefined>): Promise<T> {
+  const value = await item
+  if (!value) throw new Error('This was deleted, so it could not be changed.')
+  return value
 }
 
 /* Live reads: a screen using these updates by itself when the data changes.
