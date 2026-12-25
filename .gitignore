@@ -17,7 +17,9 @@ private/
 # Editor and OS files
 .vscode/
 .idea/
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/commands/
 .DS_Store
 Thumbs.db
 *.log
