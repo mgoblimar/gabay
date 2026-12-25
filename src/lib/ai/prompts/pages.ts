@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MAX_TOPICS, NoteDraft, OutlineTopic, type Outline } from '../../src/lib/schemas.js'
+import { MAX_TOPICS, NoteDraft, OutlineTopic, type Outline } from '../../schemas.js'
 import { removeTag } from './removeTag.js'
 
 /** Pages reach the AI labelled c1, c2 and so on. Books print their own page

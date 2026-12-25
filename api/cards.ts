@@ -1,7 +1,7 @@
 import { askModel } from '../server/ai.js'
 import { aiMode, handle } from '../server/handler.js'
 import { mockCards } from '../server/mock.js'
-import { cardsAnswer, cardsPrompt } from '../server/prompts/cards.js'
+import { cardsAnswer, cardsPrompt } from '../src/lib/ai/prompts/cards.js'
 import { CardsRequest } from '../src/lib/schemas.js'
 
 /** Step 3 of a build, once per note: write flashcards about a finished note. */

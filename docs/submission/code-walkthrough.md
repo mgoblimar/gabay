@@ -74,7 +74,7 @@ always exists. The button opens the note at that paragraph and marks it.
 - Pause stops the voice and later repeats the sentence, because the browser's own pause is
   not reliable on Android.
 
-## 7. Explain simpler: `server/prompts/simplify.ts`
+## 7. Explain simpler: `src/lib/ai/prompts/simplify.ts`
 
 A rewrite with a number that is not in the original paragraph is refused. The original
 always stays above it.

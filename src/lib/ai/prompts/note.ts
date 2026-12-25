@@ -1,4 +1,4 @@
-import type { NoteRequest } from '../../src/lib/schemas.js'
+import type { NoteRequest } from '../../schemas.js'
 import { examLine, MATERIAL_RULE, pageBlocks } from './pages.js'
 
 const COURSE_RULES = {

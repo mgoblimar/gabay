@@ -1,7 +1,7 @@
 import { askModel } from '../server/ai.js'
 import { aiMode, handle } from '../server/handler.js'
 import { mockRewrite } from '../server/mock.js'
-import { rewriteAnswer, simplifyPrompt } from '../server/prompts/simplify.js'
+import { rewriteAnswer, simplifyPrompt } from '../src/lib/ai/prompts/simplify.js'
 import { SimplifyRequest } from '../src/lib/schemas.js'
 
 /** "Explain simpler": one paragraph again, in easier words or another language. */

@@ -1,8 +1,8 @@
 import { askModel } from '../server/ai.js'
 import { aiMode, handle } from '../server/handler.js'
 import { mockNote } from '../server/mock.js'
-import { notePrompt } from '../server/prompts/note.js'
-import { noteAnswer } from '../server/prompts/pages.js'
+import { notePrompt } from '../src/lib/ai/prompts/note.js'
+import { noteAnswer } from '../src/lib/ai/prompts/pages.js'
 import { NoteRequest } from '../src/lib/schemas.js'
 
 /** Step 2 of a build, once per topic: write that topic's note. */

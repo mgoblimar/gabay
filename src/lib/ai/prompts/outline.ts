@@ -1,5 +1,5 @@
-import { countChars } from '../../src/lib/chunks.js'
-import { MAX_TOPICS, type OutlineRequest } from '../../src/lib/schemas.js'
+import { countChars } from '../../chunks.js'
+import { MAX_TOPICS, type OutlineRequest } from '../../schemas.js'
 import { examLine, MATERIAL_RULE, pageBlocks } from './pages.js'
 
 /** About 2 or 3 full pages. Without a limit, 90 pages became 69 notes. */

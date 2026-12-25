@@ -1,5 +1,5 @@
-import { parseLinks } from '../../src/lib/links.js'
-import { RewriteDraft, type Language, type SimplifyRequest } from '../../src/lib/schemas.js'
+import { parseLinks } from '../../links.js'
+import { RewriteDraft, type Language, type SimplifyRequest } from '../../schemas.js'
 import { removeTag } from './removeTag.js'
 
 const LANGUAGE_RULES: Record<Language, string> = {

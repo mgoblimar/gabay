@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { parseLinks } from '../../src/lib/links.js'
-import { CardKind, CardsDraft, MAX_CARDS, type CardsRequest, type CourseMode } from '../../src/lib/schemas.js'
+import { parseLinks } from '../../links.js'
+import { CardKind, CardsDraft, MAX_CARDS, type CardsRequest, type CourseMode } from '../../schemas.js'
 import { examLine } from './pages.js'
 import { removeTag } from './removeTag.js'
 
