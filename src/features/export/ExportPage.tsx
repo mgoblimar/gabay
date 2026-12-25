@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { markBackup, readCopies } from '../../data/backup'
 import { useAllNotes, useAllSources, useCards, useSubjects } from '../../data/db'
+import { makeBackup } from '../../lib/backup'
 import { countOf } from '../../lib/countOf'
 import { ankiFile } from '../../lib/export/anki'
 import { pickSubject, type ExportData } from '../../lib/export/exportData'
@@ -8,10 +10,11 @@ import { vaultFiles, zipVault } from '../../lib/export/obsidian'
 import type { Subject } from '../../lib/types'
 import { download, exportName } from './download'
 import { ExportChoice } from './ExportChoice'
+import { RestorePart } from './RestorePart'
 import { UnwrittenTopics } from './UnwrittenTopics'
 import './export.css'
 
-/** Takes the notes and cards out of Gabay, into apps the student may already use. */
+/** Keeps the student's work safe, and takes it into apps they may already use. */
 export function ExportPage() {
   const subjects = useSubjects()
   const sources = useAllSources()
@@ -19,7 +22,7 @@ export function ExportPage() {
   const cards = useCards()
 
   useEffect(() => {
-    document.title = 'Export · Gabay'
+    document.title = 'Backup and export · Gabay'
   }, [])
 
   if (!subjects || !sources || !notes || !cards) return null // still loading
@@ -45,9 +48,38 @@ function ExportForm({ data }: { data: ExportData }) {
     return fileName
   }
 
+  const saveBackup = async () => {
+    const now = new Date()
+    const copies = await readCopies()
+    const fileName = exportName('backup', 'json', now)
+    download(new Blob([makeBackup(copies, now)], { type: 'application/json' }), fileName)
+    await markBackup(copies, now)
+    return fileName
+  }
+
   return (
     <div className="export">
-      <h1>Export</h1>
+      <h1>Backup and export</h1>
+      <p className="export-intro">Your notes are only in this browser. A backup keeps them safe and moves them to another device.</p>
+
+      <ExportChoice
+        title="Download a backup"
+        gives="Everything in one file: notes, cards, review dates, exam dates and the text of your files. Your AI keys are not in it."
+        stepsTitle="Keep it safe"
+        steps={[
+          'Save the file somewhere outside this device, such as your own Google Drive.',
+          'Keep it private. It holds the text of your lecture files.',
+          'To use it, open this page on any device and choose the file under Restore a backup.',
+        ]}
+        action="Download backup"
+        isMain
+        whyNot={data.subjects.length === 0 ? 'There is nothing to back up yet.' : ''}
+        whenFailed="The backup could not be made. Refresh the page and try again."
+        onSave={saveBackup}
+      />
+      <RestorePart />
+
+      <h2 className="export-apps">Export to other apps</h2>
       <p className="export-intro">Take a copy of your notes and cards with you. Gabay keeps its own copy.</p>
 
       <SubjectChoice subjects={data.subjects} chosenId={chosen?.id ?? ''} onChoose={setChosenId} />
@@ -74,7 +106,6 @@ function ExportForm({ data }: { data: ExportData }) {
           'Start with the note called Home.',
         ]}
         action="Download vault"
-        isMain
         whyNot={noNotes}
         onSave={saveVault}
       />

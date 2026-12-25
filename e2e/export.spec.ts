@@ -4,7 +4,7 @@ import JSZip from 'jszip'
 
 test('download one subject as an Obsidian vault and everything as an Anki deck', async ({ page }) => {
   await page.goto('/#/export')
-  await expect(page.getByRole('heading', { name: 'Export', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Backup and export', level: 1 })).toBeVisible()
   const fitsSideways = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
   expect(fitsSideways).toBe(true)
 

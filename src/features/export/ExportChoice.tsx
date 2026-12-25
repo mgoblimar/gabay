@@ -4,12 +4,14 @@ interface ExportChoiceProps {
   title: string
   /** One line on what the student gets. */
   gives: string
-  /** How to open the file in the other app. */
+  /** What to do with the file. */
   steps: string[]
+  stepsTitle?: string
   action: string
   isMain?: boolean
   /** Why it can't be exported now. Empty when it can. */
   whyNot: string
+  whenFailed?: string
   /** Makes and downloads the file, and gives its name. */
   onSave: () => Promise<string>
 }
@@ -17,7 +19,17 @@ interface ExportChoiceProps {
 type Progress = { step: 'ready' | 'working' | 'failed' } | { step: 'saved'; fileName: string }
 
 /** One way out of Gabay: what you get, the button, and how to open it there. */
-export function ExportChoice({ title, gives, steps, action, isMain = false, whyNot, onSave }: ExportChoiceProps) {
+export function ExportChoice({
+  title,
+  gives,
+  steps,
+  stepsTitle = 'How to open it',
+  action,
+  isMain = false,
+  whyNot,
+  whenFailed = 'The file could not be made. Try again, or export one subject at a time.',
+  onSave,
+}: ExportChoiceProps) {
   const [progress, setProgress] = useState<Progress>({ step: 'ready' })
   const id = useId()
 
@@ -53,12 +65,12 @@ export function ExportChoice({ title, gives, steps, action, isMain = false, whyN
         </p>
         {progress.step === 'failed' && (
           <p className="export-problem" role="alert">
-            The file could not be made. Try again, or export one subject at a time.
+            {whenFailed}
           </p>
         )}
       </div>
       <div>
-        <h3>How to open it</h3>
+        <h3>{stepsTitle}</h3>
         <ol>
           {steps.map((step) => (
             <li key={step}>{step}</li>

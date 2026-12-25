@@ -90,3 +90,118 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.export-apps {
+  margin-top: 4.5rem;
+}
+
+.export-apps + .export-intro {
+  margin-top: 0.5rem;
+}
+
+.restore {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.restore h2 {
+  font-size: 1.5rem;
+}
+
+.restore > p {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.restore-file {
+  position: relative;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.restore-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.restore-file:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.restore-plan {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+}
+
+.restore-plan h3 {
+  font-size: 1.1875rem;
+}
+
+.restore-plan ul {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.restore-plan li {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.restore-plan li p {
+  margin: 0.25rem 0 0;
+}
+
+.restore-plan fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.restore-plan legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.restore-plan label {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+}
+
+.restore-plan input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--ink);
+}
+
+.restore-plan small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.restore-plan .restore-loss {
+  width: fit-content;
+  padding: 0.35rem 0.6rem;
+  background: var(--mark-weak);
+}
+
+.restore-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

@@ -8,6 +8,7 @@ import type { Card, Day, Subject } from '../../lib/types'
 import { useBuildState } from '../add-notes/buildState'
 import { WeakTopics } from '../map/WeakTopics'
 import { useReviewQueue } from '../review/useReview'
+import { BackupReminder } from './BackupReminder'
 import { ExamDate } from './ExamDate'
 import './home.css'
 
@@ -51,6 +52,7 @@ export function HomePage() {
       ) : (
         <p className="home-intro">Each subject lists its topics in the order to study them.</p>
       )}
+      <BackupReminder />
       <WeakTopics />
       {subjects.map((subject) => (
         <SubjectSection

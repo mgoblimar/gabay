@@ -2,7 +2,9 @@ import 'fake-indexeddb/auto'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, vi } from 'vitest'
+import { readCopies } from '../../data/backup'
 import { addSamplesOnce, db } from '../../data/db'
+import { readBackup } from '../../lib/backup'
 import * as obsidian from '../../lib/export/obsidian'
 import { localDay } from '../../lib/schedule'
 import { renderAt } from '../../test/renderAt'
@@ -95,4 +97,19 @@ test('a failure says what to do, and trying again works', async () => {
 
 test('a file name keeps only safe characters', () => {
   expect(exportName('A/B: "C"?', 'txt', new Date(2027, 0, 9))).toBe('Gabay A-B - C 2027-01-09.txt')
+})
+
+test('a backup holds everything, and is remembered for the reminder', async () => {
+  open()
+  await userEvent.click(await button('Download backup'))
+  expect(await screen.findByText(`Done. Look in your downloads for Gabay backup ${today}.json`)).toBeInTheDocument()
+  expect(readBackup(await saved[0]!.file.text()).copies).toEqual(await readCopies())
+  expect(await db.settings.get('lastBackup')).toMatchObject({ value: { mark: expect.any(Number) } })
+})
+
+test('with nothing here, only restoring is possible', async () => {
+  await Promise.all(db.tables.map((table) => table.clear()))
+  open()
+  expect(await button('Download backup')).toHaveAccessibleDescription('There is nothing to back up yet.')
+  expect(screen.getByLabelText('Choose a backup file')).toBeEnabled()
 })

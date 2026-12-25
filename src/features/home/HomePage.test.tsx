@@ -153,3 +153,27 @@ describe('the exam date', () => {
     expect(screen.getByRole('link', { name: 'Review this subject (24 cards)' })).toHaveAttribute('href', '/review/subject/s1')
   })
 })
+
+describe('the backup reminder', () => {
+  const daysAgo = (count: number) => Date.now() - count * 24 * 60 * 60 * 1000
+  const own = { id: 's1', name: 'Networks', mode: 'cs' as const, examFormat: '' }
+
+  test('says how old the last backup is and leads to a new one', async () => {
+    await db.subjects.put(own)
+    await db.settings.put({ key: 'lastBackup', value: { at: daysAgo(9), mark: 1 } })
+    open()
+    expect(await screen.findByText('Your last backup was 9 days ago.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Download a new one' })).toHaveAttribute('href', '/export')
+  })
+
+  test('says so when there never was a backup, but not in the first week', async () => {
+    await db.subjects.put(own)
+    await db.settings.put({ key: 'lastBackup', value: { at: daysAgo(3) } })
+    open()
+    await screen.findByRole('region', { name: 'Networks' })
+    expect(screen.queryByRole('link', { name: /^Download a/ })).toBeNull()
+    await db.settings.put({ key: 'lastBackup', value: { at: daysAgo(8) } })
+    expect(await screen.findByText('Your notes are only in this browser.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Download a backup' })).toBeInTheDocument()
+  })
+})

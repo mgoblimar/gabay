@@ -94,8 +94,20 @@ const STEPS: Step[] = [
   {
     name: 'export',
     run: async (page) => {
-      await openFromMenu(page, 'Export')
-      await heading(page, 'Export')
+      await openFromMenu(page, 'Backup and export')
+      await heading(page, 'Backup and export')
+    },
+  },
+  {
+    name: 'restore',
+    run: async (page) => {
+      const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Download backup')])
+      await openFromMenu(page, 'Your vault')
+      await button(page, 'Change exam date')
+      await button(page, 'Remove date')
+      await openFromMenu(page, 'Backup and export')
+      await page.getByLabel('Choose a backup file').setInputFiles(await file.path())
+      await page.getByRole('radio', { name: /^Use the backup/ }).check()
     },
   },
   {

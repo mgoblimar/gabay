@@ -27,7 +27,7 @@ export function Sidebar() {
           <NavLink to="/add">Add notes</NavLink>
         </li>
         <li>
-          <NavLink to="/export">Export</NavLink>
+          <NavLink to="/export">Backup and export</NavLink>
         </li>
         <li>
           <NavLink to="/settings">Settings</NavLink>

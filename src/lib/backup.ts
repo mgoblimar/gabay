@@ -158,15 +158,22 @@ export function lastReviewDay(copy: SubjectCopy): Day | undefined {
   return at > 0 ? localDay(new Date(at)) : undefined
 }
 
-/** Equal content gives equal text, whatever the order. The first due date of a
-    card nobody has seen only says when it was added, so it doesn't count. */
+/** Equal content gives equal text, whatever the order. Two things that differ
+    between devices by themselves don't count: the order of choices, which is
+    shuffled for the samples, and the first due date of a card nobody has seen. */
 function inOneForm({ cards, ...rest }: SubjectCopy): string {
-  const contents = { ...rest, cards: cards.map((card) => (card.startedOn ? card : { ...card, dueDate: '' })) }
+  const contents = { ...rest, cards: cards.map(inOneCardForm) }
   return JSON.stringify(contents, (key, value: unknown) => {
     if (Array.isArray(value)) return key in contents ? value.map((item) => JSON.stringify(sortKeys(item))).toSorted() : value
     return sortKeys(value)
   })
 }
+
+const inOneCardForm = (card: Card): Card => ({
+  ...card,
+  choices: card.choices?.toSorted(),
+  dueDate: card.startedOn ? card.dueDate : '',
+})
 
 function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeys)

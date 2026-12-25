@@ -73,6 +73,12 @@ describe('comparing a backup with this device', () => {
     expect(compareCopies([sample(vault)], [{ ...here, cards: here.cards.toReversed() }])[0]!.state).toBe('same')
   })
 
+  test('the order of choices makes no difference, because each device shuffles the samples', () => {
+    const shuffled = { ...full, cards: full.cards.map((card) => ({ ...card, choices: card.choices?.toReversed() })) }
+    expect(compareCopies([full], [shuffled])[0]!.state).toBe('same')
+    expect(markOf([full])).toBe(markOf([shuffled]))
+  })
+
   test('the copy that was reviewed last is suggested, and a tie keeps this device', () => {
     const older = reviewed(full, NOON)
     const newer = reviewed(full, new Date(2026, 11, 27))

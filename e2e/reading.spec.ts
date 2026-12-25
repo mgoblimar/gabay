@@ -26,7 +26,7 @@ test('the easier display is kept after a reload, and nothing gets cut off', asyn
     '': 'Your vault',
     'note/sample-nursing-note-4': 'Vital Signs',
     'map/sample-nursing': 'Map of Nursing Basics (sample)',
-    export: 'Export',
+    export: 'Backup and export',
     add: 'Add notes',
     review: undefined, // its heading is the first question
   }
