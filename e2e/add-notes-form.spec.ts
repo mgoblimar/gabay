@@ -26,3 +26,18 @@ test('the form is still filled in after a visit to Settings', async ({ page }, {
   await expect(page.getByLabel('Subject name')).toHaveValue('')
   await expect(page.getByText('lecture.pdf')).toHaveCount(0)
 })
+
+test('a student of another course gets notes and cards to review', async ({ page }) => {
+  await page.goto('/#/add')
+  const pdf = makePdf('biology.pdf', ['Mitosis'])
+  await page.getByLabel(/Choose files/).setInputFiles({ name: pdf.name, mimeType: pdf.type, buffer: Buffer.from(await pdf.arrayBuffer()) })
+  await page.getByLabel('Subject name').fill('Biology')
+  await page.getByLabel('Other course').check()
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Build my vault' }).click()
+  await expect(page.getByRole('heading', { name: 'Your notes are ready' })).toBeVisible({ timeout: 20_000 })
+  await page.goto('/#/')
+  const subject = page.getByRole('region', { name: 'Biology' })
+  await subject.getByRole('link', { name: /Review this subject/ }).click()
+  await expect(page.getByText(/What does the note "Sample topic 1" stand in for/)).toBeVisible()
+})

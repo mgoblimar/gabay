@@ -6,12 +6,12 @@ import { examLine, MATERIAL_RULE, pageBlocks } from './pages.js'
 const CHARS_PER_TOPIC = 3_500
 const FEWEST_TOPICS = 5 // short notes can still hold several ideas
 
-const COURSE = { cs: 'Computer Science', nursing: 'Nursing' } as const
+const STUDENT = { cs: 'a Computer Science college student', nursing: 'a Nursing college student', other: 'a college student' } as const
 
 export function outlinePrompt({ mode, examFormat, existingTitles, chunks }: OutlineRequest) {
   const wanted = Math.ceil(countChars(chunks) / CHARS_PER_TOPIC)
   const limit = Math.min(MAX_TOPICS, Math.max(FEWEST_TOPICS, wanted))
-  const system = `You plan a study vault for a ${COURSE[mode]} college student.
+  const system = `You plan a study vault for ${STUDENT[mode]}.
 ${MATERIAL_RULE}
 
 Split the material into topics. Each topic becomes one note.

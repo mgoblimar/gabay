@@ -16,6 +16,7 @@ export const NEW_SUBJECT: SubjectDraft = { existingId: '', name: '', mode: undef
 const MODES: { value: CourseMode; label: string }[] = [
   { value: 'cs', label: 'Computer Science' },
   { value: 'nursing', label: 'Nursing' },
+  { value: 'other', label: 'Other course' },
 ]
 
 interface SubjectFieldsProps {

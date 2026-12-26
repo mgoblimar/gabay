@@ -54,6 +54,25 @@ test('repeated questions and choices are dropped, and so are unknown paragraphs'
   expect(cards[0]!.choices!.toSorted()).toEqual(['a', 'x', 'y', 'z'])
 })
 
+test('in another course, a card with a number the note does not have is dropped', async () => {
+  const counted = { ...note, title: 'World War 2', paragraphs: [{ ...paragraph('pa'), text: 'The mean of 2, 4 and 9 is 5.' }] }
+  const cards = [
+    draft('What is the mean of 2, 4 and 9?', { answer: '5' }),
+    draft('What is the mean of 2, 4 and 12?', { answer: 'a' }),
+    draft('What is their sum?', { answer: '15' }),
+    draft('When was World War 2?', { answer: 'a' }),
+  ]
+  cardsMock.mockResolvedValue({ cards })
+  await db.subjects.put({ ...subject, mode: 'other' })
+  await makeCards(counted)
+  expect((await db.cards.toArray()).map((card) => card.question)).toEqual(['What is the mean of 2, 4 and 9?', 'When was World War 2?'])
+
+  await db.cards.clear()
+  await db.subjects.put(subject) // tracing code gives numbers the note never had
+  await makeCards(counted)
+  expect(await db.cards.count()).toBe(4)
+})
+
 test('asking twice at once makes one request', async () => {
   await Promise.all([makeCards(note), makeCards(note)])
   expect(cardsMock).toHaveBeenCalledOnce()

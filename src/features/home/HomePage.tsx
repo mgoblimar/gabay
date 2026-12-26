@@ -12,7 +12,7 @@ import { BackupReminder } from './BackupReminder'
 import { ExamDate } from './ExamDate'
 import './home.css'
 
-const MODE_NAMES = { cs: 'Computer Science', nursing: 'Nursing' } as const
+const MODE_NAMES = { cs: 'Computer Science', nursing: 'Nursing', other: undefined } as const
 const STUDY_FIRST = 3
 
 export function HomePage() {
@@ -75,7 +75,7 @@ function SubjectSection({ subject, cards, today }: { subject: Subject; cards: Ca
     <section className="subject" aria-labelledby={headingId}>
       <header className="subject-head">
         <h2 id={headingId}>{subject.name}</h2>
-        <p>{MODE_NAMES[subject.mode]}</p>
+        {MODE_NAMES[subject.mode] && <p>{MODE_NAMES[subject.mode]}</p>}
         {notes[0] && (
           <Link className="button button-quiet" to={`/note/${notes[0].id}`}>
             Start with {notes[0].title}

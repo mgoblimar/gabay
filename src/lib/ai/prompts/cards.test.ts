@@ -32,6 +32,12 @@ test('a nursing card needs three wrong choices and a rationale', () => {
   expect(schema.safeParse({ cards: [{ ...nursing, rationale: '' }] }).success).toBe(false)
 })
 
+test('a card for another course is a question and an answer, with no choices or code', () => {
+  const { schema, toResult } = cardsAnswer('other', chunks)
+  const card = { paragraph: 'p1', question: 'What does pop do?', answer: 'It removes the top item.' }
+  expect(toResult(schema.parse({ cards: [card] })).cards).toEqual([{ ...card, kind: 'definition', paragraph: 1 }])
+})
+
 test('each course asks for its own style of card', () => {
   expect(ask('cs').system).toMatch(/what does this print/i)
   expect(ask('cs').system).toMatch(/big-o/i)

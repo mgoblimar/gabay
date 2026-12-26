@@ -3,7 +3,8 @@ import { z } from 'zod'
 /** The shapes the browser and the server agree on.
     AI answers are checked against these before anything is saved. */
 
-export const CourseMode = z.enum(['cs', 'nursing'])
+/** other = any course without cards of its own style */
+export const CourseMode = z.enum(['cs', 'nursing', 'other'])
 export type CourseMode = z.infer<typeof CourseMode>
 
 /** 3 = study first */

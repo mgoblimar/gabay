@@ -52,6 +52,14 @@ test.each([
   expect(() => readBackup(text)).toThrow(reason)
 })
 
+test('a backup from before "Other course" still opens, and one with it says it needs the newer Gabay', () => {
+  expect(readBackup(fileWith((f) => { f.version = 1 })).copies).toEqual([full])
+  const other = { ...full, subject: { ...full.subject, mode: 'other' as const } }
+  const text = makeBackup([other], NOON)
+  expect(readBackup(text).copies).toEqual([other])
+  expect(JSON.parse(text)).toMatchObject({ version: 2 })
+})
+
 test('a link that is not a web address is dropped', () => {
   const file = fileWith((f) => { f.subjects[0].sources[0].link = 'javascript:alert(1)' })
   expect(readBackup(file).copies[0]!.sources[0]).not.toHaveProperty('link')

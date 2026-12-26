@@ -1,6 +1,6 @@
 import { TidyDraft, type TidyRequest } from '../../schemas.js'
 import { removeTag } from './removeTag.js'
-import { usesOnlyNumbersFrom } from './simplify.js'
+import { usesOnlyNumbersFrom } from '../../numbers.js'
 
 /** Shorthand with only one meaning. Code never gets it wrong, and a small model does. */
 const SHORTHAND: [RegExp, string][] = [

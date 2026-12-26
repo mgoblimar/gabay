@@ -8,7 +8,8 @@ import type { Card, Day, Note, PendingTopic, Review, Rewrite, Source, Subject } 
     A change to what is stored needs the same change here. If an old backup can't
     be read any more, raise VERSION and convert the old shape. */
 
-const VERSION = 1
+/** 2 added the course "other", which version 1 would have called damaged. */
+const VERSION = 2
 const REMIND_AFTER_DAYS = 7
 /** About 270 years. A larger gap would break the dates. */
 const MAX_GAP_DAYS = 100_000

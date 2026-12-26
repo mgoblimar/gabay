@@ -11,7 +11,7 @@ const fromLabel = (text: string) => Number(text.slice(1))
 
 const Draft = CardsDraft.shape.cards.element
 
-/** What the AI must return, and how to turn it into the shape both courses share. */
+/** What the AI must return, and how to turn it into the shape all courses share. */
 export function cardsAnswer(mode: CourseMode, paragraphs: NoteParagraph[]) {
   // "Show me where" opens the cited paragraph, and code alone explains nothing.
   const explaining = paragraphs.filter((paragraph) => !paragraph.isCode)
@@ -28,13 +28,15 @@ export function cardsAnswer(mode: CourseMode, paragraphs: NoteParagraph[]) {
       wrongChoices: Draft.shape.wrongChoices.unwrap(),
       rationale: Draft.shape.rationale.unwrap(),
     }),
+    other: z.object({ paragraph, question: Draft.shape.question, answer: Draft.shape.answer }),
   }[mode]
   const schema = z.object({ cards: z.array(card).min(1).max(MAX_CARDS) })
 
   const toResult = ({ cards }: z.infer<typeof schema>): CardsDraft => ({
     cards: cards.map((item) => {
       const cited = fromLabel(item.paragraph)
-      if (!('code' in item)) return { ...item, kind: 'situation', paragraph: cited }
+      if ('rationale' in item) return { ...item, kind: 'situation', paragraph: cited }
+      if (!('code' in item)) return { ...item, kind: 'definition', paragraph: cited }
       const { code, ...rest } = item
       return { ...rest, paragraph: cited, ...(code.trim() && { code }) }
     }),
@@ -55,6 +57,14 @@ code: the code the question is about, one statement per line. Leave it empty whe
 - answer: the one best choice. wrongChoices: three choices a student might pick that the note shows are not the best. All four are about the same length and only one is right.
 - rationale: 1 or 2 sentences from the note that say why the answer is best.
 - Never add a dosage, normal range or other value that is not in the note. Never add a sign, drug or treatment that is not in the note.`,
+  other: `Mix these kinds, using the ones that fit the note:
+- Meaning: what a term means, or which term fits a description.
+- Why or how: a cause, an effect, the steps of a process, or how two ideas differ.
+- Use it: a short example or problem that the note works through or explains. Put everything needed to solve it in the question, like the data, and ask for the result. The answer gives the result and the step that leads to it.
+When the note works through an example, write at least one Use it card about it. When the exam is about solving problems, write one for every worked example.
+Never add a number, date, name or formula that is not in the note. Only ask for a result that the note already works out. Never make up a new calculation.
+Write formulas as plain text a student can read, like x̄ = Σx / n or σ², never LaTeX.
+The note names other topics by their titles, in capital letters. Never use another topic's title as if it were an ordinary word; say the idea in plain words.`,
 } as const
 
 export function cardsPrompt({ mode, examFormat, title, chunks }: CardsRequest) {

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { SpotDraft, SpotRequest } from '../../schemas.js'
-import { plain, usesOnlyNumbersFrom } from './simplify.js'
+import { usesOnlyNumbersFrom } from '../../numbers.js'
+import { plain } from './simplify.js'
 
 /** Does one sentence from a student fit the note? Two differently worded
     questions, because a smaller model that is wrong about one is rarely wrong

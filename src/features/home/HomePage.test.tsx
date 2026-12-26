@@ -59,6 +59,17 @@ test('adding notes is one click from home', async () => {
   expect(await screen.findByRole('link', { name: 'Add notes' })).toHaveAttribute('href', '/add')
 })
 
+test('a subject shows its course, unless it is another course', async () => {
+  await db.subjects.bulkPut([
+    { id: 's1', name: 'Networks', mode: 'cs', examFormat: '' },
+    { id: 's2', name: 'Biology', mode: 'other', examFormat: '' },
+  ])
+  open()
+  const head = async (name: string) => (await screen.findByRole('heading', { name })).parentElement
+  expect(await head('Networks')).toHaveTextContent('Computer Science')
+  expect((await head('Biology'))!.querySelector('p')).toBeNull()
+})
+
 test('home offers "Finish 2 topics" when topics are left over', async () => {
   const subject = { id: 's1', name: 'Networks', mode: 'cs' as const, examFormat: '' }
   const topic = { title: 'DNS', summary: 's', priority: 2 as const, chunks: [1] }

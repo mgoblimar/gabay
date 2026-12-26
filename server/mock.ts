@@ -55,10 +55,7 @@ export function mockCards({ mode, title, chunks }: CardsRequest): CardsDraft {
       cards: [{ paragraph, kind: 'situation', question: `What comes first in "${title}"?`, answer: 'The right choice', wrongChoices, rationale: 'This is a made-up reason.' }],
     }
   }
-  return {
-    cards: [
-      { paragraph, kind: 'definition', question: `What does the note "${title}" stand in for?`, answer: 'A real note.' },
-      { paragraph, kind: 'output', question: 'What does this print?', code: 'print(1 + 1)', answer: '2' },
-    ],
-  }
+  const meaning = { paragraph, kind: 'definition' as const, question: `What does the note "${title}" stand in for?`, answer: 'A real note.' }
+  const output = { paragraph, kind: 'output' as const, question: 'What does this print?', code: 'print(1 + 1)', answer: '2' }
+  return { cards: mode === 'cs' ? [meaning, output] : [meaning] }
 }

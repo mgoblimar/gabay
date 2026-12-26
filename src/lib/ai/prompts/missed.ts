@@ -1,5 +1,6 @@
 import { MissedDraft, type MissedRequest } from '../../schemas.js'
-import { plain, usesOnlyNumbersFrom } from './simplify.js'
+import { usesOnlyNumbersFrom } from '../../numbers.js'
+import { plain } from './simplify.js'
 
 /** Written for a very small model: few rules, and one example to copy. */
 export function missedPrompt({ question, code, answer, chosen, text }: MissedRequest) {

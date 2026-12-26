@@ -1,8 +1,9 @@
 import { db, saveCards } from '../../data/db'
 import { requestCards } from '../../lib/api'
 import { mixChoices } from '../../lib/mixChoices'
+import { usesOnlyNumbersFrom } from '../../lib/numbers'
 import { localDay, newCard } from '../../lib/schedule'
-import { MAX_PARAGRAPHS, type CardKind, type CardsDraft } from '../../lib/schemas'
+import { MAX_PARAGRAPHS, type CardKind, type CardsDraft, type CourseMode } from '../../lib/schemas'
 import type { CardContent, Note } from '../../lib/types'
 import { getCardMaking, setCardMaking } from './cardMaking'
 import { printsNothing } from './printsNothing'
@@ -24,7 +25,7 @@ export async function makeCards(note: Note): Promise<void> {
         title: note.title,
         chunks: note.paragraphs.slice(0, MAX_PARAGRAPHS).map(({ text, isCode }, index) => ({ n: index + 1, text, isCode })),
       })
-      const contents = toContents(draft, note)
+      const contents = toContents(draft, note, subject.mode)
       if (contents.length === 0) throw new Error(NO_CARDS)
       const today = localDay(new Date())
       await saveCards(note.id, contents.map((content) => newCard(content, today))).catch((cause: unknown) => {
@@ -42,9 +43,11 @@ const NEEDS_CODE: CardKind[] = ['output', 'bug']
 
 /** Checks the AI's work: each card needs its own question, a real paragraph, the
     code it asks about, code that prints if it asks what is printed, and choices
-    that differ. A card that fails is dropped. */
-function toContents({ cards }: CardsDraft, note: Note): CardContent[] {
+    that differ. In another course, its numbers must be in the note: there, a new
+    number is a made-up fact or sum. A card that fails is dropped. */
+function toContents({ cards }: CardsDraft, note: Note, mode: CourseMode): CardContent[] {
   const asked = new Set<string>()
+  const noteText = [note.title, ...note.paragraphs.map(({ text }) => text)].join('\n')
   return cards.flatMap(({ paragraph, wrongChoices, ...card }, index) => {
     const cited = note.paragraphs[paragraph - 1]
     const question = simplified(`${card.question}\n${card.code ?? ''}`)
@@ -52,7 +55,8 @@ function toContents({ cards }: CardsDraft, note: Note): CardContent[] {
     const hasNoOutput = card.kind === 'output' && printsNothing(card.question, card.code ?? '')
     const choices = wrongChoices && [card.answer, ...wrongChoices]
     const hasSameChoices = choices && new Set(choices.map(simplified)).size < choices.length
-    if (!cited || lacksCode || hasNoOutput || hasSameChoices || asked.has(question)) return []
+    const hasNewNumber = mode === 'other' && !usesOnlyNumbersFrom(noteText, `${card.question}\n${card.answer}`)
+    if (!cited || lacksCode || hasNoOutput || hasNewNumber || hasSameChoices || asked.has(question)) return []
     asked.add(question)
     return {
       ...card,

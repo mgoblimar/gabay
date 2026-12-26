@@ -5,6 +5,8 @@ const COURSE_RULES = {
   cs: 'This is a Computer Science note. When a page shows code, first copy that code into its own paragraph with isCode true, one statement per line. Then trace it step by step in the next paragraph.',
   nursing:
     'This is a Nursing note. When the pages give an assessment or order of priority for this topic, put it first. Never add a dosage, normal range or other value that is not on the pages.',
+  other:
+    'When the pages work through an example or a calculation, keep its steps, numbers and result exactly. Never add a number, date, name or formula that is not on the pages. Write formulas as plain text a student can read, like x̄ = Σx / n or σ², never LaTeX. Pages often lose the layout of a formula: put the sum above a line in brackets, like (2 + 4) / 2, and write powers raised, like s² and not s2.',
 } as const
 
 export function notePrompt({ mode, examFormat, topic, titles, chunks }: NoteRequest) {

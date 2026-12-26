@@ -60,6 +60,14 @@ test('sends the subject and sources to the build', async () => {
   ])
 })
 
+test('a student of any other course can say so', async () => {
+  open()
+  await fillForm()
+  await user.click(screen.getByLabelText('Other course'))
+  await user.click(buildButton())
+  expect(buildMock.mock.calls[0]![0].subject).toMatchObject({ mode: 'other' })
+})
+
 test('a bad file shows its message and keeps the good files', async () => {
   open()
   await addFiles(new File(['x'], 'essay.docx'), await makePptx('week1.pptx', { 1: [['Stacks']] }))
