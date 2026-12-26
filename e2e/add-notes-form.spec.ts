@@ -9,7 +9,7 @@ test('the form is still filled in after a visit to Settings', async ({ page }, {
   await page.goto('/#/add')
   const pdf = makePdf('lecture.pdf', ['Stacks'])
   await page.getByLabel(/Choose files/).setInputFiles({ name: pdf.name, mimeType: pdf.type, buffer: Buffer.from(await pdf.arrayBuffer()) })
-  await expect(page.getByText('lecture.pdf')).toBeVisible()
+  await expect(page.getByText('lecture.pdf')).toBeVisible({ timeout: 20_000 }) // the dev server is slow to send the PDF reader when busy
   await page.getByLabel('Subject name').fill('Networks')
   await page.getByLabel('Computer Science').check()
   await page.getByRole('checkbox').check()

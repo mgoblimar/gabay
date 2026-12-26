@@ -31,7 +31,8 @@ Life".
   server, or none
 - Back up everything in one file, and restore it on any device, review dates included
 - Take everything with you as an Obsidian vault or an Anki deck
-- Computer Science and Nursing modes, with a sample vault for each
+- Computer Science and Nursing modes, with a sample vault for each, and general cards for
+  any other course
 - Notes stay in your browser. No account needed
 - Works with a keyboard and on a phone
 

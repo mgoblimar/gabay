@@ -72,7 +72,7 @@ waits a few minutes; the app says so and keeps checking. A mock mode returns fix
 ## 4. Data
 
 ```ts
-type CourseMode = 'cs' | 'nursing'
+type CourseMode = 'cs' | 'nursing' | 'other'
 
 Subject   { id, name, mode, examFormat }          // examFormat: optional free text
 Note      { id, subjectId, title, summary, priority /* 1-3 */, paragraphs, keyTerms }
@@ -120,6 +120,7 @@ damage when a call fails.
   definitions.
 - **Nursing:** a patient situation, "what should the nurse do first?", four
   choices, the answer and a rationale.
+- **Other course:** what a term means, why or how, and problems the note works through.
 - The optional exam format box ("mostly essay", "problem solving") is added to
   the prompt to shift the mix.
 

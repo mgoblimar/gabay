@@ -381,3 +381,20 @@ who answered Hard. One or two answers say more about luck than about the topic, 
 topic shows "Score after 2 more answers" until the third.
 On a new card, Hard and Good both meant tomorrow. Now Good on a new card means 2 days, so
 the three buttons always give three different days.
+
+## Other courses get questions and answers, and no new numbers
+One general course, not a mode for each subject: the prompt can't be tested by hand for
+twenty subjects. It has no multiple choice, because in Nursing the AI wrote wrong choices
+that could be defended. A card may only use numbers that are in its note; one that doesn't
+is dropped (`makeCards.ts`). In Computer Science this check would be wrong, since tracing
+code gives numbers the note never had. A number in the note can still be used wrongly.
+
+Tested on 2026-12-26 with hosted Gemma 4 and three Wikibooks chapters (statistics, biology,
+history). All 69 cards, 41 and then 28, are answered by the paragraph they point to, and
+none had a new number. After the first 41 the prompt changed: worked examples were almost
+never asked, 4 cards used another topic's title as an ordinary word, and one sum had lost
+its brackets. None of these came back in the 28. This is a small test on three subjects.
+The Computer Science and Nursing prompts did not change; `courses.test.ts` keeps them so.
+
+OpenStax books were not used: they may not be put into AI tools without written permission.
+Wikibooks is CC BY-SA.

@@ -1,6 +1,6 @@
 # Handoff for the next session
 
-Written 2026-12-25. Read this first, then `docs/decisions.md` (why things are the way
+Updated 2026-12-26. Read this first, then `docs/decisions.md` (why things are the way
 they are) and `docs/design.md` (look and wording). `README.md` has setup.
 
 ## The goal
@@ -12,8 +12,8 @@ help a tired student the week before an exam?
 The owner's rules are in `CLAUDE.md`. Every screen, and how to reach it, is in `FEATURES.md`.
 
 ## State
-- Live: everything up to `7335095`. Run `git log origin/main..` to see what is not pushed.
-- 656 unit tests and 44 browser tests passed after hole 2.
+- Live: everything up to hole 6 (`f7c7986`). Run `git log origin/main..` to see what is not pushed.
+- 700 unit tests and 48 browser tests passed after hole 6.
 - The hosted AI (Gemma 4 on Modal, `ai-server/gemma.py`) sleeps after 3 idle minutes and
   takes about 3 minutes to wake.
 - Demo file: `private/demo/Searching and Sorting.pdf` (`private/` is not in git).
@@ -60,9 +60,9 @@ site, **uses credits**), `codecheck-demo.mjs`, `ocrreal.mjs`, `messy.ts`, `holes
 5. **Done (2026-12-25): clearer scores.** A label says "Weak: 0% Good", a topic gets a score
    after 3 answers, and on a new card Hard means 1 day and Good 2 days (then 4, 8).
    The demo needs 3 answers in a topic before the map shows it.
-6. **Only two courses.** Seen: a statistics or biology student must choose Computer
-   Science or Nursing, which changes the cards they get.
-   *Done when:* there is an "Other" course with general cards. Test its prompt on real text.
+6. **Done (2026-12-26): "Other course".** Question-and-answer cards for any subject, tested
+   on statistics, biology and history text (`private/other/`, results in `decisions.md`).
+   Left out: multiple choice, and changing the course of a subject that already exists.
 
 ### Fix after those
 7. **Pages with a title and a picture are not flagged.** Only pages with no text at all
